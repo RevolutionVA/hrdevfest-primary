@@ -133,7 +133,7 @@ test.describe("Sponsor Page", () => {
       const hBox = await h.boundingBox();
       if (tableBox) expect(hBox!.y).toBeGreaterThan(tableBox.y);
     }
-    const partnerList = page.locator("#partnerships ul:visible").filter({ hasText: "Reception signage" }).first();
+    const partnerList = page.locator("#partnerships ul:visible").filter({ hasText: "Lunch area branding" }).first();
     await expect(partnerList).toHaveCSS("list-style-type", "disc");
   });
 
@@ -158,6 +158,7 @@ test.describe("Sponsor Page", () => {
       "/sponsor/hrdevfest-2027-sponsor-sheet-2026-10-28.pdf",
       "/sponsor/hrdevfest-2027-sponsor-sheet-print-2026-10-28.pdf",
       "/sponsor/hrdevfest-2027-sponsor-sheet-2026-10-30.pdf",
+      "/sponsor/hrdevfest-2027-sponsor-sheet-2026-11-10.pdf",
     ]) {
       const route = config.routes.find((r: { route: string }) => r.route === old);
       expect(route).toMatchObject({ redirect: href, statusCode: 302 });
@@ -200,38 +201,19 @@ test.describe("Sponsor Page", () => {
     ).toHaveAttribute("href", "/2026#sponsors");
   });
 
-  test("the claimed Reception partnership reads Claimed by Stigian Consulting", async ({ page }) => {
+  test("claimed exclusive partnerships are left off the prospectus", async ({ page }) => {
     await page.goto("/sponsor");
     const partnerships = page.locator("#partnerships");
-    // One on the phone card, one in the desktop table
-    await expect(partnerships.locator("article").filter({ hasText: "Post-Event Reception Partner" })).toContainText(
-      "Claimed by Stigian Consulting"
-    );
-    await expect(partnerships.locator("tr").filter({ hasText: "Post-Event Reception Partner" })).toContainText(
-      "Claimed by Stigian Consulting"
-    );
-    await expect(partnerships.getByText("Claimed by Stigian Consulting", { exact: true }).locator("visible=true")).toHaveCount(1);
+    await expect(partnerships).not.toContainText("Post-Event Reception Partner");
+    await expect(partnerships).not.toContainText("Scholarship Partner");
+    await expect(partnerships).not.toContainText("Claimed by");
     await expect(partnerships.locator("tr").filter({ hasText: "Lunch Partner" })).toContainText("1 exclusive");
     await page.goto("/sponsor/print");
-    await expect(page.locator("table:not(.layout) tr").filter({ hasText: "Post-Event Reception Partner" })).toContainText(
-      "Claimed by Stigian Consulting"
-    );
-  });
-
-  test("the claimed Scholarship partnership reads Claimed by TECHEAD", async ({ page }) => {
-    await page.goto("/sponsor");
-    const partnerships = page.locator("#partnerships");
-    await expect(partnerships.locator("article").filter({ hasText: "Scholarship Partner" })).toContainText(
-      "Claimed by TECHEAD"
-    );
-    await expect(partnerships.locator("tr").filter({ hasText: "Scholarship Partner" })).toContainText(
-      "Claimed by TECHEAD"
-    );
-    await expect(partnerships.getByText("Claimed by TECHEAD", { exact: true }).locator("visible=true")).toHaveCount(1);
-    await page.goto("/sponsor/print");
-    await expect(page.locator("table:not(.layout) tr").filter({ hasText: "Scholarship Partner" })).toContainText(
-      "Claimed by TECHEAD"
-    );
+    const printRows = page.locator("table:not(.layout) tr");
+    await expect(printRows.filter({ hasText: "Post-Event Reception Partner" })).toHaveCount(0);
+    await expect(printRows.filter({ hasText: "Scholarship Partner" })).toHaveCount(0);
+    await expect(printRows.filter({ hasText: "Claimed by" })).toHaveCount(0);
+    await expect(printRows.filter({ hasText: "Lunch Partner" })).toContainText("1 exclusive");
   });
 
   test("Featured shows remaining slots from the 2027 sponsor list", async ({ page }) => {
@@ -323,7 +305,7 @@ test.describe("Sponsor Page", () => {
     await expect(faq).toContainText("What is a Pop-up Meetup?");
     await expect(page.getByText("Small team?")).toHaveCount(1);
     const prices = await page.locator("#partnerships tr").filter({ hasText: "$1,000" }).locator("th").allTextContents();
-    expect(prices.map((t) => t.trim())).toEqual(["Scholarship Partner", "Coffee Partner", "Lanyard Partner"]);
+    expect(prices.map((t) => t.trim())).toEqual(["Coffee Partner", "Lanyard Partner"]);
   });
 
   test("print sheet writes the URL under each QR code", async ({ page }) => {

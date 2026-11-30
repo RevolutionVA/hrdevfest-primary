@@ -1,6 +1,6 @@
 // Sponsor page data, shared by /sponsor and the printable sponsor sheet (/sponsor/print)
 
-export const SPONSOR_SHEET_PDF_HREF = "/sponsor/hrdevfest-2027-sponsor-sheet-2026-11-10.pdf";
+export const SPONSOR_SHEET_PDF_HREF = "/sponsor/hrdevfest-2027-sponsor-sheet-2026-11-30.pdf";
 
 export interface ScheduleItem {
   time: string;

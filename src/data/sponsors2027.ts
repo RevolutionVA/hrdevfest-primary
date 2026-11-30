@@ -126,14 +126,25 @@ export function claimedByName(tier: Sponsor2027Tier | undefined): string | undef
 }
 
 /**
- * Availability text for the prospectus: "Claimed by [Company]" once sold out, "N remaining" when a counted
+ * Availability text for open prospectus rows: "N remaining" when a counted
  * allotment is partly claimed, else the default from sponsor.ts ("1 exclusive", "5", "Unlimited").
+ * Fully claimed offerings are omitted from the prospectus (see openGlance and openPartnerships).
  */
 export function offeringAvailability(tier: Sponsor2027Tier | undefined, available: string): string {
   if (isOfferingClaimed(tier, available)) return `Claimed by ${claimedByName(tier)}`;
   const claimed = tier ? sponsorsInTier(tier).length : 0;
   const total = capacity(available);
   return claimed > 0 && Number.isFinite(total) ? `${total - claimed} remaining` : available;
+}
+
+/** Packages still open to buy. Fully claimed exclusive items are left off the prospectus. */
+export function openGlance() {
+  return glance.filter((row) => !isOfferingClaimed(tierForPackage(row.package), row.available));
+}
+
+/** Partnerships still open to buy. Fully claimed exclusive items are left off the prospectus. */
+export function openPartnerships() {
+  return partnerships.filter((partner) => !isOfferingClaimed(tierForPartnership(partner.id), partner.available));
 }
 
 /** The sponsor-page schedule, with the reception row credited to the Reception Partner once claimed. */

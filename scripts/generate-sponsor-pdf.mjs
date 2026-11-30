@@ -46,16 +46,30 @@ try {
   server.close();
 }
 
-// Only one sponsor sheet ships: remove older dated copies
+// Only one sponsor sheet ships: remove older dated copies, and keep their URLs
+// redirecting to the current file (Azure Static Web Apps routes)
 const dir = join("public", "sponsor");
+const retired = [];
 for (const file of await readdir(dir)) {
-  if (file.endsWith(".pdf") && join(dir, file) !== out) await unlink(join(dir, file));
+  if (file.endsWith(".pdf") && join(dir, file) !== out) {
+    retired.push(`/sponsor/${file}`);
+    await unlink(join(dir, file));
+  }
 }
 
-// Old sponsor sheet URLs redirect to the current file (Azure Static Web Apps routes)
 const swaConfig = join("public", "staticwebapp.config.json");
 const config = JSON.parse(await readFile(swaConfig, "utf8"));
-for (const route of config.routes ?? []) {
+config.routes ??= [];
+const pdfRoutes = new Set(
+  config.routes.filter((route) => route.route?.startsWith("/sponsor/") && route.route.endsWith(".pdf")).map((route) => route.route)
+);
+for (const route of retired) {
+  if (route !== href && !pdfRoutes.has(route)) {
+    config.routes.push({ route, redirect: href, statusCode: 302 });
+    pdfRoutes.add(route);
+  }
+}
+for (const route of config.routes) {
   if (route.route?.startsWith("/sponsor/") && route.route.endsWith(".pdf")) route.redirect = href;
 }
 await writeFile(swaConfig, JSON.stringify(config, null, 2) + "\n");
