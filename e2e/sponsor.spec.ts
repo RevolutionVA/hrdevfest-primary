@@ -133,7 +133,7 @@ test.describe("Sponsor Page", () => {
       const hBox = await h.boundingBox();
       if (tableBox) expect(hBox!.y).toBeGreaterThan(tableBox.y);
     }
-    const partnerList = page.locator("#partnerships ul:visible").filter({ hasText: "Reception signage" }).first();
+    const partnerList = page.locator("#partnerships ul:visible").filter({ hasText: "Lunch area branding" }).first();
     await expect(partnerList).toHaveCSS("list-style-type", "disc");
   });
 
@@ -158,6 +158,7 @@ test.describe("Sponsor Page", () => {
       "/sponsor/hrdevfest-2027-sponsor-sheet-2026-10-28.pdf",
       "/sponsor/hrdevfest-2027-sponsor-sheet-print-2026-10-28.pdf",
       "/sponsor/hrdevfest-2027-sponsor-sheet-2026-10-30.pdf",
+      "/sponsor/hrdevfest-2027-sponsor-sheet-2026-11-10.pdf",
     ]) {
       const route = config.routes.find((r: { route: string }) => r.route === old);
       expect(route).toMatchObject({ redirect: href, statusCode: 302 });
@@ -191,6 +192,59 @@ test.describe("Sponsor Page", () => {
     await page.goto("/sponsor");
     const list = page.getByText("Our 2026 sponsors included:").locator("xpath=following-sibling::ul[1]");
     await expect(list.locator("li").last()).toHaveText("And more…");
+  });
+
+  test("the 2026 sponsors link lives on the prospectus", async ({ page }) => {
+    await page.goto("/sponsor");
+    await expect(
+      page.locator("#who-was-at-devfest-2026").getByRole("link", { name: /See our 2026 sponsors/ })
+    ).toHaveAttribute("href", "/2026#sponsors");
+  });
+
+  test("claimed exclusive partnerships are left off the prospectus", async ({ page }) => {
+    await page.goto("/sponsor");
+    const partnerships = page.locator("#partnerships");
+    await expect(partnerships).not.toContainText("Post-Event Reception Partner");
+    await expect(partnerships).not.toContainText("Scholarship Partner");
+    await expect(partnerships).not.toContainText("Claimed by");
+    await expect(partnerships.locator("tr").filter({ hasText: "Lunch Partner" })).toContainText("1 exclusive");
+    await page.goto("/sponsor/print");
+    const printRows = page.locator("table:not(.layout) tr");
+    await expect(printRows.filter({ hasText: "Post-Event Reception Partner" })).toHaveCount(0);
+    await expect(printRows.filter({ hasText: "Scholarship Partner" })).toHaveCount(0);
+    await expect(printRows.filter({ hasText: "Claimed by" })).toHaveCount(0);
+    await expect(printRows.filter({ hasText: "Lunch Partner" })).toContainText("1 exclusive");
+  });
+
+  test("Featured shows remaining slots from the 2027 sponsor list", async ({ page }) => {
+    await page.goto("/sponsor");
+    const packages = page.locator("#at-a-glance");
+    await expect(packages.locator("article").filter({ hasText: "Featured" }).first()).toContainText("4 remaining");
+    await expect(packages.locator("tr").filter({ hasText: "Featured" }).first()).toContainText("4 remaining");
+    await expect(packages.getByText("4 remaining", { exact: false }).locator("visible=true")).toHaveCount(1);
+    await page.goto("/sponsor/print");
+    await expect(page.locator("table:not(.layout) tr").filter({ hasText: "Featured" }).first()).toContainText("4 remaining");
+  });
+
+  test("the schedule ends with the reception credit", async ({ page }) => {
+    const credit = "DevFest Reception presented by Stigian Consulting. Venue and time to be announced.";
+    await page.goto("/sponsor");
+    const day = page.locator("#the-day");
+    await expect(day.locator("tbody tr").last()).toContainText("After conference closing");
+    await expect(day.locator("tbody tr").last()).toContainText(credit);
+    await expect(day.locator("ol li").last()).toContainText(credit);
+    await page.goto("/sponsor/print");
+    await expect(page.locator("table.schedule tbody tr").last()).toContainText(credit);
+  });
+
+  test("the reservation form leaves out the claimed Reception and Scholarship partnerships", async ({ page }) => {
+    await page.goto("/sponsor");
+    const options = await page.locator('#reserve select[name="fields_package"] option').allTextContents();
+    expect(options.some((o) => /Reception/i.test(o))).toBe(false);
+    expect(options.some((o) => /Scholarship/i.test(o))).toBe(false);
+    expect(options).toContain("Pop-up Series Partner ($1,500)");
+    expect(options).toContain("Lunch Partner ($2,000)");
+    expect(options).toContain("Presenting Sponsor ($10,000)");
   });
 
   test("why sponsor leads with Kevin's copy", async ({ page }) => {
@@ -251,7 +305,7 @@ test.describe("Sponsor Page", () => {
     await expect(faq).toContainText("What is a Pop-up Meetup?");
     await expect(page.getByText("Small team?")).toHaveCount(1);
     const prices = await page.locator("#partnerships tr").filter({ hasText: "$1,000" }).locator("th").allTextContents();
-    expect(prices.map((t) => t.trim())).toEqual(["Scholarship Partner", "Coffee Partner", "Lanyard Partner"]);
+    expect(prices.map((t) => t.trim())).toEqual(["Coffee Partner", "Lanyard Partner"]);
   });
 
   test("print sheet writes the URL under each QR code", async ({ page }) => {

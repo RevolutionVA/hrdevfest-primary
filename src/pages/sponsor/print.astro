@@ -9,11 +9,8 @@ import "@fontsource-variable/jetbrains-mono";
 import logo from "../../assets/logo.png";
 import kristinaKrasnolobovaImage from "../../assets/testimonials/kristina-krasnolobova.webp";
 import {
-  schedule,
   COMMUNITY_CHECKOUT_HREF,
   COMMUNITY_CALLOUT_BULLETS,
-  glance,
-  partnerships,
   faqItems,
   devfest2026Employers,
   email,
@@ -25,6 +22,13 @@ import {
   scheduleNote,
 } from "../../data/sponsor";
 import { testimonials } from "../../data/testimonials";
+import { offeringAvailability, openGlance, openPartnerships, sponsorSchedule, tierForPackage, tierForPartnership } from "../../data/sponsors2027";
+
+// "N remaining" once a counted allotment is partly claimed, else the plain count
+const packageAvailability = (pkg: string, available: string) => {
+  const text = offeringAvailability(tierForPackage(pkg), available);
+  return text === available ? `${available} available` : text;
+};
 
 const volunteerTestimonial = testimonials.find((t) => t.name === "Kristina Krasnolobova");
 
@@ -41,7 +45,7 @@ const updated = new Date().toLocaleDateString("en-US", {
   timeZone: "America/New_York",
 });
 
-const corePackages = glance.filter((row) => !row.checkoutHref);
+const corePackages = openGlance().filter((row) => !row.checkoutHref);
 // The site is the full FAQ; the sheet carries only what approvers ask first
 const PRINT_FAQ_TITLES = ["Commit now. Pay in 2027 if needed.", "Payment", "Attendee privacy", "What is a Pop-up Meetup?"];
 const faqForPrint = faqItems.filter((item) => PRINT_FAQ_TITLES.includes(item.title));
@@ -175,7 +179,7 @@ const faqForPrint = faqItems.filter((item) => PRINT_FAQ_TITLES.includes(item.tit
         <tbody>
           {corePackages.map((row) => (
             <tr>
-              <th scope="row" class="name">{row.package.replace(" Sponsor", "")}<span class="avail">{row.available} available</span></th>
+              <th scope="row" class="name">{row.package.replace(" Sponsor", "")}<span class="avail">{packageAvailability(row.package, row.available)}</span></th>
               <td class="price">{row.price}</td>
               <td class="num-col">{row.tickets}</td>
               <td><ul class="pkg-benefits">{row.benefits.map((b) => <li>{b}</li>)}</ul></td>
@@ -210,9 +214,9 @@ const faqForPrint = faqItems.filter((item) => PRINT_FAQ_TITLES.includes(item.tit
           <tr><th>Partnership</th><th>Price</th><th>Tickets for your team</th><th>Includes</th></tr>
         </thead>
         <tbody>
-          {partnerships.map((partner) => (
+          {openPartnerships().map((partner) => (
             <tr>
-              <th scope="row" class="name">{partner.name}<span class="avail">{partner.available}</span></th>
+              <th scope="row" class="name">{partner.name}<span class="avail">{offeringAvailability(tierForPartnership(partner.id), partner.available)}</span></th>
               <td class="price">{partner.price}</td>
               <td class="num-col">{partner.tickets}</td>
               <td><ul>{partner.benefits.map((b) => <li>{b}</li>)}</ul></td>
@@ -237,7 +241,7 @@ const faqForPrint = faqItems.filter((item) => PRINT_FAQ_TITLES.includes(item.tit
       <table class="schedule">
         <thead><tr><th>Time</th><th>What happens</th><th></th></tr></thead>
         <tbody>
-          {schedule.map((item) => (
+          {sponsorSchedule.map((item) => (
             <tr>
               <td class="time">{item.time}</td>
               <td>{item.what}</td>

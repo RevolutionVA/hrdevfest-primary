@@ -10,6 +10,7 @@ import logoWhite from "../assets/logo-white.png";
 import FooterBridge from "../components/FooterBridge.astro";
 import Callout from "../components/Callout.astro";
 import { getEntry } from "astro:content";
+import { offeringAvailability, openGlance, openPackageOptions, openPartnerships, sponsorSchedule, tierForPackage, tierForPartnership } from "../data/sponsors2027";
 import { testimonials } from "../data/testimonials";
 import travisWebbImage from "../assets/testimonials/travis-webb.png";
 import kristinaKrasnolobovaImage from "../assets/testimonials/kristina-krasnolobova.webp";
@@ -21,11 +22,8 @@ import crowdLobby2024 from "../assets/2024-photos/2024-hrdevfest-alex-proaps-012
 import crowdTables2024 from "../assets/2024-photos/2024-hrdevfest-kevin-griffin-011.jpg";
 import {
   SPONSOR_SHEET_PDF_HREF,
-  schedule,
   COMMUNITY_CHECKOUT_HREF,
   COMMUNITY_CALLOUT_BULLETS,
-  glance,
-  partnerships,
   faqItems,
   devfest2026Employers,
   email,
@@ -63,6 +61,9 @@ const BENTO_SPONSOR_FORM_ACTION =
   "https://track.bentonow.com/forms/57d9b8196b2b704a30da5ac245bf2cfe/$sponsorHoldHRDevFest?hardened=true";
 const SPONSOR_THANK_YOU_URL = "https://hrdevfest.org/sponsor/thank-you";
 
+const prospectusPackages = openGlance();
+const prospectusPartnerships = openPartnerships();
+
 const pageTitle = "Sponsor | Hampton Roads DevFest 2027";
 const pageDescription = "Sponsorship prospectus for Hampton Roads DevFest 2027, Apr 23, 2027, at Zeiders American Dream Theater in Virginia Beach, VA. Presented by RevolutionVA, a 501(c)(3) nonprofit.";
 
@@ -88,11 +89,7 @@ const sections = [
 ];
 
 // Options for the "Inquire about Sponsorship" form
-const packageOptions = [
-  ...glance.filter((row) => !row.checkoutHref).map((row) => `${row.package} (${row.price})`),
-  ...partnerships.map((partner) => `${partner.name} (${partner.price})`),
-  "Not sure yet",
-];
+const packageOptions = [...openPackageOptions(), "Not sure yet"];
 
 
 ---
@@ -331,6 +328,7 @@ const packageOptions = [
               ))}
               <li class="italic">And more&hellip;</li>
             </ul>
+            <a href="/2026#sponsors" class="bp-link text-base font-bold self-start">See our 2026 sponsors →</a>
           </div>
         )}
         <div class="flex flex-col gap-3">
@@ -393,14 +391,14 @@ const packageOptions = [
           <h2 class="text-[24px] lg:text-[32px] font-bold leading-8 lg:leading-10">Core sponsorship packages</h2>
         </div>
         <div class="md:hidden flex flex-col gap-4">
-          {glance.map((row) => (
+          {prospectusPackages.map((row) => (
             <article class="bp-box p-5 flex flex-col gap-3">
               <div class="min-w-0">
                 <h3 class="text-lg font-bold leading-tight">{row.package}</h3>
                 <p class="bp-mono text-xl font-bold mt-1">{row.price}</p>
               </div>
               <ul class="flex flex-col divide-y divide-[var(--bp-line-faint)] border-y border-[var(--bp-line-faint)] text-base leading-relaxed">
-                <li class="py-2.5"><span class="bp-label">Available</span> {row.available}</li>
+                <li class="py-2.5"><span class="bp-label">Available</span> {offeringAvailability(tierForPackage(row.package), row.available)}</li>
                 <li class="py-2.5"><span class="bp-label">Tickets for your team</span> {row.tickets}</li>
                 <li class="py-2.5">
                   <span class="bp-label">Additional benefits</span>
@@ -432,11 +430,11 @@ const packageOptions = [
               </tr>
             </thead>
             <tbody>
-              {glance.map((row) => (
+              {prospectusPackages.map((row) => (
                 <tr>
                   <th scope="row" class="font-bold whitespace-nowrap">{row.package}</th>
                   <td class="bp-mono whitespace-nowrap">{row.price}</td>
-                  <td>{row.available}</td>
+                  <td>{offeringAvailability(tierForPackage(row.package), row.available)}</td>
                   <td>{row.tickets}</td>
                   <td class="leading-snug">
                     <ul class="flex flex-col gap-1 list-disc m-0 pl-5">
@@ -491,13 +489,13 @@ const packageOptions = [
           <h2 class="text-[24px] lg:text-[32px] font-bold leading-8 lg:leading-10">Event &amp; Community Partnerships</h2>
         </div>
         <div class="md:hidden flex flex-col gap-4">
-          {partnerships.map((partner) => (
+          {prospectusPartnerships.map((partner) => (
             <article class="bp-box p-5 flex flex-col gap-3">
               <div class="flex items-baseline justify-between gap-3">
                 <h3 class="text-base font-bold leading-tight">{partner.name}</h3>
                 <p class="bp-mono font-bold whitespace-nowrap">{partner.price}</p>
               </div>
-              <p class="bp-label">{partner.available}</p>
+              <p class="bp-label">{offeringAvailability(tierForPartnership(partner.id), partner.available)}</p>
               <p class="text-base leading-relaxed"><span class="bp-label">Tickets for your team</span> {partner.tickets}</p>
               <ul class="pl-5 list-disc text-base leading-relaxed flex flex-col gap-1">
                 {partner.benefits.map((benefit) => (
@@ -528,11 +526,11 @@ const packageOptions = [
               </tr>
             </thead>
             <tbody>
-              {partnerships.map((partner) => (
+              {prospectusPartnerships.map((partner) => (
                 <tr>
                   <th scope="row" class="font-bold whitespace-nowrap">{partner.name}</th>
                   <td class="bp-mono whitespace-nowrap">{partner.price}</td>
-                  <td>{partner.available}</td>
+                  <td>{offeringAvailability(tierForPartnership(partner.id), partner.available)}</td>
                   <td>{partner.tickets}</td>
                   <td class="leading-snug">
                     <ul class="flex flex-col gap-1 list-disc m-0 pl-5">
@@ -583,7 +581,7 @@ const packageOptions = [
         </div>
         <!-- Mobile: one ruled row per slot, so the sponsor-time flag never scrolls off-screen -->
         <ol class="md:hidden bp-surface flex flex-col divide-y divide-[var(--bp-line-faint)] border border-[var(--bp-line-soft)]">
-          {schedule.map((item) => (
+          {sponsorSchedule.map((item) => (
             <li class="grid grid-cols-[4.5rem_1fr] gap-x-3 gap-y-1 px-3 py-2.5">
               <span class:list={["bp-mono text-base leading-snug", item.time.length > 5 && "col-span-2"]}>{item.time}</span>
               <div class:list={["min-w-0 flex flex-col gap-1", item.time.length > 5 && "col-start-2"]}>
@@ -603,7 +601,7 @@ const packageOptions = [
               </tr>
             </thead>
             <tbody>
-              {schedule.map((item) => (
+              {sponsorSchedule.map((item) => (
                 <tr>
                   <td class="bp-mono">{item.time}</td>
                   <td class:list={[item.sponsorTime && "font-semibold"]}>{item.what}</td>
