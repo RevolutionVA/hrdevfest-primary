@@ -10,7 +10,7 @@ import logoWhite from "../assets/logo-white.png";
 import FooterBridge from "../components/FooterBridge.astro";
 import Callout from "../components/Callout.astro";
 import { getEntry } from "astro:content";
-import { offeringAvailability, openPackageOptions, sponsorSchedule, tierForPackage, tierForPartnership } from "../data/sponsors2027";
+import { offeringAvailability, openGlance, openPackageOptions, openPartnerships, sponsorSchedule, tierForPackage, tierForPartnership } from "../data/sponsors2027";
 import { testimonials } from "../data/testimonials";
 import travisWebbImage from "../assets/testimonials/travis-webb.png";
 import kristinaKrasnolobovaImage from "../assets/testimonials/kristina-krasnolobova.webp";
@@ -24,8 +24,6 @@ import {
   SPONSOR_SHEET_PDF_HREF,
   COMMUNITY_CHECKOUT_HREF,
   COMMUNITY_CALLOUT_BULLETS,
-  glance,
-  partnerships,
   faqItems,
   devfest2026Employers,
   email,
@@ -62,6 +60,9 @@ const volunteerTestimonial = testimonials.find((t) => t.name === "Kristina Krasn
 const BENTO_SPONSOR_FORM_ACTION =
   "https://track.bentonow.com/forms/57d9b8196b2b704a30da5ac245bf2cfe/$sponsorHoldHRDevFest?hardened=true";
 const SPONSOR_THANK_YOU_URL = "https://hrdevfest.org/sponsor/thank-you";
+
+const prospectusPackages = openGlance();
+const prospectusPartnerships = openPartnerships();
 
 const pageTitle = "Sponsor | Hampton Roads DevFest 2027";
 const pageDescription = "Sponsorship prospectus for Hampton Roads DevFest 2027, Apr 23, 2027, at Zeiders American Dream Theater in Virginia Beach, VA. Presented by RevolutionVA, a 501(c)(3) nonprofit.";
@@ -390,7 +391,7 @@ const packageOptions = [...openPackageOptions(), "Not sure yet"];
           <h2 class="text-[24px] lg:text-[32px] font-bold leading-8 lg:leading-10">Core sponsorship packages</h2>
         </div>
         <div class="md:hidden flex flex-col gap-4">
-          {glance.map((row) => (
+          {prospectusPackages.map((row) => (
             <article class="bp-box p-5 flex flex-col gap-3">
               <div class="min-w-0">
                 <h3 class="text-lg font-bold leading-tight">{row.package}</h3>
@@ -429,7 +430,7 @@ const packageOptions = [...openPackageOptions(), "Not sure yet"];
               </tr>
             </thead>
             <tbody>
-              {glance.map((row) => (
+              {prospectusPackages.map((row) => (
                 <tr>
                   <th scope="row" class="font-bold whitespace-nowrap">{row.package}</th>
                   <td class="bp-mono whitespace-nowrap">{row.price}</td>
@@ -488,7 +489,7 @@ const packageOptions = [...openPackageOptions(), "Not sure yet"];
           <h2 class="text-[24px] lg:text-[32px] font-bold leading-8 lg:leading-10">Event &amp; Community Partnerships</h2>
         </div>
         <div class="md:hidden flex flex-col gap-4">
-          {partnerships.map((partner) => (
+          {prospectusPartnerships.map((partner) => (
             <article class="bp-box p-5 flex flex-col gap-3">
               <div class="flex items-baseline justify-between gap-3">
                 <h3 class="text-base font-bold leading-tight">{partner.name}</h3>
@@ -525,7 +526,7 @@ const packageOptions = [...openPackageOptions(), "Not sure yet"];
               </tr>
             </thead>
             <tbody>
-              {partnerships.map((partner) => (
+              {prospectusPartnerships.map((partner) => (
                 <tr>
                   <th scope="row" class="font-bold whitespace-nowrap">{partner.name}</th>
                   <td class="bp-mono whitespace-nowrap">{partner.price}</td>

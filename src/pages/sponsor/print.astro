@@ -11,8 +11,6 @@ import kristinaKrasnolobovaImage from "../../assets/testimonials/kristina-krasno
 import {
   COMMUNITY_CHECKOUT_HREF,
   COMMUNITY_CALLOUT_BULLETS,
-  glance,
-  partnerships,
   faqItems,
   devfest2026Employers,
   email,
@@ -24,9 +22,9 @@ import {
   scheduleNote,
 } from "../../data/sponsor";
 import { testimonials } from "../../data/testimonials";
-import { offeringAvailability, sponsorSchedule, tierForPackage, tierForPartnership } from "../../data/sponsors2027";
+import { offeringAvailability, openGlance, openPartnerships, sponsorSchedule, tierForPackage, tierForPartnership } from "../../data/sponsors2027";
 
-// "Claimed by" or "N remaining" once sponsors sign on, else the plain count
+// "N remaining" once a counted allotment is partly claimed, else the plain count
 const packageAvailability = (pkg: string, available: string) => {
   const text = offeringAvailability(tierForPackage(pkg), available);
   return text === available ? `${available} available` : text;
@@ -47,7 +45,7 @@ const updated = new Date().toLocaleDateString("en-US", {
   timeZone: "America/New_York",
 });
 
-const corePackages = glance.filter((row) => !row.checkoutHref);
+const corePackages = openGlance().filter((row) => !row.checkoutHref);
 // The site is the full FAQ; the sheet carries only what approvers ask first
 const PRINT_FAQ_TITLES = ["Commit now. Pay in 2027 if needed.", "Payment", "Attendee privacy", "What is a Pop-up Meetup?"];
 const faqForPrint = faqItems.filter((item) => PRINT_FAQ_TITLES.includes(item.title));
@@ -216,7 +214,7 @@ const faqForPrint = faqItems.filter((item) => PRINT_FAQ_TITLES.includes(item.tit
           <tr><th>Partnership</th><th>Price</th><th>Tickets for your team</th><th>Includes</th></tr>
         </thead>
         <tbody>
-          {partnerships.map((partner) => (
+          {openPartnerships().map((partner) => (
             <tr>
               <th scope="row" class="name">{partner.name}<span class="avail">{offeringAvailability(tierForPartnership(partner.id), partner.available)}</span></th>
               <td class="price">{partner.price}</td>
