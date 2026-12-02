@@ -224,14 +224,26 @@ test.describe("Sponsor Page", () => {
     await expect(printRows.filter({ hasText: "Lunch Partner" })).toContainText("1 exclusive");
   });
 
+  test("the claimed Main Stage package is left off the prospectus", async ({ page }) => {
+    await page.goto("/sponsor");
+    const packages = page.locator("#at-a-glance");
+    await expect(packages).not.toContainText("Main Stage Sponsor");
+    await expect(packages).not.toContainText("Claimed by");
+    await page.goto("/sponsor/print");
+    const printRows = page.locator("table:not(.layout) tr");
+    // Case-sensitive, so it skips the schedule row "Main Stage sponsor's 15 minutes"
+    await expect(printRows.filter({ hasText: /Main Stage Sponsor/ })).toHaveCount(0);
+    await expect(printRows.filter({ hasText: "Claimed by" })).toHaveCount(0);
+  });
+
   test("Featured shows remaining slots from the 2027 sponsor list", async ({ page }) => {
     await page.goto("/sponsor");
     const packages = page.locator("#at-a-glance");
-    await expect(packages.locator("article").filter({ hasText: "Featured" }).first()).toContainText("4 remaining");
-    await expect(packages.locator("tr").filter({ hasText: "Featured" }).first()).toContainText("4 remaining");
-    await expect(packages.getByText("4 remaining", { exact: false }).locator("visible=true")).toHaveCount(1);
+    await expect(packages.locator("article").filter({ hasText: "Featured" }).first()).toContainText("3 remaining");
+    await expect(packages.locator("tr").filter({ hasText: "Featured" }).first()).toContainText("3 remaining");
+    await expect(packages.getByText("3 remaining", { exact: false }).locator("visible=true")).toHaveCount(1);
     await page.goto("/sponsor/print");
-    await expect(page.locator("table:not(.layout) tr").filter({ hasText: "Featured" }).first()).toContainText("4 remaining");
+    await expect(page.locator("table:not(.layout) tr").filter({ hasText: "Featured" }).first()).toContainText("3 remaining");
   });
 
   test("the schedule ends with the reception credit", async ({ page }) => {
@@ -245,11 +257,13 @@ test.describe("Sponsor Page", () => {
     await expect(page.locator("table.schedule tbody tr").last()).toContainText(credit);
   });
 
-  test("the reservation form leaves out the claimed Reception and Scholarship partnerships", async ({ page }) => {
+  test("the reservation form leaves out the claimed Main Stage, Reception and Scholarship offerings", async ({ page }) => {
     await page.goto("/sponsor");
     const options = await page.locator('#reserve select[name="fields_package"] option').allTextContents();
     expect(options.some((o) => /Reception/i.test(o))).toBe(false);
     expect(options.some((o) => /Scholarship/i.test(o))).toBe(false);
+    expect(options.some((o) => /Main Stage/i.test(o))).toBe(false);
+    expect(options).toContain("Featured Sponsor ($2,500)");
     expect(options).toContain("Pop-up Series Partner ($1,500)");
     expect(options).toContain("Lunch Partner ($2,000)");
     expect(options).toContain("Presenting Sponsor ($10,000)");

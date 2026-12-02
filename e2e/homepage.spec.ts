@@ -194,13 +194,24 @@ test.describe("Homepage", () => {
     for (const card of await cards.all()) {
       const box = (await card.boundingBox())!;
       expect(box.width).toBeLessThanOrEqual(320);
-      // Two cards and the gap fit across the section, so a tier with more sponsors wraps into a row
+    }
+    // Two cards and the gap fit across the section, so a shared tier with more sponsors wraps into a row.
+    // Presenting and Main Stage are single exclusive slots, so they never need a second card.
+    const sharedCards = page.locator('#sponsors [data-tier]:not([data-tier="presenting"]):not([data-tier="main-stage"])').getByTestId("sponsor-card");
+    for (const card of await sharedCards.all()) {
+      const box = (await card.boundingBox())!;
       expect(box.width * 2 + 16).toBeLessThanOrEqual(section!.width);
     }
   });
 
   test("lists the 2027 sponsors by tier", async ({ page }) => {
     const sponsors = page.locator("#sponsors");
+    const mainStage = sponsors.locator('[data-tier="main-stage"]');
+    await expect(mainStage.getByRole("heading", { level: 3, name: "Main Stage Sponsor" })).toBeVisible();
+    const issuetrak = mainStage.getByRole("link", { name: "Issuetrak", exact: true });
+    await expect(issuetrak).toHaveAttribute("href", "https://www.issuetrak.com/");
+    await expect(issuetrak.locator("img")).toBeVisible();
+
     const reception = sponsors.locator('[data-tier="reception-partner"]');
     const receptionLabel = reception.getByRole("heading", { level: 3, name: "Post-Event Reception Partner" });
     await expect(receptionLabel).toBeVisible();
@@ -216,6 +227,9 @@ test.describe("Homepage", () => {
     const landstats = featured.getByRole("link", { name: "Landstats", exact: true });
     await expect(landstats).toHaveAttribute("href", "https://www.landstats.com/");
     await expect(landstats.locator("img")).toBeVisible();
+    const marathon = featured.getByRole("link", { name: "Marathon Consulting", exact: true });
+    await expect(marathon).toHaveAttribute("href", "https://marathonus.com/");
+    await expect(marathon.locator("img")).toBeVisible();
 
     const scholarship = sponsors.locator('[data-tier="scholarship-partner"]');
     await expect(scholarship.getByRole("heading", { level: 3, name: "Scholarship Partner" })).toBeVisible();
@@ -233,8 +247,7 @@ test.describe("Homepage", () => {
     );
     await expect(community.locator("img")).toBeVisible();
 
-    await expect(sponsors.locator("[data-tier]")).toHaveCount(4);
-    await expect(sponsors).not.toContainText(/Marathon/i);
+    await expect(sponsors.locator("[data-tier]")).toHaveCount(5);
   });
 
   test("tier labels are larger and in full ink, not the small muted label", async ({ page }) => {
