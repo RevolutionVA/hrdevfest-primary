@@ -13,7 +13,7 @@ import NorfolkLineArt from "../components/NorfolkLineArt.astro";
 import logoWhite from "../assets/logo-white.png";
 import { testimonials } from "../data/testimonials";
 import { faqItems } from "../data/faq";
-import { SPEAKER_NOMINATION_URL } from "../data/links";
+import { SPEAKER_NOMINATION_URL, TICKETS_URL } from "../data/links";
 import { sponsor2027TierLabels, sponsor2027TierOrder, sponsorCredit, sponsorsInTier, type Sponsor2027Tier } from "../data/sponsors2027";
 import paulChinJrImage from "../assets/testimonials/paul-chin-jr.jpeg";
 import michaelBuckbeeImage from "../assets/testimonials/michael-buckbee.jpg";
@@ -75,7 +75,7 @@ const sponsorGroups2027 = sponsor2027TierOrder
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
     <title>Hampton Roads DevFest 2027 | Virginia Beach, VA</title>
-    <meta name="description" content="Hampton Roads DevFest 2027 is Apr 23, 2027, at Zeiders American Dream Theater in Virginia Beach, VA. Sign up for updates about our community-driven developer conference." />
+    <meta name="description" content="Hampton Roads DevFest 2027 is Apr 23, 2027, at Zeiders American Dream Theater in Virginia Beach, VA. Tickets are on sale now." />
 
     <!-- Open Graph / Social Sharing -->
     <meta property="og:type" content="website" />
@@ -139,7 +139,7 @@ const sponsorGroups2027 = sponsor2027TierOrder
             <PastYearsNav variant="desktop" />
             <a href="#faq" class="bp-nav-link text-base font-bold leading-relaxed">FAQ</a>
             <a href="/sponsor" class="bp-nav-link text-base font-bold leading-relaxed">Sponsor</a>
-            <a href="#signup" class="bp-nav-link text-base font-bold leading-relaxed">Sign Up</a>
+            <a href={TICKETS_URL} target="_blank" rel="noopener noreferrer" class="bp-nav-link text-base font-bold leading-relaxed">Tickets</a>
           </div>
         </div>
       </nav>
@@ -157,7 +157,7 @@ const sponsorGroups2027 = sponsor2027TierOrder
             <PastYearsNav variant="mobile" />
             <a href="#faq" class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">FAQ</a>
             <a href="/sponsor" class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">Sponsor</a>
-            <a href="#signup" class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">Sign Up</a>
+            <a href={TICKETS_URL} target="_blank" rel="noopener noreferrer" class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">Tickets</a>
           </div>
         </div>
       </div>
@@ -179,8 +179,9 @@ const sponsorGroups2027 = sponsor2027TierOrder
               <span class="block sm:inline">Zeiders American Dream Theater, Virginia Beach</span>
             </p>
             <div class="mt-2 flex flex-col items-center gap-3">
-              <a href="#signup" class="px-8 py-3 btn-primary text-base">Join the list</a>
+              <a href={TICKETS_URL} target="_blank" rel="noopener noreferrer" class="px-8 py-3 btn-primary text-base">Get Tickets</a>
               <a href={SPEAKER_NOMINATION_URL} target="_blank" rel="noopener noreferrer" class="px-6 py-2 btn-secondary text-sm">Nominate a speaker</a>
+              <a href="#signup" class="bp-link text-sm">Get event updates</a>
             </div>
           </div>
         </div>
@@ -190,22 +191,33 @@ const sponsorGroups2027 = sponsor2027TierOrder
       <LandmarkLineArt />
     </section>
 
-    <!-- Mailing List Signup - primary CTA -->
-    <section id="signup" class="w-full py-12 md:py-16 px-4 md:px-8 border-t border-[var(--bp-line)] scroll-mt-4">
-      <div class="max-w-xl mx-auto p-8 md:p-10 bp-box text-center">
-        <h2 class="text-2xl md:text-3xl font-bold mb-2">Be first to know</h2>
-        <p class="bp-muted mb-6">We'll email you when tickets go on sale and speakers are announced.</p>
-        <form action="https://track.bentonow.com/forms/57d9b8196b2b704a30da5ac245bf2cfe/$subscribeHRDevFest?hardened=true" method="POST" enctype="multipart/form-data" class="max-w-md mx-auto">
-          <input type="hidden" name="redirect" value="https://hrdevfest.org/thank-you">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-            <input type="text" name="fields_first_name" aria-label="First name" placeholder="First name (optional)" autocomplete="given-name" class="bp-input px-4 py-3 text-base" />
-            <input type="text" name="fields_last_name" aria-label="Last name" placeholder="Last name (optional)" autocomplete="family-name" class="bp-input px-4 py-3 text-base" />
-          </div>
-          <input type="email" name="email" aria-label="Email address" placeholder="Email" required autocomplete="email" class="bp-input mb-4 px-4 py-3 text-base" />
-          <button type="submit" class="px-8 py-3 btn-primary text-base">Join the list</button>
-          <p class="text-xs bp-muted mt-4">By signing up, you agree to our <a href="https://revolutionva.org/privacy" target="_blank" rel="noopener" class="bp-link">Privacy Policy</a>.</p>
-        </form>
-        <p class="text-sm bp-muted mt-6">Add to calendar: <a href="/2027/hrdevfest-2027.ics" download class="bp-link font-bold">Apple / Outlook (.ics)</a> · <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Hampton+Roads+DevFest+2027&amp;dates=20270423/20270424&amp;location=Zeiders+American+Dream+Theater,+4509+Commerce+Street,+Virginia+Beach,+VA+23462&amp;details=Hampton+Roads+DevFest+2027.+Details+at+https://hrdevfest.org" target="_blank" rel="noopener" class="bp-link font-bold">Google Calendar</a></p>
+    <!-- Tickets -->
+    <section id="tickets" class="w-full py-12 md:py-16 px-4 md:px-8 border-t border-[var(--bp-line)] scroll-mt-4">
+      <div class="max-w-5xl mx-auto flex flex-col gap-8">
+        <div class="flex flex-col gap-3 text-center items-center">
+          <h2 class="text-[32px] md:text-[40px] font-bold leading-tight">Tickets</h2>
+          <p class="text-lg md:text-xl leading-relaxed max-w-[60ch]">Every ticket includes full-day admission, lunch, and the post-event reception presented by Stigian Consulting.</p>
+        </div>
+        <ul class="grid grid-cols-1 md:grid-cols-3 gap-6" data-testid="ticket-tiers">
+          <li class="bp-box p-6 md:p-8 flex flex-col gap-4" data-testid="ticket-early-bird">
+            <h3 class="bp-tier-label">Early Bird</h3>
+            <p class="text-5xl font-bold leading-none">$35</p>
+            <p class="text-base md:text-lg leading-relaxed">Our lowest price, on sale through December 31.</p>
+            <a href={TICKETS_URL} target="_blank" rel="noopener noreferrer" class="mt-auto px-6 py-3 btn-primary text-base">Get Early Bird</a>
+          </li>
+          <li class="bp-box p-6 md:p-8 flex flex-col gap-4" data-testid="ticket-general-admission">
+            <h3 class="bp-tier-label">General Admission</h3>
+            <p class="text-5xl font-bold leading-none">$50</p>
+            <p class="text-base md:text-lg leading-relaxed">Goes on sale January 1, after Early Bird ends.</p>
+          </li>
+          <li class="bp-box p-6 md:p-8 flex flex-col gap-4" data-testid="ticket-vip">
+            <h3 class="bp-tier-label">VIP</h3>
+            <p class="text-5xl font-bold leading-none">$100</p>
+            <p class="text-base md:text-lg leading-relaxed">Everything in a regular ticket, plus reserved seating, a VIP badge, and a thank-you gift.</p>
+            <a href={TICKETS_URL} target="_blank" rel="noopener noreferrer" class="mt-auto px-6 py-3 btn-secondary text-base">Get VIP</a>
+          </li>
+        </ul>
+        <p class="text-center text-sm md:text-base bp-muted">Humanitix adds a small booking fee at checkout. Full refunds are available through March 24, 2027.</p>
       </div>
     </section>
 
@@ -216,7 +228,7 @@ const sponsorGroups2027 = sponsor2027TierOrder
         <div class="flex flex-col gap-4 text-base font-normal leading-relaxed max-w-[68ch]">
           <p>DevFest returns in 2027 to spotlight local speakers and our developer community.</p>
           <p>RevolutionVA, a 501(c)(3) nonprofit, runs DevFest. Our mission is to advance software development education across Virginia.</p>
-          <p>Come to network, learn from local pros and meet the tech talent in Hampton Roads. Sign up above for 2027 updates.</p>
+          <p>Come to network, learn from local pros and meet the tech talent in Hampton Roads. Tickets are on sale now.</p>
         </div>
         <NorfolkLineArt class="mt-6 w-full max-w-[880px] mx-auto" />
       </div>
@@ -397,12 +409,31 @@ const sponsorGroups2027 = sponsor2027TierOrder
       </div>
     </section>
 
-    <!-- Final Signup Prompt -->
+    <!-- Mailing list signup: speaker and event updates (secondary to tickets) -->
+    <section id="signup" class="w-full py-10 md:py-12 px-4 md:px-8 border-t border-[var(--bp-line)] scroll-mt-4">
+      <div class="max-w-xl mx-auto p-8 md:p-10 bp-box text-center">
+        <h2 class="text-xl md:text-2xl font-bold mb-2">Get speaker and event updates</h2>
+        <p class="bp-muted mb-6">We'll email you when we announce speakers and share event news.</p>
+        <form action="https://track.bentonow.com/forms/57d9b8196b2b704a30da5ac245bf2cfe/$subscribeHRDevFest?hardened=true" method="POST" enctype="multipart/form-data" class="max-w-md mx-auto">
+          <input type="hidden" name="redirect" value="https://hrdevfest.org/thank-you">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <input type="text" name="fields_first_name" aria-label="First name" placeholder="First name (optional)" autocomplete="given-name" class="bp-input px-4 py-3 text-base" />
+            <input type="text" name="fields_last_name" aria-label="Last name" placeholder="Last name (optional)" autocomplete="family-name" class="bp-input px-4 py-3 text-base" />
+          </div>
+          <input type="email" name="email" aria-label="Email address" placeholder="Email" required autocomplete="email" class="bp-input mb-4 px-4 py-3 text-base" />
+          <button type="submit" class="px-8 py-3 btn-primary text-base">Join the list</button>
+          <p class="text-xs bp-muted mt-4">By signing up, you agree to our <a href="https://revolutionva.org/privacy" target="_blank" rel="noopener" class="bp-link">Privacy Policy</a>.</p>
+        </form>
+        <p class="text-sm bp-muted mt-6">Add to calendar: <a href="/2027/hrdevfest-2027.ics" download class="bp-link font-bold">Apple / Outlook (.ics)</a> · <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Hampton+Roads+DevFest+2027&amp;dates=20270423/20270424&amp;location=Zeiders+American+Dream+Theater,+4509+Commerce+Street,+Virginia+Beach,+VA+23462&amp;details=Hampton+Roads+DevFest+2027.+Details+at+https://hrdevfest.org" target="_blank" rel="noopener" class="bp-link font-bold">Google Calendar</a></p>
+      </div>
+    </section>
+
+    <!-- Final tickets prompt -->
     <section id="event-date" class="w-full py-12 md:py-16 px-4 md:px-8 border-t border-[var(--bp-line)]">
       <div class="max-w-3xl mx-auto flex flex-col items-center gap-4 text-center">
         <Image src={logoWhite} alt="Hampton Roads DevFest" class="w-[140px] md:w-[180px] h-auto" width={180} height={135} />
         <p class="text-base md:text-lg font-semibold leading-relaxed">Apr 23, 2027 · Zeiders American Dream Theater, Virginia Beach</p>
-        <a href="#signup" class="mt-2 px-8 py-3 btn-primary text-base">Join the list</a>
+        <a href={TICKETS_URL} target="_blank" rel="noopener noreferrer" class="mt-2 px-8 py-3 btn-primary text-base">Get Tickets</a>
         <p class="text-sm bp-muted">Add to calendar: <a href="/2027/hrdevfest-2027.ics" download class="bp-link font-bold">Apple / Outlook (.ics)</a> · <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Hampton+Roads+DevFest+2027&amp;dates=20270423/20270424&amp;location=Zeiders+American+Dream+Theater,+4509+Commerce+Street,+Virginia+Beach,+VA+23462&amp;details=Hampton+Roads+DevFest+2027.+Details+at+https://hrdevfest.org" target="_blank" rel="noopener" class="bp-link font-bold">Google Calendar</a></p>
       </div>
     </section>
@@ -471,6 +502,7 @@ const sponsorGroups2027 = sponsor2027TierOrder
             </a>
           </div>
           <div class="flex flex-wrap justify-center md:justify-start gap-x-4 gap-y-2 text-sm">
+            <a href={TICKETS_URL} target="_blank" rel="noopener noreferrer" class="bp-link">Tickets</a>
             <a href="/faq" class="bp-link">FAQ</a>
             <a href="/sponsor" class="bp-link">Sponsor</a>
             <a href="/code-of-conduct" class="bp-link">Code of Conduct</a>

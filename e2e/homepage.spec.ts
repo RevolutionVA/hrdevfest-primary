@@ -1,5 +1,8 @@
 import { test, expect } from "@playwright/test";
 
+const HUMANITIX_URL = "https://events.humanitix.com/hampton-roads-devfest-2027";
+const INCLUDES = "full-day admission, lunch, and the post-event reception presented by Stigian Consulting";
+
 test.describe("Homepage", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
@@ -27,11 +30,115 @@ test.describe("Homepage", () => {
     ).toBeVisible();
   });
 
-  test("hero has signup CTA button", async ({ page }) => {
+  test("hero primary CTA is Get Tickets and opens Humanitix in a new tab", async ({ page }) => {
     // Exclude mobile menu links which are hidden
-    await expect(
-      page.locator(".hero-section a.btn-primary:not(.mobile-menu-link)").first()
-    ).toBeVisible();
+    const cta = page.locator(".hero-section a.btn-primary:not(.mobile-menu-link)").first();
+    await expect(cta).toBeVisible();
+    await expect(cta).toHaveText("Get Tickets");
+    await expect(cta).toHaveAttribute("href", HUMANITIX_URL);
+    await expect(cta).toHaveAttribute("target", "_blank");
+    await expect(cta).toHaveAttribute("rel", /noopener/);
+  });
+
+  test("hero keeps Nominate a speaker as secondary and a quiet link to the updates form", async ({ page }) => {
+    const hero = page.locator(".hero-section");
+    await expect(hero.getByRole("link", { name: "Nominate a speaker" })).toHaveClass(/btn-secondary/);
+    await expect(hero.getByRole("link", { name: "Get event updates" })).toHaveAttribute("href", "#signup");
+  });
+
+  test("every Get Tickets link points to Humanitix", async ({ page }) => {
+    const links = page.getByRole("link", { name: "Get Tickets" });
+    expect(await links.count()).toBeGreaterThanOrEqual(2);
+    for (const link of await links.all()) {
+      await expect(link).toHaveAttribute("href", HUMANITIX_URL);
+      await expect(link).toHaveAttribute("rel", /noopener/);
+    }
+  });
+
+  test("tickets section shows three tiers with prices and what is included", async ({ page }) => {
+    const section = page.locator("#tickets");
+    await expect(section.getByRole("heading", { level: 2, name: "Tickets" })).toBeVisible();
+    await expect(section).toContainText(INCLUDES);
+
+    const early = section.getByTestId("ticket-early-bird");
+    await expect(early).toContainText("$35");
+    await expect(early).toContainText("December 31");
+    await expect(early.getByRole("link", { name: "Get Early Bird" })).toHaveAttribute("href", HUMANITIX_URL);
+
+    const general = section.getByTestId("ticket-general-admission");
+    await expect(general).toContainText("$50");
+    await expect(general).toContainText("January 1");
+    await expect(general.getByRole("link")).toHaveCount(0);
+
+    const vip = section.getByTestId("ticket-vip");
+    await expect(vip).toContainText("$100");
+    await expect(vip).toContainText("reserved seating");
+    await expect(vip).toContainText("VIP badge");
+    await expect(vip).toContainText("a thank-you gift");
+    await expect(vip.getByRole("link", { name: "Get VIP" })).toHaveAttribute("href", HUMANITIX_URL);
+
+    await expect(section.getByTestId("ticket-tiers").getByRole("listitem")).toHaveCount(3);
+  });
+
+  test("tickets section leaves out caps, concessions, Last Minute and dashes", async ({ page }) => {
+    const section = page.locator("#tickets");
+    await expect(section).not.toContainText(/concession/i);
+    await expect(section).not.toContainText(/last minute/i);
+    await expect(section).not.toContainText(/remaining|sold out|limited|only \d+/i);
+    await expect(section).not.toContainText("—");
+  });
+
+  test("nav and footer link to tickets", async ({ page, isMobile }) => {
+    if (isMobile) {
+      await page.locator("#mobile-menu-btn").click();
+      const item = page.locator("#mobile-menu").getByRole("link", { name: "Tickets", exact: true });
+      await expect(item).toHaveAttribute("href", HUMANITIX_URL);
+      await expect(item).toHaveAttribute("rel", /noopener/);
+    } else {
+      const item = page.locator("nav").getByRole("link", { name: "Tickets", exact: true });
+      await expect(item).toHaveAttribute("href", HUMANITIX_URL);
+      await expect(item).toHaveAttribute("rel", /noopener/);
+      await expect(page.locator("nav").getByRole("link", { name: "Sign Up" })).toHaveCount(0);
+    }
+    await expect(page.locator("footer").getByRole("link", { name: "Tickets", exact: true })).toHaveAttribute(
+      "href",
+      HUMANITIX_URL
+    );
+  });
+
+  test("homepage FAQ says the ticket includes the reception and lists the ticket types", async ({ page }) => {
+    const faq = page.locator("#faq");
+    await expect(faq).toContainText(
+      "Your ticket includes full-day conference admission, lunch, and the post-event reception presented by Stigian Consulting."
+    );
+    await expect(faq).toContainText("VIP is $100");
+  });
+
+  test("updates signup is demoted but keeps its Bento endpoint and fields", async ({ page }) => {
+    const signup = page.locator("#signup");
+    await expect(signup.getByRole("heading", { name: "Get speaker and event updates" })).toBeVisible();
+    await expect(signup).not.toContainText(/tickets go on sale/i);
+    await expect(signup).not.toContainText("Be first to know");
+    const form = signup.locator("form");
+    await expect(form).toHaveAttribute(
+      "action",
+      "https://track.bentonow.com/forms/57d9b8196b2b704a30da5ac245bf2cfe/$subscribeHRDevFest?hardened=true"
+    );
+    await expect(form.locator('input[name="email"]')).toHaveCount(1);
+    await expect(form.locator('input[name="fields_first_name"]')).toHaveCount(1);
+    await expect(form.locator('input[name="fields_last_name"]')).toHaveCount(1);
+    // The tickets section comes before the signup form
+    const tickets = (await page.locator("#tickets").boundingBox())!;
+    const box = (await signup.boundingBox())!;
+    expect(tickets.y).toBeLessThan(box.y);
+  });
+
+  test("closing CTA is Get Tickets and the About copy no longer asks for sign-ups", async ({ page }) => {
+    await expect(page.locator("#event-date").getByRole("link", { name: "Get Tickets" })).toHaveAttribute("href", HUMANITIX_URL);
+    await expect(page.locator("#about")).not.toContainText("Sign up");
+    await expect(page.locator("#about")).toContainText("Tickets are on sale now.");
+    const description = await page.locator('meta[name="description"]').getAttribute("content");
+    expect(description).not.toMatch(/sign up/i);
   });
 
   test("2027 sponsors heading sits over the logos", async ({ page }) => {

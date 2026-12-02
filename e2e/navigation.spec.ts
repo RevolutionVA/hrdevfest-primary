@@ -30,6 +30,39 @@ test.describe("Site Navigation", () => {
     ).toBeVisible();
   });
 
+  test("FAQ page says the ticket includes the reception and lists ticket types", async ({ page }) => {
+    await page.goto("/faq");
+    await expect(
+      page.getByText(
+        "Your ticket includes full-day conference admission, lunch, and the post-event reception presented by Stigian Consulting."
+      )
+    ).toBeVisible();
+    await expect(page.getByText("What ticket types are there?")).toBeVisible();
+    await expect(page.getByText(/VIP is \$100 and adds reserved seating/)).toBeVisible();
+  });
+
+  test("FAQ page signup block is about speaker and event updates", async ({ page }) => {
+    await page.goto("/faq");
+    await expect(page.getByRole("heading", { name: "Get speaker and event updates" })).toBeVisible();
+    await expect(page.getByText("Be first to know")).toHaveCount(0);
+  });
+
+  for (const path of ["/faq", "/code-of-conduct", "/thank-you", "/sponsor", "/2026", "/events"]) {
+    test(`${path} has Tickets in the nav and footer, pointing to Humanitix`, async ({ page }) => {
+      await page.goto(path);
+      const humanitix = "https://events.humanitix.com/hampton-roads-devfest-2027";
+      // Text locator on purpose: the desktop nav or the mobile menu is hidden depending on viewport
+      const navLinks = page.locator("nav a, #mobile-menu a").filter({ hasText: /^Tickets$/ });
+      expect(await navLinks.count()).toBeGreaterThanOrEqual(1);
+      for (const link of await navLinks.all()) {
+        await expect(link).toHaveAttribute("href", humanitix);
+        await expect(link).toHaveAttribute("target", "_blank");
+        await expect(link).toHaveAttribute("rel", /noopener/);
+      }
+      await expect(page.locator("footer").getByRole("link", { name: "Tickets", exact: true })).toHaveAttribute("href", humanitix);
+    });
+  }
+
   test("2024 archive page loads via redirect", async ({ page }) => {
     await page.goto("/years/2024");
     await expect(page).toHaveURL(/\/2024\/?$/);

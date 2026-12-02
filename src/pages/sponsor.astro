@@ -12,6 +12,7 @@ import Callout from "../components/Callout.astro";
 import { getEntry } from "astro:content";
 import { offeringAvailability, openGlance, openPackageOptions, openPartnerships, sponsorSchedule, tierForPackage, tierForPartnership } from "../data/sponsors2027";
 import { testimonials } from "../data/testimonials";
+import { TICKETS_URL } from "../data/links";
 import travisWebbImage from "../assets/testimonials/travis-webb.png";
 import kristinaKrasnolobovaImage from "../assets/testimonials/kristina-krasnolobova.webp";
 import crowdMainStage from "../assets/2026-photos/2026-hrdevfest-linda-nichols-130.jpg";
@@ -73,9 +74,10 @@ const navLinksBeforeYears = [
   { href: "/#venue", label: "Venue" },
   { href: "/#testimonials", label: "Testimonials" },
 ];
-const navLinksAfterYears = [
+const navLinksAfterYears: { href: string; label: string; external?: boolean }[] = [
   { href: "/faq", label: "FAQ" },
   { href: "/sponsor", label: "Sponsor" },
+  { href: TICKETS_URL, label: "Tickets", external: true },
 ];
 
 const sections = [
@@ -154,7 +156,7 @@ const packageOptions = [...openPackageOptions(), "Not sure yet"];
           ))}
           <PastYearsNav variant="mobile" />
           {navLinksAfterYears.map((link) => (
-            <a href={link.href} class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">{link.label}</a>
+            <a href={link.href} target={link.external ? "_blank" : undefined} rel={link.external ? "noopener noreferrer" : undefined} class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">{link.label}</a>
           ))}
         </div>
       </div>
@@ -171,6 +173,8 @@ const packageOptions = [...openPackageOptions(), "Not sure yet"];
           {navLinksAfterYears.map((link) => (
             <a
               href={link.href}
+              target={link.external ? "_blank" : undefined}
+              rel={link.external ? "noopener noreferrer" : undefined}
               class="bp-nav-link text-base font-bold leading-relaxed aria-[current=page]:underline"
               aria-current={link.href === "/sponsor" ? "page" : undefined}
             >{link.label}</a>
@@ -754,6 +758,7 @@ const packageOptions = [...openPackageOptions(), "Not sure yet"];
 
           <!-- Quick Links -->
           <div class="flex flex-wrap justify-center md:justify-start gap-x-5 text-sm">
+            <a href={TICKETS_URL} target="_blank" rel="noopener noreferrer" class="bp-link inline-flex items-center min-h-11">Tickets</a>
             <a href="/faq" class="bp-link inline-flex items-center min-h-11">FAQ</a>
             <a href="/sponsor" class="bp-link inline-flex items-center min-h-11">Sponsor</a>
             <a href="/code-of-conduct" class="bp-link inline-flex items-center min-h-11">Code of Conduct</a>

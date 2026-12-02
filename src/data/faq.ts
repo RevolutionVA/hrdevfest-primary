@@ -14,6 +14,10 @@ export const faqItems: FaqItem[] = [
   },
   {
     question: "What does my ticket include?",
-    answer: "Your ticket includes full-day conference admission and lunch.",
+    answer: "Your ticket includes full-day conference admission, lunch, and the post-event reception presented by Stigian Consulting.",
+  },
+  {
+    question: "What ticket types are there?",
+    answer: "Early Bird is $35 through December 31. After that, General Admission is $50. VIP is $100 and adds reserved seating, a VIP badge, and a thank-you gift. Humanitix adds a small booking fee at checkout.",
   },
 ];

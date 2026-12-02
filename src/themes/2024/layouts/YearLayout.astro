@@ -6,6 +6,7 @@ import CanonicalLink from "../../../components/CanonicalLink.astro";
 import MobileMenu from "../../shared/MobileMenu.astro";
 import NavBar from "../../shared/NavBar.astro";
 import Footer from "../../shared/Footer.astro";
+import { TICKETS_URL } from "../../../data/links";
 
 export interface Props {
   title: string;
@@ -17,6 +18,7 @@ const { title, description } = Astro.props;
 const navLinks = [
   { href: "/", text: "Home" },
   { href: "/faq", text: "FAQ" },
+  { href: TICKETS_URL, text: "Tickets", external: true },
 ];
 ---
 
