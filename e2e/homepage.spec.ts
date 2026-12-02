@@ -93,6 +93,13 @@ test.describe("Homepage", () => {
     await expect(section).not.toContainText("—");
   });
 
+  test("tickets section shows the group discount", async ({ page }) => {
+    const section = page.locator("#tickets");
+    await expect(section).toContainText("Groups of 5 or more get 25% off General Admission ($37.50 a ticket)");
+    await expect(section).toContainText("January 1");
+    await expect(section).not.toContainText(/discount code|automatically|promo code/i);
+  });
+
   test("nav and footer link to tickets", async ({ page, isMobile }) => {
     if (isMobile) {
       await page.locator("#mobile-menu-btn").click();
@@ -119,6 +126,8 @@ test.describe("Homepage", () => {
     await expect(faq).toContainText("VIP is $100");
     await expect(faq).toContainText("two concession tickets");
     await expect(faq).toContainText("five concession tickets");
+    await expect(faq).toContainText("Is there a group discount?");
+    await expect(faq).toContainText("Groups of 5 or more get 25% off General Admission, $37.50 a ticket, starting January 1.");
   });
 
   test("updates signup is demoted but keeps its Bento endpoint and fields", async ({ page }) => {

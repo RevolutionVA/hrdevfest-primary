@@ -41,6 +41,9 @@ test.describe("Site Navigation", () => {
     await expect(page.getByText(/VIP is \$100 and adds reserved seating/)).toBeVisible();
     await expect(page.getByText(/two concession tickets/)).toBeVisible();
     await expect(page.getByText(/five concession tickets/)).toBeVisible();
+    await expect(page.getByText("Is there a group discount?")).toBeVisible();
+    await expect(page.getByText(/Groups of 5 or more get 25% off General Admission, \$37.50 a ticket, starting January 1/)).toBeVisible();
+    await expect(page.getByText("Yes, for 10 or more tickets. Email team@revolutionva.org to set it up.")).toBeVisible();
   });
 
   test("FAQ page signup block is about speaker and event updates", async ({ page }) => {

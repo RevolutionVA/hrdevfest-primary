@@ -20,4 +20,8 @@ export const faqItems: FaqItem[] = [
     question: "What ticket types are there?",
     answer: "Early Bird is $35 through December 31 and includes two concession tickets. After that, General Admission is $50, also with two concession tickets. VIP is $100 and adds reserved seating, a VIP badge, five concession tickets, and a thank-you gift. Humanitix adds a small booking fee at checkout.",
   },
+  {
+    question: "Is there a group discount?",
+    answer: "Yes. Groups of 5 or more get 25% off General Admission, $37.50 a ticket, starting January 1.",
+  },
 ];
