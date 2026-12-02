@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import GoogleAnalytics from "../components/GoogleAnalytics.astro";
 import BentoTracking from "../components/BentoTracking.astro";
+import HumanitixPopup from "../components/HumanitixPopup.astro";
 import CanonicalLink from "../components/CanonicalLink.astro";
 import PastYearsNav from "../components/PastYearsNav.astro";
 import TitleBlock from "../components/TitleBlock.astro";
@@ -77,7 +78,7 @@ const navLinksBeforeYears = [
 const navLinksAfterYears: { href: string; label: string; external?: boolean }[] = [
   { href: "/faq", label: "FAQ" },
   { href: "/sponsor", label: "Sponsor" },
-  { href: TICKETS_URL, label: "Tickets", external: true },
+  { href: TICKETS_URL, label: "Tickets" },
 ];
 
 const sections = [
@@ -125,6 +126,7 @@ const packageOptions = [...openPackageOptions(), "Not sure yet"];
 
     <GoogleAnalytics />
     <BentoTracking />
+    <HumanitixPopup />
   </head>
   <body class="min-h-screen">
     <!-- Mobile hamburger button - outside the frame so it stays fixed -->
@@ -758,7 +760,7 @@ const packageOptions = [...openPackageOptions(), "Not sure yet"];
 
           <!-- Quick Links -->
           <div class="flex flex-wrap justify-center md:justify-start gap-x-5 text-sm">
-            <a href={TICKETS_URL} target="_blank" rel="noopener noreferrer" class="bp-link inline-flex items-center min-h-11">Tickets</a>
+            <a href={TICKETS_URL} class="bp-link inline-flex items-center min-h-11">Tickets</a>
             <a href="/faq" class="bp-link inline-flex items-center min-h-11">FAQ</a>
             <a href="/sponsor" class="bp-link inline-flex items-center min-h-11">Sponsor</a>
             <a href="/code-of-conduct" class="bp-link inline-flex items-center min-h-11">Code of Conduct</a>

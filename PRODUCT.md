@@ -22,7 +22,7 @@ The only developer conference in Hampton Roads. Every speaker is local. It is ru
 ## Operating Context
 
 - Lifecycle phases change the site: pre-sale teaser, tickets on sale (now), event day, then post-conference wrap-up. Removed features waiting to come back for 2027 are tracked separately: countdown, scholarship section, sponsor placeholders. Ticket CTAs are back and live.
-- Integrations: Bento (mailing list + tracking), Humanitix (ticketing, live for 2027 at https://events.humanitix.com/hampton-roads-devfest-2027; the URL lives in `src/data/links.ts` as `TICKETS_URL` and every ticket link uses it), Sessionize (speakers/sessions), Stripe (one-click $500 Community sponsorship), Google Analytics, Google Maps.
+- Integrations: Bento (mailing list + tracking), Humanitix (ticketing, live for 2027. Ticket links use `TICKETS_URL` in `src/data/links.ts`, which is the popup checkout URL `https://events.humanitix.com/hampton-roads-devfest-2027/tickets?widget=popup`. `popup.js` is loaded on every page with a ticket link and opens a checkout overlay. Without JavaScript, that URL is still the Humanitix tickets page. `TICKETS_PAGE_URL` is the plain event page.), Sessionize (speakers/sessions), Stripe (one-click $500 Community sponsorship), Google Analytics, Google Maps.
 - Sponsors also get the content as PDFs (screen and print versions), so the sponsor page and the PDFs must stay in sync.
 
 ## Capabilities and Constraints

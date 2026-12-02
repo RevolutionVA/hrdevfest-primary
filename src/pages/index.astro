@@ -4,6 +4,7 @@ import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 import GoogleAnalytics from "../components/GoogleAnalytics.astro";
 import BentoTracking from "../components/BentoTracking.astro";
+import HumanitixPopup from "../components/HumanitixPopup.astro";
 import CanonicalLink from "../components/CanonicalLink.astro";
 import PastYearsNav from "../components/PastYearsNav.astro";
 import TitleBlock from "../components/TitleBlock.astro";
@@ -110,6 +111,7 @@ const sponsorGroups2027 = sponsor2027TierOrder
 
     <GoogleAnalytics />
     <BentoTracking />
+    <HumanitixPopup />
   </head>
   <body class="min-h-screen">
     <!-- Mobile hamburger button - outside the frame so it stays fixed -->
@@ -139,7 +141,7 @@ const sponsorGroups2027 = sponsor2027TierOrder
             <PastYearsNav variant="desktop" />
             <a href="#faq" class="bp-nav-link text-base font-bold leading-relaxed">FAQ</a>
             <a href="/sponsor" class="bp-nav-link text-base font-bold leading-relaxed">Sponsor</a>
-            <a href={TICKETS_URL} target="_blank" rel="noopener noreferrer" class="bp-nav-link text-base font-bold leading-relaxed">Tickets</a>
+            <a href={TICKETS_URL} class="bp-nav-link text-base font-bold leading-relaxed">Tickets</a>
           </div>
         </div>
       </nav>
@@ -157,7 +159,7 @@ const sponsorGroups2027 = sponsor2027TierOrder
             <PastYearsNav variant="mobile" />
             <a href="#faq" class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">FAQ</a>
             <a href="/sponsor" class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">Sponsor</a>
-            <a href={TICKETS_URL} target="_blank" rel="noopener noreferrer" class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">Tickets</a>
+            <a href={TICKETS_URL} class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">Tickets</a>
           </div>
         </div>
       </div>
@@ -179,7 +181,7 @@ const sponsorGroups2027 = sponsor2027TierOrder
               <span class="block sm:inline">Zeiders American Dream Theater, Virginia Beach</span>
             </p>
             <div class="mt-2 flex flex-col items-center gap-3">
-              <a href={TICKETS_URL} target="_blank" rel="noopener noreferrer" class="px-8 py-3 btn-primary text-base">Get Tickets</a>
+              <a href={TICKETS_URL} class="px-8 py-3 btn-primary text-base">Get Tickets</a>
               <a href={SPEAKER_NOMINATION_URL} target="_blank" rel="noopener noreferrer" class="px-6 py-2 btn-secondary text-sm">Nominate a speaker</a>
               <a href="#signup" class="bp-link text-sm">Get event updates</a>
             </div>
@@ -203,7 +205,7 @@ const sponsorGroups2027 = sponsor2027TierOrder
             <h3 class="bp-tier-label">Early Bird</h3>
             <p class="text-5xl font-bold leading-none">$35</p>
             <p class="text-base md:text-lg leading-relaxed">Our lowest price, on sale through December 31. Includes two concession tickets.</p>
-            <a href={TICKETS_URL} target="_blank" rel="noopener noreferrer" class="mt-auto px-6 py-3 btn-primary text-base">Get Early Bird</a>
+            <a href={TICKETS_URL} class="mt-auto px-6 py-3 btn-primary text-base">Get Early Bird</a>
           </li>
           <li class="bp-box p-6 md:p-8 flex flex-col gap-4" data-testid="ticket-general-admission">
             <h3 class="bp-tier-label">General Admission</h3>
@@ -214,7 +216,7 @@ const sponsorGroups2027 = sponsor2027TierOrder
             <h3 class="bp-tier-label">VIP</h3>
             <p class="text-5xl font-bold leading-none">$100</p>
             <p class="text-base md:text-lg leading-relaxed">Everything in a regular ticket, plus reserved seating, a VIP badge, five concession tickets, and a thank-you gift.</p>
-            <a href={TICKETS_URL} target="_blank" rel="noopener noreferrer" class="mt-auto px-6 py-3 btn-secondary text-base">Get VIP</a>
+            <a href={TICKETS_URL} class="mt-auto px-6 py-3 btn-secondary text-base">Get VIP</a>
           </li>
         </ul>
         <p class="text-center text-base md:text-lg leading-relaxed max-w-[60ch] mx-auto">Bringing your team? Groups of 5 or more get 25% off General Admission ($37.50 a ticket), starting January 1.</p>
@@ -434,7 +436,7 @@ const sponsorGroups2027 = sponsor2027TierOrder
       <div class="max-w-3xl mx-auto flex flex-col items-center gap-4 text-center">
         <Image src={logoWhite} alt="Hampton Roads DevFest" class="w-[140px] md:w-[180px] h-auto" width={180} height={135} />
         <p class="text-base md:text-lg font-semibold leading-relaxed">Apr 23, 2027 · Zeiders American Dream Theater, Virginia Beach</p>
-        <a href={TICKETS_URL} target="_blank" rel="noopener noreferrer" class="mt-2 px-8 py-3 btn-primary text-base">Get Tickets</a>
+        <a href={TICKETS_URL} class="mt-2 px-8 py-3 btn-primary text-base">Get Tickets</a>
         <p class="text-sm bp-muted">Add to calendar: <a href="/2027/hrdevfest-2027.ics" download class="bp-link font-bold">Apple / Outlook (.ics)</a> · <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Hampton+Roads+DevFest+2027&amp;dates=20270423/20270424&amp;location=Zeiders+American+Dream+Theater,+4509+Commerce+Street,+Virginia+Beach,+VA+23462&amp;details=Hampton+Roads+DevFest+2027.+Details+at+https://hrdevfest.org" target="_blank" rel="noopener" class="bp-link font-bold">Google Calendar</a></p>
       </div>
     </section>
@@ -503,7 +505,7 @@ const sponsorGroups2027 = sponsor2027TierOrder
             </a>
           </div>
           <div class="flex flex-wrap justify-center md:justify-start gap-x-4 gap-y-2 text-sm">
-            <a href={TICKETS_URL} target="_blank" rel="noopener noreferrer" class="bp-link">Tickets</a>
+            <a href={TICKETS_URL} class="bp-link">Tickets</a>
             <a href="/faq" class="bp-link">FAQ</a>
             <a href="/sponsor" class="bp-link">Sponsor</a>
             <a href="/code-of-conduct" class="bp-link">Code of Conduct</a>

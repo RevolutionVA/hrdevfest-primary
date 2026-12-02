@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, HUMANITIX_URL, HUMANITIX_POPUP_SCRIPT_URL } from "./test";
 
 test.describe("Site Navigation", () => {
   test("speakers route redirects to 2026 page", async ({ page }) => {
@@ -55,15 +55,17 @@ test.describe("Site Navigation", () => {
   for (const path of ["/faq", "/code-of-conduct", "/thank-you", "/sponsor", "/2026", "/events"]) {
     test(`${path} has Tickets in the nav and footer, pointing to Humanitix`, async ({ page }) => {
       await page.goto(path);
-      const humanitix = "https://events.humanitix.com/hampton-roads-devfest-2027";
+      const humanitix = HUMANITIX_URL;
       // Text locator on purpose: the desktop nav or the mobile menu is hidden depending on viewport
       const navLinks = page.locator("nav a, #mobile-menu a").filter({ hasText: /^Tickets$/ });
       expect(await navLinks.count()).toBeGreaterThanOrEqual(1);
       for (const link of await navLinks.all()) {
         await expect(link).toHaveAttribute("href", humanitix);
-        await expect(link).toHaveAttribute("target", "_blank");
-        await expect(link).toHaveAttribute("rel", /noopener/);
+        await expect(link).not.toHaveAttribute("target", "_blank");
       }
+      const script = page.locator(`script[src="${HUMANITIX_POPUP_SCRIPT_URL}"]`);
+      await expect(script).toHaveCount(1);
+      await expect(script).toHaveAttribute("type", "module");
       await expect(page.locator("footer").getByRole("link", { name: "Tickets", exact: true })).toHaveAttribute("href", humanitix);
     });
   }

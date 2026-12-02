@@ -46,7 +46,7 @@ yarn astro check
 
 - The site uses Astro's Image component for optimized image loading
 - External integrations include:
-  - Humanitix for ticket sales (links out, no embedded widget)
+  - Humanitix for ticket sales (popup checkout widget on ticket links; without JavaScript, the same link is the Humanitix tickets page)
   - Sessionize for speaker/session management
   - Google Maps embed for venue location
   - ActiveHosted form for newsletter signup

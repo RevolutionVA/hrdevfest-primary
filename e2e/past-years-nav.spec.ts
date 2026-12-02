@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 
 const pastYears = ["2026", "2024", "2018", "2017", "2016", "2015"];
 
