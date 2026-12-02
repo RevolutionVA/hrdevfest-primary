@@ -1,6 +1,6 @@
 ---
 export interface Props {
-  links: Array<{ href: string; text: string; highlight?: boolean }>;
+  links: Array<{ href: string; text: string; highlight?: boolean; cta?: boolean }>;
 }
 
 const { links } = Astro.props;
@@ -24,7 +24,7 @@ const { links } = Astro.props;
       {links.map((link) => (
         <a
           href={link.href}
-          class={`mobile-menu-link ${link.highlight ? 'bp-link' : 'bp-nav-link'} text-base font-bold leading-relaxed`}
+          class={link.cta ? 'mobile-menu-link btn-primary w-full px-6 py-3 text-base' : `mobile-menu-link ${link.highlight ? 'bp-link' : 'bp-nav-link'} text-base font-bold leading-relaxed`}
         >
           {link.text}
         </a>

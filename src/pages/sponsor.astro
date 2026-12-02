@@ -159,7 +159,7 @@ const packageOptions = [...openPackageOptions(), "Not sure yet"];
           ))}
           <PastYearsNav variant="mobile" />
           {navLinksAfterYears.map((link) => (
-            <a href={link.href} class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">{link.label}</a>
+            <a href={link.href} class={link.cta ? "mobile-menu-link btn-primary w-full px-6 py-3 text-base" : "mobile-menu-link bp-nav-link text-base font-bold leading-relaxed"}>{link.label}</a>
           ))}
         </div>
       </div>

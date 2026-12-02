@@ -86,6 +86,10 @@ test.describe("Site Navigation", () => {
       }
       // The desktop nav is hidden on mobile, so match by text rather than role
       await expect(page.locator("nav a").filter({ hasText: /^Tickets$/ })).toHaveClass(/btn-primary/);
+      // /thank-you has no mobile menu
+      if (await page.locator("#mobile-menu").count()) {
+        await expect(page.locator("#mobile-menu a").filter({ hasText: /^Tickets$/ })).toHaveClass(/btn-primary/);
+      }
       const script = page.locator(`script[src="${HUMANITIX_POPUP_SCRIPT_URL}"]`);
       await expect(script).toHaveCount(1);
       await expect(script).toHaveAttribute("type", "module");

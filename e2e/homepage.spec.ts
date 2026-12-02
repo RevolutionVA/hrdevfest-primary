@@ -30,8 +30,8 @@ test.describe("Homepage", () => {
   });
 
   test("hero primary CTA is Get Tickets and points to the Humanitix popup URL", async ({ page }) => {
-    // Exclude mobile menu links which are hidden
-    const cta = page.locator(".hero-section a.btn-primary:not(.mobile-menu-link)").first();
+    // Exclude the nav and mobile menu, which also have a red Tickets button
+    const cta = page.locator(".hero-section a.btn-primary:not(.mobile-menu-link):not(nav a)").first();
     await expect(cta).toBeVisible();
     await expect(cta).toHaveText("Get Tickets");
     await expect(cta).toHaveAttribute("href", HUMANITIX_URL);
