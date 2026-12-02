@@ -56,7 +56,15 @@ test.describe("Site Navigation", () => {
   test("FAQ page lists Town Center hotels under Travel", async ({ page }) => {
     await page.goto("/faq");
     await expect(page.getByText("Where should I stay?")).toBeVisible();
-    await expect(page.getByText(/The Westin Virginia Beach Town Center, Hilton Garden Inn Virginia Beach Town Center, and Hyatt Place Virginia Beach Town Center/)).toBeVisible();
+    for (const [name, host] of [
+      ["The Westin Virginia Beach Town Center", "www.marriott.com"],
+      ["Hilton Garden Inn Virginia Beach Town Center", "www.hilton.com"],
+      ["Hyatt Place Virginia Beach Town Center", "www.hyatt.com"],
+    ]) {
+      const link = page.getByRole("listitem").getByRole("link", { name });
+      await expect(link).toHaveAttribute("href", new RegExp(`^https://${host.replace(/\./g, "\\.")}/`));
+      await expect(link).toHaveAttribute("target", "_blank");
+    }
   });
 
   test("FAQ page signup block is about speaker and event updates", async ({ page }) => {

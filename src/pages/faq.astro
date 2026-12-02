@@ -119,7 +119,11 @@ const faqData: FAQCategory[] = [
       },
       {
         question: "Where should I stay?",
-        answer: "Several hotels are in Town Center, a short walk from the venue, including The Westin Virginia Beach Town Center, Hilton Garden Inn Virginia Beach Town Center, and Hyatt Place Virginia Beach Town Center."
+        answer: `Several hotels are in Town Center, a short walk from the venue:<ul class="list-disc pl-5 mt-2">${[
+          ["The Westin Virginia Beach Town Center", "https://www.marriott.com/en-us/hotels/orfwi-the-westin-virginia-beach-town-center/overview/"],
+          ["Hilton Garden Inn Virginia Beach Town Center", "https://www.hilton.com/en/hotels/orftcgi-hilton-garden-inn-virginia-beach-town-center/"],
+          ["Hyatt Place Virginia Beach Town Center", "https://www.hyatt.com/hyatt-place/en-US/orfzv-hyatt-place-virginia-beach-town-center"],
+        ].map(([name, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer" class="bp-link">${name}</a></li>`).join("")}</ul>`
       }
     ]
   },
