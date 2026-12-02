@@ -8,3 +8,6 @@ export const TICKETS_URL =
 
 export const HUMANITIX_POPUP_SCRIPT_URL =
   "https://events.humanitix.com/scripts/widgets/popup.js";
+
+export const VOLUNTEER_SIGNUP_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLSd_2vuaURnVNWqcAyj3Fvm3nINWTnKu6EmE3k9tOIbZ30n2ZA/viewform";
