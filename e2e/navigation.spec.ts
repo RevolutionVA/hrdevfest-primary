@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, HUMANITIX_URL, HUMANITIX_POPUP_SCRIPT_URL } from "./test";
 
 test.describe("Site Navigation", () => {
   test("speakers route redirects to 2026 page", async ({ page }) => {
@@ -29,6 +29,73 @@ test.describe("Site Navigation", () => {
       page.getByRole("heading", { name: "Tickets" })
     ).toBeVisible();
   });
+
+  test("FAQ page says the ticket includes the reception and lists ticket types", async ({ page }) => {
+    await page.goto("/faq");
+    await expect(
+      page.getByText(
+        "Your ticket includes full-day conference admission, lunch, concession tickets, and the post-event reception presented by Stigian Consulting."
+      )
+    ).toBeVisible();
+    await expect(page.getByText("What ticket types are there?")).toBeVisible();
+    await expect(page.getByText(/VIP is \$100 and adds reserved seating/)).toBeVisible();
+    await expect(page.getByText(/two concession tickets/)).toBeVisible();
+    await expect(page.getByText(/five concession tickets/)).toBeVisible();
+    await expect(page.getByText("Is there a group discount?")).toBeVisible();
+    await expect(page.getByText(/Groups of 5 or more get 25% off General Admission, \$37.50 a ticket, starting January 1/)).toBeVisible();
+    await expect(page.getByText("Yes, for 10 or more tickets. Email team@revolutionva.org to set it up.")).toBeVisible();
+  });
+
+  test("FAQ page says recordings are a goal and links to sponsorship", async ({ page }) => {
+    await page.goto("/faq");
+    await expect(page.getByText("Will sessions be recorded?")).toBeVisible();
+    await expect(page.getByText(/share the recordings with registered attendees/)).toBeVisible();
+    await expect(page.getByRole("link", { name: "Learn about sponsoring" })).toHaveAttribute("href", "/sponsor");
+  });
+
+  test("FAQ page lists Town Center hotels under Travel", async ({ page }) => {
+    await page.goto("/faq");
+    await expect(page.getByText("Where should I stay?")).toBeVisible();
+    for (const [name, host] of [
+      ["The Westin Virginia Beach Town Center", "www.marriott.com"],
+      ["Hilton Garden Inn Virginia Beach Town Center", "www.hilton.com"],
+      ["Hyatt Place Virginia Beach Town Center", "www.hyatt.com"],
+    ]) {
+      const link = page.getByRole("listitem").getByRole("link", { name });
+      await expect(link).toHaveAttribute("href", new RegExp(`^https://${host.replace(/\./g, "\\.")}/`));
+      await expect(link).toHaveAttribute("target", "_blank");
+    }
+  });
+
+  test("FAQ page signup block is about speaker and event updates", async ({ page }) => {
+    await page.goto("/faq");
+    await expect(page.getByRole("heading", { name: "Get speaker and event updates" })).toBeVisible();
+    await expect(page.getByText("Be first to know")).toHaveCount(0);
+  });
+
+  for (const path of ["/faq", "/code-of-conduct", "/thank-you", "/sponsor", "/2026", "/events"]) {
+    test(`${path} has Tickets in the nav and footer, pointing to Humanitix`, async ({ page }) => {
+      await page.goto(path);
+      const humanitix = HUMANITIX_URL;
+      // Text locator on purpose: the desktop nav or the mobile menu is hidden depending on viewport
+      const navLinks = page.locator("nav a, #mobile-menu a").filter({ hasText: /^Tickets$/ });
+      expect(await navLinks.count()).toBeGreaterThanOrEqual(1);
+      for (const link of await navLinks.all()) {
+        await expect(link).toHaveAttribute("href", humanitix);
+        await expect(link).not.toHaveAttribute("target", "_blank");
+      }
+      // The desktop nav is hidden on mobile, so match by text rather than role
+      await expect(page.locator("nav a").filter({ hasText: /^Tickets$/ })).toHaveClass(/btn-primary/);
+      // /thank-you has no mobile menu
+      if (await page.locator("#mobile-menu").count()) {
+        await expect(page.locator("#mobile-menu a").filter({ hasText: /^Tickets$/ })).toHaveClass(/btn-primary/);
+      }
+      const script = page.locator(`script[src="${HUMANITIX_POPUP_SCRIPT_URL}"]`);
+      await expect(script).toHaveCount(1);
+      await expect(script).toHaveAttribute("type", "module");
+      await expect(page.locator("footer").getByRole("link", { name: "Tickets", exact: true })).toHaveAttribute("href", humanitix);
+    });
+  }
 
   test("2024 archive page loads via redirect", async ({ page }) => {
     await page.goto("/years/2024");

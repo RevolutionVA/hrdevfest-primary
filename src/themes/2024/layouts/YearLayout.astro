@@ -2,10 +2,12 @@
 import "../../../styles/global.css";
 import GoogleAnalytics from "../../../components/GoogleAnalytics.astro";
 import BentoTracking from "../../../components/BentoTracking.astro";
+import HumanitixPopup from "../../../components/HumanitixPopup.astro";
 import CanonicalLink from "../../../components/CanonicalLink.astro";
 import MobileMenu from "../../shared/MobileMenu.astro";
 import NavBar from "../../shared/NavBar.astro";
 import Footer from "../../shared/Footer.astro";
+import { TICKETS_URL } from "../../../data/links";
 
 export interface Props {
   title: string;
@@ -17,6 +19,7 @@ const { title, description } = Astro.props;
 const navLinks = [
   { href: "/", text: "Home" },
   { href: "/faq", text: "FAQ" },
+  { href: TICKETS_URL, text: "Tickets", cta: true },
 ];
 ---
 
@@ -35,6 +38,7 @@ const navLinks = [
 
     <GoogleAnalytics />
     <BentoTracking />
+    <HumanitixPopup />
   </head>
   <body class="theme-2024 min-h-screen">
     <!-- Mobile hamburger button sits outside the frame so it stays fixed -->

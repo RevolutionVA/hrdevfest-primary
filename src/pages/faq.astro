@@ -2,45 +2,30 @@
 import "../styles/global.css";
 import GoogleAnalytics from "../components/GoogleAnalytics.astro";
 import BentoTracking from "../components/BentoTracking.astro";
+import HumanitixPopup from "../components/HumanitixPopup.astro";
 import CanonicalLink from "../components/CanonicalLink.astro";
 import PastYearsNav from "../components/PastYearsNav.astro";
 import TitleBlock from "../components/TitleBlock.astro";
 import { Image } from "astro:assets";
 import logoWhite from "../assets/logo-white.png";
 import FooterBridge from "../components/FooterBridge.astro";
-import { SPEAKER_NOMINATION_URL } from "../data/links";
-
-interface FAQItem {
-  question: string;
-  answer: string;
-}
+import { SPEAKER_NOMINATION_URL, TICKETS_URL } from "../data/links";
+import { generalFaqItems, ticketFaqItems, type FaqItem } from "../data/faq";
 
 interface FAQCategory {
   title: string;
-  items: FAQItem[];
+  items: FaqItem[];
 }
 
 const faqData: FAQCategory[] = [
   {
     title: "General",
-    items: [
-      {
-        question: "What is Hampton Roads DevFest?",
-        answer: "A curated, community-driven developer conference run by RevolutionVA. Developers, tech leads and decision-makers from across Hampton Roads spend a full day on technical and career talks."
-      },
-      {
-        question: "Who should attend?",
-        answer: "Anyone in tech, from junior developers to senior engineers, directors and C-level leaders. Talks are practical and work at every experience level."
-      }
-    ]
+    items: [...generalFaqItems]
   },
   {
     title: "Tickets",
     items: [
-      {
-        question: "What does my ticket include?",
-        answer: "Your ticket includes full-day conference admission and lunch."
-      },
+      ...ticketFaqItems,
       {
         question: "Are tickets refundable or transferable?",
         answer: "Full refunds are available up to March 24, 2027. After that, you can still transfer your ticket to someone else from your Humanitix confirmation email. Humanitix booking fees can't be refunded."
@@ -100,12 +85,12 @@ const faqData: FAQCategory[] = [
         answer: "We'll share session lengths with the schedule."
       },
       {
-        question: "What types of topics will be covered?",
-        answer: "Topics for every role and level, from individual contributors and tech leads to engineering managers, directors and executives."
+        question: "Will sessions be recorded?",
+        answer: "That's our goal this year. We want to record and edit the sessions, then share the recordings with registered attendees. Sponsorship goes a long way toward making this happen. <a href=\"/sponsor\" class=\"bp-link\">Learn about sponsoring</a>."
       },
       {
-        question: "Will sessions be recorded?",
-        answer: "No. Sessions aren't recorded."
+        question: "What types of topics will be covered?",
+        answer: "Topics for every role and level, from individual contributors and tech leads to engineering managers, directors and executives."
       },
       {
         question: "How are speakers selected?",
@@ -131,6 +116,14 @@ const faqData: FAQCategory[] = [
       {
         question: "Where do I park?",
         answer: "Town Center has several garages and surface lots near the venue. See our <a href='/parking' class='bp-link'>Town Center Parking Guide</a>."
+      },
+      {
+        question: "Where should I stay?",
+        answer: `Several hotels are in Town Center, a short walk from the venue:<ul class="list-disc pl-5 mt-2">${[
+          ["The Westin Virginia Beach Town Center", "https://www.marriott.com/en-us/hotels/orfwi-the-westin-virginia-beach-town-center/overview/"],
+          ["Hilton Garden Inn Virginia Beach Town Center", "https://www.hilton.com/en/hotels/orftcgi-hilton-garden-inn-virginia-beach-town-center/"],
+          ["Hyatt Place Virginia Beach Town Center", "https://www.hyatt.com/hyatt-place/en-US/orfzv-hyatt-place-virginia-beach-town-center"],
+        ].map(([name, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer" class="bp-link">${name}</a></li>`).join("")}</ul>`
       }
     ]
   },
@@ -175,6 +168,7 @@ const faqData: FAQCategory[] = [
 
     <GoogleAnalytics />
     <BentoTracking />
+    <HumanitixPopup />
   </head>
   <body class="min-h-screen">
     <!-- Mobile hamburger button - outside the frame so it stays fixed -->
@@ -199,8 +193,8 @@ const faqData: FAQCategory[] = [
     <!-- Mailing List Signup -->
     <section class="w-full py-12 px-4 md:px-8">
       <div class="max-w-xl mx-auto p-8 bp-box text-center">
-        <h2 class="text-2xl font-bold mb-2">Be first to know</h2>
-        <p class="bp-muted mb-6">Sign up for Hampton Roads DevFest 2027 updates.</p>
+        <h2 class="text-xl font-bold mb-2">Get speaker and event updates</h2>
+        <p class="bp-muted mb-6">We'll email you when we announce speakers and share event news.</p>
         <form action="https://track.bentonow.com/forms/57d9b8196b2b704a30da5ac245bf2cfe/$subscribeHRDevFest?hardened=true" method="POST" enctype="multipart/form-data" class="max-w-md mx-auto">
           <input type="hidden" name="redirect" value="https://hrdevfest.org/thank-you">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
@@ -225,6 +219,7 @@ const faqData: FAQCategory[] = [
           <PastYearsNav variant="mobile" />
           <a href="/faq" class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">FAQ</a>
           <a href="/sponsor" class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">Sponsor</a>
+          <a href={TICKETS_URL} class="mobile-menu-link btn-primary w-full px-6 py-3 text-base">Tickets</a>
         </div>
       </div>
     </div>
@@ -239,6 +234,7 @@ const faqData: FAQCategory[] = [
           <PastYearsNav variant="desktop" />
           <a href="/faq" class="bp-nav-link text-base font-bold leading-relaxed">FAQ</a>
           <a href="/sponsor" class="bp-nav-link text-base font-bold leading-relaxed">Sponsor</a>
+          <a href={TICKETS_URL} class="btn-primary px-4 py-1.5 text-sm">Tickets</a>
         </div>
       </div>
       <div class="md:hidden h-6"></div>
@@ -286,6 +282,7 @@ const faqData: FAQCategory[] = [
 
           <!-- Quick Links -->
           <div class="flex flex-wrap justify-center md:justify-start gap-x-4 gap-y-2 text-sm">
+            <a href={TICKETS_URL} class="bp-link">Tickets</a>
             <a href="/faq" class="bp-link">FAQ</a>
             <a href="/code-of-conduct" class="bp-link">Code of Conduct</a>
           </div>

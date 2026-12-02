@@ -8,12 +8,12 @@ web
 
 ## Users
 
-- **Primary: attendees.** Developers and tech workers in Hampton Roads, Virginia. In the 2027 pre-sale phase they are deciding whether to join the mailing list. Once tickets open they are deciding whether to buy.
+- **Primary: attendees.** Developers and tech workers in Hampton Roads, Virginia. Tickets are on sale, so they are deciding whether to buy. The mailing list is the fallback for people who want speaker and event updates first.
 - **Secondary: sponsors.** Local and regional companies weighing a sponsorship. They read `/sponsor` and the downloadable sponsor sheets in `public/sponsor/`.
 
 ## Product Purpose
 
-The marketing and information site for Hampton Roads DevFest, a one-day, single-track developer conference. The 2027 event is Friday, April 23, 2027, at Zeiders American Dream Theater in Virginia Beach. Right now success means mailing-list signups (Bento) and sponsor commitments. Later it means ticket sales. The site also keeps an archive of past years (2015–2018, 2024, 2026).
+The marketing and information site for Hampton Roads DevFest, a one-day, single-track developer conference. The 2027 event is Friday, April 23, 2027, at Zeiders American Dream Theater in Virginia Beach. Right now success means ticket sales (Humanitix) and sponsor commitments. Mailing-list signups (Bento) are secondary. The site also keeps an archive of past years (2015–2018, 2024, 2026).
 
 ## Positioning
 
@@ -21,15 +21,17 @@ The only developer conference in Hampton Roads. Every speaker is local. It is ru
 
 ## Operating Context
 
-- Lifecycle phases change the site: pre-sale teaser (now), tickets on sale, event day, then post-conference wrap-up. Removed features waiting to come back for 2027 are tracked separately: ticket CTAs, countdown, scholarship section, sponsor placeholders.
-- Integrations: Bento (mailing list + tracking), Humanitix (ticketing, not yet live for 2027), Sessionize (speakers/sessions), Stripe (one-click $500 Community sponsorship), Google Analytics, Google Maps.
+- Lifecycle phases change the site: pre-sale teaser, tickets on sale (now), event day, then post-conference wrap-up. Removed features waiting to come back for 2027 are tracked separately: countdown, scholarship section, sponsor placeholders. Ticket CTAs are back and live.
+- Integrations: Bento (mailing list + tracking), Humanitix (ticketing, live for 2027. Ticket links use `TICKETS_URL` in `src/data/links.ts`, which is the popup checkout URL `https://events.humanitix.com/hampton-roads-devfest-2027/tickets?widget=popup`. `popup.js` is loaded on every page with a ticket link and opens a checkout overlay. Without JavaScript, that URL is still the Humanitix tickets page.), Sessionize (speakers/sessions), Stripe (one-click $500 Community sponsorship), Google Analytics, Google Maps.
 - Sponsors also get the content as PDFs (screen and print versions), so the sponsor page and the PDFs must stay in sync.
 
 ## Capabilities and Constraints
 
 - Astro static site, Tailwind, deployed to Azure Static Web Apps. Year pages are driven by `src/content/events/<year>/event.json` and per-year themes in `src/themes/`.
 - Privacy commitments to sponsors: badges are never scanned, attendee lists are never shared, and only opt-in employer names are reported.
-- Undecided: 2027 ticket pricing, the 2027 speaker lineup, and the post-event reception venue and timing.
+- Ticket prices on the site: Early Bird $35 through December 31, General Admission $50 from January 1, VIP $100. Early Bird ends December 31, so the ticket section needs an update on January 1.
+- Never publish ticket caps, quantities, or attendance numbers on the site.
+- Undecided: the 2027 speaker lineup and the post-event reception venue and timing.
 
 ## Brand Commitments
 
