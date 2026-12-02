@@ -10,46 +10,22 @@ import { Image } from "astro:assets";
 import logoWhite from "../assets/logo-white.png";
 import FooterBridge from "../components/FooterBridge.astro";
 import { SPEAKER_NOMINATION_URL, TICKETS_URL } from "../data/links";
-
-interface FAQItem {
-  question: string;
-  answer: string;
-}
+import { generalFaqItems, ticketFaqItems, type FaqItem } from "../data/faq";
 
 interface FAQCategory {
   title: string;
-  items: FAQItem[];
+  items: FaqItem[];
 }
 
 const faqData: FAQCategory[] = [
   {
     title: "General",
-    items: [
-      {
-        question: "What is Hampton Roads DevFest?",
-        answer: "A curated, community-driven developer conference run by RevolutionVA. Developers, tech leads and decision-makers from across Hampton Roads spend a full day on technical and career talks."
-      },
-      {
-        question: "Who should attend?",
-        answer: "Anyone in tech, from junior developers to senior engineers, directors and C-level leaders. Talks are practical and work at every experience level."
-      }
-    ]
+    items: [...generalFaqItems]
   },
   {
     title: "Tickets",
     items: [
-      {
-        question: "What does my ticket include?",
-        answer: "Your ticket includes full-day conference admission, lunch, and the post-event reception presented by Stigian Consulting."
-      },
-      {
-        question: "What ticket types are there?",
-        answer: "Early Bird is $35 through December 31 and includes two concession tickets. After that, General Admission is $50, also with two concession tickets. VIP is $100 and adds reserved seating, a VIP badge, five concession tickets, and a thank-you gift. Humanitix adds a small booking fee at checkout."
-      },
-      {
-        question: "Is there a group discount?",
-        answer: "Yes. Groups of 5 or more get 25% off General Admission, $37.50 a ticket, starting January 1."
-      },
+      ...ticketFaqItems,
       {
         question: "Are tickets refundable or transferable?",
         answer: "Full refunds are available up to March 24, 2027. After that, you can still transfer your ticket to someone else from your Humanitix confirmation email. Humanitix booking fees can't be refunded."

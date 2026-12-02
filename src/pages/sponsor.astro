@@ -75,7 +75,7 @@ const navLinksBeforeYears = [
   { href: "/#venue", label: "Venue" },
   { href: "/#testimonials", label: "Testimonials" },
 ];
-const navLinksAfterYears: { href: string; label: string; external?: boolean }[] = [
+const navLinksAfterYears = [
   { href: "/faq", label: "FAQ" },
   { href: "/sponsor", label: "Sponsor" },
   { href: TICKETS_URL, label: "Tickets" },
@@ -158,7 +158,7 @@ const packageOptions = [...openPackageOptions(), "Not sure yet"];
           ))}
           <PastYearsNav variant="mobile" />
           {navLinksAfterYears.map((link) => (
-            <a href={link.href} target={link.external ? "_blank" : undefined} rel={link.external ? "noopener noreferrer" : undefined} class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">{link.label}</a>
+            <a href={link.href} class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">{link.label}</a>
           ))}
         </div>
       </div>
@@ -175,8 +175,6 @@ const packageOptions = [...openPackageOptions(), "Not sure yet"];
           {navLinksAfterYears.map((link) => (
             <a
               href={link.href}
-              target={link.external ? "_blank" : undefined}
-              rel={link.external ? "noopener noreferrer" : undefined}
               class="bp-nav-link text-base font-bold leading-relaxed aria-[current=page]:underline"
               aria-current={link.href === "/sponsor" ? "page" : undefined}
             >{link.label}</a>

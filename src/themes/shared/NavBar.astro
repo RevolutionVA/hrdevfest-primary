@@ -1,6 +1,6 @@
 ---
 export interface Props {
-  links: Array<{ href: string; text: string; highlight?: boolean; external?: boolean }>;
+  links: Array<{ href: string; text: string; highlight?: boolean }>;
 }
 
 const { links } = Astro.props;
@@ -12,8 +12,6 @@ const { links } = Astro.props;
       {links.map((link) => (
         <a
           href={link.href}
-          target={link.external ? "_blank" : undefined}
-          rel={link.external ? "noopener noreferrer" : undefined}
           class={`${link.highlight ? 'bp-link' : 'bp-nav-link'} text-base font-bold leading-relaxed`}
         >
           {link.text}
