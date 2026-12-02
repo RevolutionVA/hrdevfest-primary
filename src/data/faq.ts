@@ -18,7 +18,7 @@ export const generalFaqItems: FaqItem[] = [
 export const ticketFaqItems: FaqItem[] = [
   {
     question: "What does my ticket include?",
-    answer: "Your ticket includes full-day conference admission, lunch, and the post-event reception presented by Stigian Consulting.",
+    answer: "Your ticket includes full-day conference admission, lunch, concession tickets, and the post-event reception presented by Stigian Consulting.",
   },
   {
     question: "What ticket types are there?",

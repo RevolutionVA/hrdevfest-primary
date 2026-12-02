@@ -34,7 +34,7 @@ test.describe("Site Navigation", () => {
     await page.goto("/faq");
     await expect(
       page.getByText(
-        "Your ticket includes full-day conference admission, lunch, and the post-event reception presented by Stigian Consulting."
+        "Your ticket includes full-day conference admission, lunch, concession tickets, and the post-event reception presented by Stigian Consulting."
       )
     ).toBeVisible();
     await expect(page.getByText("What ticket types are there?")).toBeVisible();

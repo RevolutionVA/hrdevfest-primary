@@ -1,6 +1,6 @@
 import { test, expect, HUMANITIX_URL, HUMANITIX_POPUP_SCRIPT_URL } from "./test";
 
-const INCLUDES = "full-day admission, lunch, and the post-event reception presented by Stigian Consulting";
+const INCLUDES = "full-day admission, lunch, concession tickets, and the post-event reception presented by Stigian Consulting";
 
 test.describe("Homepage", () => {
   test.beforeEach(async ({ page }) => {
@@ -125,7 +125,7 @@ test.describe("Homepage", () => {
   test("homepage FAQ says the ticket includes the reception and lists the ticket types", async ({ page }) => {
     const faq = page.locator("#faq");
     await expect(faq).toContainText(
-      "Your ticket includes full-day conference admission, lunch, and the post-event reception presented by Stigian Consulting."
+      "Your ticket includes full-day conference admission, lunch, concession tickets, and the post-event reception presented by Stigian Consulting."
     );
     await expect(faq).toContainText("VIP is $100");
     await expect(faq).toContainText("two concession tickets");
