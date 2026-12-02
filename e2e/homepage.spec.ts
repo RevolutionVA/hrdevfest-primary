@@ -63,26 +63,31 @@ test.describe("Homepage", () => {
     const early = section.getByTestId("ticket-early-bird");
     await expect(early).toContainText("$35");
     await expect(early).toContainText("December 31");
+    await expect(early).toContainText("two concession tickets");
     await expect(early.getByRole("link", { name: "Get Early Bird" })).toHaveAttribute("href", HUMANITIX_URL);
 
     const general = section.getByTestId("ticket-general-admission");
     await expect(general).toContainText("$50");
     await expect(general).toContainText("January 1");
+    await expect(general).toContainText("two concession tickets");
     await expect(general.getByRole("link")).toHaveCount(0);
 
     const vip = section.getByTestId("ticket-vip");
     await expect(vip).toContainText("$100");
     await expect(vip).toContainText("reserved seating");
     await expect(vip).toContainText("VIP badge");
+    await expect(vip).toContainText("five concession tickets");
     await expect(vip).toContainText("a thank-you gift");
     await expect(vip.getByRole("link", { name: "Get VIP" })).toHaveAttribute("href", HUMANITIX_URL);
 
     await expect(section.getByTestId("ticket-tiers").getByRole("listitem")).toHaveCount(3);
   });
 
-  test("tickets section leaves out caps, concessions, Last Minute and dashes", async ({ page }) => {
+  test("tickets section shows concession counts and leaves out caps, Last Minute and dashes", async ({ page }) => {
     const section = page.locator("#tickets");
-    await expect(section).not.toContainText(/concession/i);
+    await expect(section.getByTestId("ticket-early-bird")).toContainText("two concession tickets");
+    await expect(section.getByTestId("ticket-general-admission")).toContainText("two concession tickets");
+    await expect(section.getByTestId("ticket-vip")).toContainText("five concession tickets");
     await expect(section).not.toContainText(/last minute/i);
     await expect(section).not.toContainText(/remaining|sold out|limited|only \d+/i);
     await expect(section).not.toContainText("—");
@@ -112,6 +117,8 @@ test.describe("Homepage", () => {
       "Your ticket includes full-day conference admission, lunch, and the post-event reception presented by Stigian Consulting."
     );
     await expect(faq).toContainText("VIP is $100");
+    await expect(faq).toContainText("two concession tickets");
+    await expect(faq).toContainText("five concession tickets");
   });
 
   test("updates signup is demoted but keeps its Bento endpoint and fields", async ({ page }) => {

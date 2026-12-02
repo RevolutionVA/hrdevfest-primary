@@ -39,6 +39,8 @@ test.describe("Site Navigation", () => {
     ).toBeVisible();
     await expect(page.getByText("What ticket types are there?")).toBeVisible();
     await expect(page.getByText(/VIP is \$100 and adds reserved seating/)).toBeVisible();
+    await expect(page.getByText(/two concession tickets/)).toBeVisible();
+    await expect(page.getByText(/five concession tickets/)).toBeVisible();
   });
 
   test("FAQ page signup block is about speaker and event updates", async ({ page }) => {
