@@ -79,7 +79,7 @@ const navLinksBeforeYears = [
 const navLinksAfterYears = [
   { href: "/faq", label: "FAQ" },
   { href: "/sponsor", label: "Sponsor" },
-  { href: TICKETS_URL, label: "Tickets" },
+  { href: TICKETS_URL, label: "Tickets", cta: true },
 ];
 
 const sections = [
@@ -176,7 +176,7 @@ const packageOptions = [...openPackageOptions(), "Not sure yet"];
           {navLinksAfterYears.map((link) => (
             <a
               href={link.href}
-              class="bp-nav-link text-base font-bold leading-relaxed aria-[current=page]:underline"
+              class={link.cta ? "btn-primary px-4 py-1.5 text-sm" : "bp-nav-link text-base font-bold leading-relaxed aria-[current=page]:underline"}
               aria-current={link.href === "/sponsor" ? "page" : undefined}
             >{link.label}</a>
           ))}

@@ -84,6 +84,8 @@ test.describe("Site Navigation", () => {
         await expect(link).toHaveAttribute("href", humanitix);
         await expect(link).not.toHaveAttribute("target", "_blank");
       }
+      // The desktop nav is hidden on mobile, so match by text rather than role
+      await expect(page.locator("nav a").filter({ hasText: /^Tickets$/ })).toHaveClass(/btn-primary/);
       const script = page.locator(`script[src="${HUMANITIX_POPUP_SCRIPT_URL}"]`);
       await expect(script).toHaveCount(1);
       await expect(script).toHaveAttribute("type", "module");
