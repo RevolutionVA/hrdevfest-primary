@@ -188,6 +188,14 @@ test.describe("Sponsor Page", () => {
     await expect(body).not.toContainText("Who the Reception Partner hosts");
   });
 
+  test("session recordings are a web-only For 2027 item", async ({ page }) => {
+    await page.goto("/sponsor");
+    await expect(page.locator("#why-sponsor")).toContainText("Session recordings.");
+    await expect(page.locator("#why-sponsor")).toContainText("share the recordings with registered attendees");
+    await page.goto("/sponsor/print");
+    await expect(page.locator("body")).not.toContainText("Session recordings.");
+  });
+
   test("the 2026 sponsors list ends with And more so it doesn't read as complete", async ({ page }) => {
     await page.goto("/sponsor");
     const list = page.getByText("Our 2026 sponsors included:").locator("xpath=following-sibling::ul[1]");

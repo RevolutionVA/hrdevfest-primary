@@ -32,6 +32,7 @@ import {
   whySponsorIntro,
   whySponsorBullets,
   for2027,
+  for2027WebOnly,
   packageIncludes,
   partnershipIncludes,
   scheduleNote,
@@ -295,7 +296,7 @@ const packageOptions = [...openPackageOptions(), "Not sure yet"];
         <div class="bp-surface max-w-[72ch]">
           <p class="bp-label mb-3">For 2027</p>
           <ul class="flex flex-col divide-y divide-[var(--bp-line-faint)] border-y border-[var(--bp-line-faint)] text-base leading-relaxed">
-            {for2027.map((item) => <li class="py-3"><strong>{item.label}</strong> {item.text}</li>)}
+            {[...for2027, ...for2027WebOnly].map((item) => <li class="py-3"><strong>{item.label}</strong> {item.text}</li>)}
           </ul>
         </div>
         <p class="text-base leading-relaxed">

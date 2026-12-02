@@ -316,6 +316,11 @@ export const for2027 = [
   { label: "Scholarship seats.", text: "Our Scholarship Partner funds seats for students, veterans and people between jobs." },
 ];
 
+// Web only: the print sheet has no room for another For 2027 item.
+export const for2027WebOnly = [
+  { label: "Session recordings.", text: "Our goal is to record and edit every talk and share the recordings with registered attendees. Sponsorship goes a long way toward making it happen." },
+];
+
 // Short lists under the package and partnership tables
 export const packageIncludes = {
   every: { title: "Every package includes:", items: ["Website and slide recognition", "A group thank-you", "The post-event report"] },
