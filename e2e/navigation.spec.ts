@@ -46,6 +46,13 @@ test.describe("Site Navigation", () => {
     await expect(page.getByText("Yes, for 10 or more tickets. Email team@revolutionva.org to set it up.")).toBeVisible();
   });
 
+  test("FAQ page says recordings are a goal and links to sponsorship", async ({ page }) => {
+    await page.goto("/faq");
+    await expect(page.getByText("Will sessions be recorded?")).toBeVisible();
+    await expect(page.getByText(/share the recordings with registered attendees/)).toBeVisible();
+    await expect(page.getByRole("link", { name: "Learn about sponsoring" })).toHaveAttribute("href", "/sponsor");
+  });
+
   test("FAQ page signup block is about speaker and event updates", async ({ page }) => {
     await page.goto("/faq");
     await expect(page.getByRole("heading", { name: "Get speaker and event updates" })).toBeVisible();
