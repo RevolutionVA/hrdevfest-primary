@@ -289,6 +289,8 @@ test.describe("Homepage", () => {
     await expect(speakers.locator('img[alt="Kevin Curry"]')).toBeVisible();
     await expect(speakers).toContainText("Intangible.ai");
     await expect(speakers).toContainText("Born at Portsmouth Naval Hospital");
+    await expect(speakers).toContainText("Kevin currently resides with his family in Port Royal, SC.");
+    await expect(speakers.getByText("Read more...")).toHaveCount(0);
     await expect(page.locator('a[href="/2027"]')).toHaveCount(0);
   });
 

@@ -262,7 +262,6 @@ const sponsorGroups2027 = sponsor2027TierOrder
         <div class={eventData.speakers.length === 1 ? "max-w-3xl mx-auto" : "grid grid-cols-1 md:grid-cols-2 gap-6"}>
           {eventData.speakers.map((speaker) => {
             const speakerImg = speaker.image ? getSpeakerImage(speaker.image) : null;
-            const speakerId = speaker.name.toLowerCase().replace(/\s+/g, '-');
             return (
               <div class="bp-box p-6 md:p-8">
                 <div class="flex flex-col md:flex-row md:items-start gap-6 md:gap-8">
@@ -291,14 +290,7 @@ const sponsorGroups2027 = sponsor2027TierOrder
                     )}
 
                     {speaker.bio && (
-                      <div class="relative mt-4">
-                        <input type="checkbox" id={`bio-${speakerId}`} class="peer sr-only" />
-                        <p class="text-sm leading-relaxed whitespace-pre-line peer-checked:line-clamp-none line-clamp-3">{speaker.bio}</p>
-                        <label
-                          for={`bio-${speakerId}`}
-                          class="bp-link text-sm cursor-pointer mt-1 inline-block peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--bp-ink)] peer-checked:before:content-['Show_less'] before:content-['Read_more...']"
-                        ></label>
-                      </div>
+                      <p class="text-sm leading-relaxed whitespace-pre-line mt-4">{speaker.bio}</p>
                     )}
                   </div>
                 </div>
