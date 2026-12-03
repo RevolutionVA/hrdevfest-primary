@@ -31,7 +31,7 @@ The only developer conference in Hampton Roads. Every speaker is local. It is ru
 - Privacy commitments to sponsors: badges are never scanned, attendee lists are never shared, and only opt-in employer names are reported.
 - Ticket prices on the site: Early Bird $35 through December 31, General Admission $50 from January 1, VIP $100. Early Bird ends December 31, so the ticket section needs an update on January 1.
 - Never publish ticket caps, quantities, or attendance numbers on the site.
-- Undecided: the 2027 speaker lineup and the post-event reception venue and timing.
+- Undecided: the rest of the 2027 speaker lineup, talk titles, and the post-event reception venue and timing. Kevin Curry is the first announced 2027 speaker.
 
 ## Brand Commitments
 
@@ -46,7 +46,7 @@ The only developer conference in Hampton Roads. Every speaker is local. It is ru
 - Past events with speakers and sponsors: `src/content/events/*/event.json`, `src/assets/archive/`.
 - 2026 sponsor logos: `src/assets/sponsors/`. 2026 attendee employer list on the sponsor page.
 - Sponsor sheets: `public/sponsor/*.pdf`. Calendar file: `public/2027/hrdevfest-2027.ics`. OG image: `public/2027/og_promo_2027.jpg`.
-- Absent, never fabricate: 2027 speakers, attendance numbers beyond what the sponsor page states, new testimonials, and any sponsor logos for 2027.
+- Absent, never fabricate: unannounced 2027 speakers, attendance numbers beyond what the sponsor page states, new testimonials, and any sponsor logos not already in the repo.
 
 ## Product Principles
 

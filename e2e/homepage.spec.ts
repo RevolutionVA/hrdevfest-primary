@@ -279,4 +279,25 @@ test.describe("Homepage", () => {
     await expect(page.locator("#testimonials img")).toHaveCount(4);
     await expect(page.locator('#testimonials img[alt="Kristina Krasnolobova"]')).toBeVisible();
   });
+
+  test("announces Kevin Curry as the first 2027 speaker with photo and bio", async ({ page }) => {
+    const speakers = page.locator("#speakers");
+    await expect(speakers.getByRole("heading", { name: "Speakers" })).toBeVisible();
+    await expect(speakers.getByText("Our first announced speaker for 2027.")).toBeVisible();
+    await expect(speakers.getByRole("heading", { name: "Kevin Curry" })).toBeVisible();
+    await expect(speakers.locator('img[alt="Kevin Curry"]')).toBeVisible();
+    await expect(speakers).toContainText("Intangible.ai");
+    await expect(speakers).toContainText("Born at Portsmouth Naval Hospital");
+    await expect(page.locator('a[href="/2027"]')).toHaveCount(0);
+  });
+
+  test("nav and footer link to the speakers section", async ({ page, isMobile }) => {
+    if (isMobile) {
+      await page.locator("#mobile-menu-btn").click();
+      await expect(page.locator("#mobile-menu").getByRole("link", { name: "Speakers", exact: true })).toHaveAttribute("href", "#speakers");
+    } else {
+      await expect(page.locator("nav").getByRole("link", { name: "Speakers", exact: true })).toHaveAttribute("href", "#speakers");
+    }
+    await expect(page.locator("footer").getByRole("link", { name: "Speakers", exact: true })).toHaveAttribute("href", "#speakers");
+  });
 });
