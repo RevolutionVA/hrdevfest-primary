@@ -259,44 +259,49 @@ const sponsorGroups2027 = sponsor2027TierOrder
       <div class="max-w-6xl mx-auto">
         <h2 class="text-[24px] md:text-[32px] font-bold text-center mb-3">Speakers</h2>
         <p class="text-center text-sm md:text-base bp-muted mb-8">Our first announced speaker for 2027.</p>
-        <div class={eventData.speakers.length === 1 ? "max-w-2xl mx-auto" : "grid grid-cols-1 md:grid-cols-2 gap-6"}>
+        <div class={eventData.speakers.length === 1 ? "max-w-3xl mx-auto" : "grid grid-cols-1 md:grid-cols-2 gap-6"}>
           {eventData.speakers.map((speaker) => {
             const speakerImg = speaker.image ? getSpeakerImage(speaker.image) : null;
             const speakerId = speaker.name.toLowerCase().replace(/\s+/g, '-');
             return (
-              <div class="bp-box p-6">
-                <div class="flex items-start gap-4">
+              <div class="bp-box p-6 md:p-8">
+                <div class="flex flex-col md:flex-row md:items-start gap-6 md:gap-8">
                   {speakerImg ? (
-                    <Image
-                      src={speakerImg}
-                      alt={speaker.name}
-                      class="bp-photo w-20 h-20 rounded-full object-cover shrink-0"
-                      width={80}
-                      height={80}
-                    />
+                    <div class="shrink-0 mx-auto md:mx-0 outline outline-1 outline-[var(--bp-line)] outline-offset-4">
+                      <Image
+                        src={speakerImg}
+                        alt={speaker.name}
+                        class="bp-photo w-48 h-48 md:w-56 md:h-56 object-cover block"
+                        width={256}
+                        height={256}
+                      />
+                    </div>
                   ) : (
-                    <div class="w-20 h-20 rounded-full border border-[var(--bp-line)] shrink-0 flex items-center justify-center bp-mono text-xl" aria-hidden="true">
+                    <div class="w-48 h-48 md:w-56 md:h-56 mx-auto md:mx-0 border border-[var(--bp-line)] outline outline-1 outline-[var(--bp-line)] outline-offset-4 shrink-0 flex items-center justify-center bp-mono text-3xl" aria-hidden="true">
                       {speaker.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
                     </div>
                   )}
                   <div class="flex-1 min-w-0">
-                    <h3 class="text-lg font-semibold">{speaker.name}</h3>
+                    <h3 class="text-lg md:text-xl font-semibold">{speaker.name}</h3>
+                    {speaker.role && (
+                      <p class="text-sm bp-muted mt-1">{speaker.role}</p>
+                    )}
                     {speaker.sessionTitle && (
                       <p class="text-sm bp-muted italic mt-1">{speaker.sessionTitle}</p>
                     )}
+
+                    {speaker.bio && (
+                      <div class="relative mt-4">
+                        <input type="checkbox" id={`bio-${speakerId}`} class="peer sr-only" />
+                        <p class="text-sm leading-relaxed whitespace-pre-line peer-checked:line-clamp-none line-clamp-3">{speaker.bio}</p>
+                        <label
+                          for={`bio-${speakerId}`}
+                          class="bp-link text-sm cursor-pointer mt-1 inline-block peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--bp-ink)] peer-checked:before:content-['Show_less'] before:content-['Read_more...']"
+                        ></label>
+                      </div>
+                    )}
                   </div>
                 </div>
-
-                {speaker.bio && (
-                  <div class="relative mt-4">
-                    <input type="checkbox" id={`bio-${speakerId}`} class="peer sr-only" />
-                    <p class="text-sm leading-relaxed whitespace-pre-line peer-checked:line-clamp-none line-clamp-3">{speaker.bio}</p>
-                    <label
-                      for={`bio-${speakerId}`}
-                      class="bp-link text-sm cursor-pointer mt-1 inline-block peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--bp-ink)] peer-checked:before:content-['Show_less'] before:content-['Read_more...']"
-                    ></label>
-                  </div>
-                )}
               </div>
             );
           })}

@@ -285,6 +285,7 @@ test.describe("Homepage", () => {
     await expect(speakers.getByRole("heading", { name: "Speakers" })).toBeVisible();
     await expect(speakers.getByText("Our first announced speaker for 2027.")).toBeVisible();
     await expect(speakers.getByRole("heading", { name: "Kevin Curry" })).toBeVisible();
+    await expect(speakers.getByText("Staff Technical Program Manager, Intangible")).toBeVisible();
     await expect(speakers.locator('img[alt="Kevin Curry"]')).toBeVisible();
     await expect(speakers).toContainText("Intangible.ai");
     await expect(speakers).toContainText("Born at Portsmouth Naval Hospital");

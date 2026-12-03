@@ -14,6 +14,7 @@
   "speakers": [
     {
       "name": "Kevin Curry",
+      "role": "Staff Technical Program Manager, Intangible",
       "bio": "In 1999, Kevin Curry emerged from a Cave Automated Virtual Environment into a World Wide Web capable of interactive, data-driven 3D. For more than 25 years, he has pursued a vision of 3D and 4D as a medium for human communication, creativity, and collaboration.\n\nToday Kevin is advancing that vision at Intangible.ai, through generative and agentic systems, transforming creative and spatial workflows for motion picture studios, streaming platforms, deep-tech companies, site planners, and digital agencies.\n\nPreviously, Kevin led engineering teams at Unity, empowering creators through real-time 3D on the web. Throughout his career, he has led multidisciplinary teams in turning emerging technologies into production systems for entertainment, commerce, defense, and government.\n\nBorn at Portsmouth Naval Hospital, Kevin grew up and raised his family in Virginia Beach. His commitment to Hampton Roads is reflected in his community service through Kings Grant Community League, Clean The Bay Day, Code for America, Code for Hampton Roads, and Teens With A Purpose.\n\nKevin currently resides with his family in Port Royal, SC.",
       "image": "kevin-curry.jpg"
     }
