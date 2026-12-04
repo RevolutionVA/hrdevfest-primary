@@ -1,7 +1,7 @@
 ---
 import "../styles/global.css";
 import { Image } from "astro:assets";
-import { getCollection } from "astro:content";
+import { getCollection, getEntry } from "astro:content";
 import GoogleAnalytics from "../components/GoogleAnalytics.astro";
 import BentoTracking from "../components/BentoTracking.astro";
 import HumanitixPopup from "../components/HumanitixPopup.astro";
@@ -20,6 +20,7 @@ import paulChinJrImage from "../assets/testimonials/paul-chin-jr.jpeg";
 import michaelBuckbeeImage from "../assets/testimonials/michael-buckbee.jpg";
 import travisWebbImage from "../assets/testimonials/travis-webb.png";
 import kristinaKrasnolobovaImage from "../assets/testimonials/kristina-krasnolobova.webp";
+import kevinCurryImage from "../assets/speakers/kevin-curry.jpg";
 
 const testimonialImages: Record<string, any> = {
   "paul-chin-jr.jpeg": paulChinJrImage,
@@ -29,7 +30,25 @@ const testimonialImages: Record<string, any> = {
 };
 
 const events = await getCollection('events');
-const pastYears = events.map(e => e.data.year).sort((a, b) => b - a);
+const pastYears = events.filter(e => e.data.isArchive).map(e => e.data.year).sort((a, b) => b - a);
+
+const event2027 = await getEntry('events', '2027/event');
+if (!event2027) {
+  throw new Error('Event data not found for 2027');
+}
+const eventData = event2027.data;
+
+const speakerImages: Record<string, ImageMetadata> = {
+  "kevin-curry.jpg": kevinCurryImage,
+};
+
+// 2027 has six speaker slots; unannounced ones show a "Coming soon" card
+const SPEAKER_SLOTS = 6;
+const comingSoonCount = Math.max(0, SPEAKER_SLOTS - eventData.speakers.length);
+
+function getSpeakerImage(imageName: string): ImageMetadata | null {
+  return speakerImages[imageName] || null;
+}
 
 // Sponsor logos keyed by filename, for the 2027 sponsor cards
 const sponsorLogoFiles = import.meta.glob<{ default: ImageMetadata }>("../assets/sponsors/*", { eager: true });
@@ -136,6 +155,7 @@ const sponsorGroups2027 = sponsor2027TierOrder
           <!-- Desktop/Tablet nav links -->
           <div class="hidden md:flex items-center gap-6 lg:gap-10">
             <a href="#about" class="bp-nav-link text-base font-bold leading-relaxed">About</a>
+            <a href="#speakers" class="bp-nav-link text-base font-bold leading-relaxed">Speakers</a>
             <a href="#venue" class="bp-nav-link text-base font-bold leading-relaxed">Venue</a>
             <a href="#testimonials" class="bp-nav-link text-base font-bold leading-relaxed">Testimonials</a>
             <PastYearsNav variant="desktop" />
@@ -154,6 +174,7 @@ const sponsorGroups2027 = sponsor2027TierOrder
           <!-- Menu links -->
           <div class="flex flex-col gap-8 px-8 pt-4">
             <a href="#about" class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">About</a>
+            <a href="#speakers" class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">Speakers</a>
             <a href="#venue" class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">Venue</a>
             <a href="#testimonials" class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">Testimonials</a>
             <PastYearsNav variant="mobile" />
@@ -234,6 +255,68 @@ const sponsorGroups2027 = sponsor2027TierOrder
           <p>Come to network, learn from local pros and meet the tech talent in Hampton Roads. Tickets are on sale now.</p>
         </div>
         <NorfolkLineArt class="mt-6 w-full max-w-[880px] mx-auto" />
+      </div>
+    </section>
+
+    <!-- 2027 speakers: first announced speaker is Kevin Curry -->
+    <section id="speakers" class="w-full py-10 lg:py-16 px-4 md:px-8 border-t border-[var(--bp-line)] scroll-mt-4">
+      <div class="max-w-6xl mx-auto">
+        <h2 class="text-[24px] md:text-[32px] font-bold text-center mb-3">Speakers</h2>
+        <p class="text-center text-sm md:text-base bp-muted mb-8">Our first announced speaker for 2027.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 items-start gap-6">
+          {eventData.speakers.map((speaker) => {
+            const speakerImg = speaker.image ? getSpeakerImage(speaker.image) : null;
+            return (
+              <div class="bp-box p-6 md:p-8">
+                <div class="flex items-center gap-5 md:gap-6">
+                  {speakerImg ? (
+                    <div class="shrink-0 outline outline-1 outline-[var(--bp-line)] outline-offset-4">
+                      <Image
+                        src={speakerImg}
+                        alt={speaker.name}
+                        class="bp-photo w-24 h-24 md:w-32 md:h-32 object-cover block"
+                        width={256}
+                        height={256}
+                      />
+                    </div>
+                  ) : (
+                    <div class="w-24 h-24 md:w-32 md:h-32 shrink-0 border border-[var(--bp-line)] outline outline-1 outline-[var(--bp-line)] outline-offset-4 flex items-center justify-center bp-mono text-2xl" aria-hidden="true">
+                      {speaker.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                    </div>
+                  )}
+                  <div class="min-w-0">
+                    <h3 class="text-lg md:text-xl font-semibold">{speaker.name}</h3>
+                    {speaker.role && (
+                      <p class="text-sm bp-muted mt-1">{speaker.role}</p>
+                    )}
+                    {speaker.sessionTitle && (
+                      <p class="text-sm bp-muted italic mt-1">{speaker.sessionTitle}</p>
+                    )}
+                  </div>
+                </div>
+                {speaker.bio && (
+                  <p class="text-sm leading-relaxed whitespace-pre-line mt-6">{speaker.bio}</p>
+                )}
+              </div>
+            );
+          })}
+          {Array.from({ length: comingSoonCount }).map(() => (
+            <div class="bp-box p-6 md:p-8">
+              <div class="flex items-center gap-5 md:gap-6">
+                <div class="w-24 h-24 md:w-32 md:h-32 shrink-0 border border-[var(--bp-line)] outline outline-1 outline-[var(--bp-line)] outline-offset-4 flex items-end justify-center overflow-hidden bp-muted" aria-hidden="true">
+                  <svg viewBox="0 0 100 80" class="w-3/4" fill="currentColor">
+                    <circle cx="50" cy="28" r="18" />
+                    <path d="M14 80c0-20 16-34 36-34s36 14 36 34z" />
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-lg md:text-xl font-semibold">Coming soon</h3>
+                  <p class="text-sm bp-muted mt-1">Speaker to be announced.</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
 
@@ -506,6 +589,7 @@ const sponsorGroups2027 = sponsor2027TierOrder
           </div>
           <div class="flex flex-wrap justify-center md:justify-start gap-x-4 gap-y-2 text-sm">
             <a href={TICKETS_URL} class="bp-link">Tickets</a>
+            <a href="#speakers" class="bp-link">Speakers</a>
             <a href="/faq" class="bp-link">FAQ</a>
             <a href="/sponsor" class="bp-link">Sponsor</a>
             <a href="/code-of-conduct" class="bp-link">Code of Conduct</a>

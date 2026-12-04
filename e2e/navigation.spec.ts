@@ -128,5 +128,6 @@ test.describe("Site Navigation", () => {
     await expect(
       page.getByRole("heading", { name: "Past Events" })
     ).toBeVisible();
+    await expect(page.locator('a[href="/2027"]')).toHaveCount(0);
   });
 });
