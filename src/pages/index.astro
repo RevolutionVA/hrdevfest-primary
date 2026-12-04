@@ -42,6 +42,10 @@ const speakerImages: Record<string, ImageMetadata> = {
   "kevin-curry.jpg": kevinCurryImage,
 };
 
+// 2027 has six speaker slots; unannounced ones show a "Coming soon" card
+const SPEAKER_SLOTS = 6;
+const comingSoonCount = Math.max(0, SPEAKER_SLOTS - eventData.speakers.length);
+
 function getSpeakerImage(imageName: string): ImageMetadata | null {
   return speakerImages[imageName] || null;
 }
@@ -259,28 +263,28 @@ const sponsorGroups2027 = sponsor2027TierOrder
       <div class="max-w-6xl mx-auto">
         <h2 class="text-[24px] md:text-[32px] font-bold text-center mb-3">Speakers</h2>
         <p class="text-center text-sm md:text-base bp-muted mb-8">Our first announced speaker for 2027.</p>
-        <div class={eventData.speakers.length === 1 ? "max-w-3xl mx-auto" : "grid grid-cols-1 md:grid-cols-2 gap-6"}>
+        <div class="grid grid-cols-1 md:grid-cols-2 items-start gap-6">
           {eventData.speakers.map((speaker) => {
             const speakerImg = speaker.image ? getSpeakerImage(speaker.image) : null;
             return (
               <div class="bp-box p-6 md:p-8">
-                <div class="flex flex-col md:flex-row md:items-start gap-6 md:gap-8">
+                <div class="flex items-center gap-5 md:gap-6">
                   {speakerImg ? (
-                    <div class="shrink-0 mx-auto md:mx-0 outline outline-1 outline-[var(--bp-line)] outline-offset-4">
+                    <div class="shrink-0 outline outline-1 outline-[var(--bp-line)] outline-offset-4">
                       <Image
                         src={speakerImg}
                         alt={speaker.name}
-                        class="bp-photo w-48 h-48 md:w-56 md:h-56 object-cover block"
+                        class="bp-photo w-24 h-24 md:w-32 md:h-32 object-cover block"
                         width={256}
                         height={256}
                       />
                     </div>
                   ) : (
-                    <div class="w-48 h-48 md:w-56 md:h-56 mx-auto md:mx-0 border border-[var(--bp-line)] outline outline-1 outline-[var(--bp-line)] outline-offset-4 shrink-0 flex items-center justify-center bp-mono text-3xl" aria-hidden="true">
+                    <div class="w-24 h-24 md:w-32 md:h-32 shrink-0 border border-[var(--bp-line)] outline outline-1 outline-[var(--bp-line)] outline-offset-4 flex items-center justify-center bp-mono text-2xl" aria-hidden="true">
                       {speaker.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
                     </div>
                   )}
-                  <div class="flex-1 min-w-0">
+                  <div class="min-w-0">
                     <h3 class="text-lg md:text-xl font-semibold">{speaker.name}</h3>
                     {speaker.role && (
                       <p class="text-sm bp-muted mt-1">{speaker.role}</p>
@@ -288,15 +292,30 @@ const sponsorGroups2027 = sponsor2027TierOrder
                     {speaker.sessionTitle && (
                       <p class="text-sm bp-muted italic mt-1">{speaker.sessionTitle}</p>
                     )}
-
-                    {speaker.bio && (
-                      <p class="text-sm leading-relaxed whitespace-pre-line mt-4">{speaker.bio}</p>
-                    )}
                   </div>
                 </div>
+                {speaker.bio && (
+                  <p class="text-sm leading-relaxed whitespace-pre-line mt-6">{speaker.bio}</p>
+                )}
               </div>
             );
           })}
+          {Array.from({ length: comingSoonCount }).map(() => (
+            <div class="bp-box p-6 md:p-8">
+              <div class="flex items-center gap-5 md:gap-6">
+                <div class="w-24 h-24 md:w-32 md:h-32 shrink-0 border border-[var(--bp-line)] outline outline-1 outline-[var(--bp-line)] outline-offset-4 flex items-end justify-center overflow-hidden bp-muted" aria-hidden="true">
+                  <svg viewBox="0 0 100 80" class="w-3/4" fill="currentColor">
+                    <circle cx="50" cy="28" r="18" />
+                    <path d="M14 80c0-20 16-34 36-34s36 14 36 34z" />
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-lg md:text-xl font-semibold">Coming soon</h3>
+                  <p class="text-sm bp-muted mt-1">Speaker to be announced.</p>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>

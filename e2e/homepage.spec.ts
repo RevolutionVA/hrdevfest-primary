@@ -291,6 +291,7 @@ test.describe("Homepage", () => {
     await expect(speakers).toContainText("Born at Portsmouth Naval Hospital");
     await expect(speakers).toContainText("Kevin currently resides with his family in Port Royal, SC.");
     await expect(speakers.getByText("Read more...")).toHaveCount(0);
+    await expect(speakers.getByRole("heading", { name: "Coming soon" })).toHaveCount(5);
     await expect(page.locator('a[href="/2027"]')).toHaveCount(0);
   });
 
