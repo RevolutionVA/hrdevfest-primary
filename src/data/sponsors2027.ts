@@ -60,6 +60,12 @@ export interface Sponsor2027 {
 
 export const sponsors2027: Sponsor2027[] = [
   {
+    name: 'Issuetrak',
+    logo: 'issuetrak.png',
+    url: 'https://www.issuetrak.com/',
+    tier: 'main-stage',
+  },
+  {
     name: 'Stigian Consulting',
     logo: 'stigian-2027.png',
     url: 'https://stigian.com/',
@@ -69,6 +75,12 @@ export const sponsors2027: Sponsor2027[] = [
     name: 'Landstats',
     logo: 'landstats.png',
     url: 'https://www.landstats.com/',
+    tier: 'featured',
+  },
+  {
+    name: 'Marathon Consulting',
+    logo: 'marathon.png',
+    url: 'https://marathonus.com/',
     tier: 'featured',
   },
   {
