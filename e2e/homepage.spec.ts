@@ -247,7 +247,15 @@ test.describe("Homepage", () => {
     );
     await expect(community.locator("img")).toBeVisible();
 
-    await expect(sponsors.locator("[data-tier]")).toHaveCount(5);
+    const media = sponsors.locator('[data-tier="media-sponsor"]');
+    await expect(media.getByRole("heading", { level: 3, name: "Media Sponsor" })).toBeVisible();
+    await expect(media.getByRole("link", { name: "Hampton Roads VEIN Magazine", exact: true })).toHaveAttribute(
+      "href",
+      "https://veinmag.wixsite.com/hrvein"
+    );
+    await expect(media.locator("img")).toBeVisible();
+
+    await expect(sponsors.locator("[data-tier]")).toHaveCount(6);
   });
 
   test("tier labels are larger and in full ink, not the small muted label", async ({ page }) => {
