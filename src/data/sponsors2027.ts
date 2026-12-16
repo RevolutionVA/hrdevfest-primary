@@ -1,5 +1,7 @@
 // 2027 sponsors. One record drives the homepage credits and the prospectus availability,
 // so adding a paid commitment here updates both. Tier names match the 2027 prospectus in sponsor.ts.
+// media-sponsor is homepage credit only (cashless community media); it is not a paid package
+// and is intentionally omitted from packageTiers / partnerships so it never marks inventory sold.
 import { glance, partnerships, schedule, type ScheduleItem } from './sponsor';
 
 export type Sponsor2027Tier =
@@ -12,7 +14,8 @@ export type Sponsor2027Tier =
   | 'scholarship-partner'
   | 'popup-series-partner'
   | 'coffee-partner'
-  | 'lanyard-partner';
+  | 'lanyard-partner'
+  | 'media-sponsor';
 
 export const sponsor2027TierLabels: Record<Sponsor2027Tier, string> = {
   presenting: 'Presenting Sponsor',
@@ -25,6 +28,7 @@ export const sponsor2027TierLabels: Record<Sponsor2027Tier, string> = {
   'popup-series-partner': 'Pop-up Series Partner',
   'coffee-partner': 'Coffee Partner',
   'lanyard-partner': 'Lanyard Partner',
+  'media-sponsor': 'Media Sponsor',
 };
 
 // Homepage render order, top down by level
@@ -39,6 +43,7 @@ export const sponsor2027TierOrder: Sponsor2027Tier[] = [
   'coffee-partner',
   'lanyard-partner',
   'community',
+  'media-sponsor',
 ];
 
 // Naming credits offered in the prospectus, shown with the sponsor's card
@@ -95,6 +100,12 @@ export const sponsors2027: Sponsor2027[] = [
     url: 'https://consultwithgriff.com',
     tier: 'community',
   },
+  {
+    name: 'Hampton Roads VEIN Magazine',
+    logo: 'vein.png',
+    url: 'https://veinmag.wixsite.com/hrvein',
+    tier: 'media-sponsor',
+  },
 ];
 
 export function sponsorCredit(sponsor: Sponsor2027): string | undefined {
@@ -114,7 +125,10 @@ export function tierForPackage(packageName: string): Sponsor2027Tier | undefined
 }
 
 export function tierForPartnership(partnershipId: string): Sponsor2027Tier | undefined {
-  return partnershipId in sponsor2027TierLabels ? (partnershipId as Sponsor2027Tier) : undefined;
+  // Only paid partnership ids from sponsor.ts map to inventory (not display-only tiers like media-sponsor).
+  return partnerships.some((partner) => partner.id === partnershipId)
+    ? (partnershipId as Sponsor2027Tier)
+    : undefined;
 }
 
 /** How many slots an offering has, read from its prospectus "available" text ("1 exclusive", "5", "Unlimited"). */
