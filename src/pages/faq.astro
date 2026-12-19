@@ -11,6 +11,7 @@ import logoWhite from "../assets/logo-white.png";
 import FooterBridge from "../components/FooterBridge.astro";
 import { SPEAKER_NOMINATION_URL, TICKETS_URL } from "../data/links";
 import { generalFaqItems, ticketFaqItems, type FaqItem } from "../data/faq";
+import MenuBarBackdrop from "../components/MenuBarBackdrop.astro";
 
 interface FAQCategory {
   title: string;
@@ -184,6 +185,7 @@ const faqData: FAQCategory[] = [
         <path stroke-linecap="square" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path>
       </svg>
     </button>
+    <MenuBarBackdrop />
 
     <div class="bp-frame">
     <!-- Logo Bar -->

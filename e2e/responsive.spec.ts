@@ -33,6 +33,45 @@ test.describe("Responsive Layout", () => {
       await menuBtn.click();
       await expect(mobileMenu).toBeHidden();
     });
+
+    for (const path of ["/", "/faq", "/sponsor", "/code-of-conduct", "/2026"]) {
+      test(`${path}: once scrolled, a bar sits behind the menu button so text can't run into it`, async ({ page }) => {
+        await page.goto(path);
+        const bar = page.locator("#menu-bar-backdrop");
+        await expect(bar).toBeHidden();
+
+        await page.evaluate(() => window.scrollTo(0, 600));
+        await expect(bar).toBeVisible();
+        await expect(bar).toHaveCSS("opacity", "1");
+
+        // Just left of the button, the bar covers whatever text is scrolling underneath
+        const btn = (await page.locator("#mobile-menu-btn").boundingBox())!;
+        const hit = await page.evaluate(
+          ([x, y]) => document.elementFromPoint(x, y)?.id,
+          [btn.x - 8, btn.y + btn.height / 2]
+        );
+        expect(hit).toBe("menu-bar-backdrop");
+        const barBox = (await bar.boundingBox())!;
+        expect(barBox.y + barBox.height).toBeGreaterThan(btn.y + btn.height);
+
+        // The open menu still covers the bar
+        await page.locator("#mobile-menu-btn").click();
+        const linkHit = await page.evaluate(() => document.elementFromPoint(40, 40)?.closest("#mobile-menu") !== null);
+        expect(linkHit).toBe(true);
+      });
+    }
+
+    test("in-page links land below the bar", async ({ page }) => {
+      await page.goto("/");
+      await page.locator("#mobile-menu-btn").click();
+      await page.locator("#mobile-menu").getByRole("link", { name: "Speakers", exact: true }).click();
+      const bar = page.locator("#menu-bar-backdrop");
+      await expect(bar).toBeVisible();
+      const heading = page.locator("#speakers h2");
+      await expect
+        .poll(async () => (await heading.boundingBox())!.y)
+        .toBeGreaterThanOrEqual((await bar.boundingBox())!.height);
+    });
   });
 
   test.describe("desktop viewport", () => {
@@ -49,6 +88,12 @@ test.describe("Responsive Layout", () => {
       await page.goto("/");
       const menuBtn = page.locator("#mobile-menu-btn");
       await expect(menuBtn).toBeHidden();
+    });
+
+    test("the phone menu bar never shows on desktop", async ({ page }) => {
+      await page.goto("/");
+      await page.evaluate(() => window.scrollTo(0, 600));
+      await expect(page.locator("#menu-bar-backdrop")).toBeHidden();
     });
   });
 });

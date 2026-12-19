@@ -222,7 +222,7 @@ Square corners (0 radius) on every box, button, input, table, and plate. The cal
 
 ### Navigation
 
-- Bold sans ink links with a 4px-offset underline on hover. On mobile a fixed square menu button (opaque paper, hard-line border) opens a full-screen paper overlay.
+- Bold sans ink links with a 4px-offset underline on hover. On mobile a fixed square menu button (opaque paper, hard-line border) opens a full-screen paper overlay. Once the page scrolls, a full-width paper bar with a hard bottom line fades in behind the button, so text scrolls under the bar instead of running into the button. In-page links land below the bar.
 
 ### Callout Mark (signature)
 

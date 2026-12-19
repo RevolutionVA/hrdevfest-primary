@@ -1,4 +1,5 @@
 ---
+import MenuBarBackdrop from "../../components/MenuBarBackdrop.astro";
 export interface Props {
   links: Array<{ href: string; text: string; highlight?: boolean; cta?: boolean }>;
 }
@@ -15,6 +16,7 @@ const { links } = Astro.props;
     <path stroke-linecap="square" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path>
   </svg>
 </button>
+<MenuBarBackdrop />
 
 <!-- Mobile Menu Overlay -->
 <div id="mobile-menu" class="fixed inset-0 z-50 bg-[var(--bp-paper)] hidden md:hidden">
