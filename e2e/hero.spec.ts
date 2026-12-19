@@ -147,10 +147,15 @@ test.describe("Homepage hero layout", () => {
     });
   }
 
-  test("proof band has a marked photo placeholder and Travis Webb's quote", async ({ page }) => {
+  test("proof band has a credited 2026 photo and Travis Webb's quote", async ({ page }) => {
     await page.goto("/");
     const band = page.getByTestId("proof-band");
-    await expect(band.locator('[data-placeholder="event-photo"]')).toBeVisible();
+    const photo = band.getByTestId("proof-photo");
+    await expect(photo).toBeVisible();
+    await expect(photo).toHaveAttribute("alt", /auditorium/);
+    expect(await photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(band).toContainText("DevFest 2026 · Photo: Linda Nichols");
+    await expect(band).not.toContainText(/placeholder|\[year\]|\[credit\]/i);
     await expect(band).toContainText("Hampton Roads DevFest is the center of the tech universe for this area.");
     await expect(band).toContainText("Travis Webb");
     await expect(band).toContainText("Director of Applied AI, Vista");
