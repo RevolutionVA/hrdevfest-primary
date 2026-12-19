@@ -94,19 +94,11 @@ test.describe("Site Navigation", () => {
     test(`${path} has Tickets in the nav and footer, pointing to Humanitix`, async ({ page }) => {
       await page.goto(path);
       const humanitix = HUMANITIX_URL;
-      // Text locator on purpose: the desktop nav or the mobile menu is hidden depending on viewport
-      const navLinks = page.locator("nav a, #mobile-menu a").filter({ hasText: /^Tickets$/ });
-      expect(await navLinks.count()).toBeGreaterThanOrEqual(1);
-      for (const link of await navLinks.all()) {
-        await expect(link).toHaveAttribute("href", humanitix);
-        await expect(link).not.toHaveAttribute("target", "_blank");
-      }
-      // The desktop nav is hidden on mobile, so match by text rather than role
-      await expect(page.locator("nav a").filter({ hasText: /^Tickets$/ })).toHaveClass(/btn-primary/);
-      // /thank-you has no mobile menu
-      if (await page.locator("#mobile-menu").count()) {
-        await expect(page.locator("#mobile-menu a").filter({ hasText: /^Tickets$/ })).toHaveClass(/btn-primary/);
-      }
+      const navLinks = page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Tickets", exact: true });
+      await expect(navLinks).toHaveCount(1);
+      await expect(navLinks).toHaveAttribute("href", humanitix);
+      await expect(navLinks).not.toHaveAttribute("target", "_blank");
+      await expect(navLinks).toHaveClass(/btn-primary/);
       const script = page.locator(`script[src="${HUMANITIX_POPUP_SCRIPT_URL}"]`);
       await expect(script).toHaveCount(1);
       await expect(script).toHaveAttribute("type", "module");
@@ -141,10 +133,8 @@ test.describe("Site Navigation", () => {
 
   test("past events index page loads", async ({ page }) => {
     await page.goto("/events");
-    await expect(page).toHaveTitle(/Past Events/);
-    await expect(
-      page.getByRole("heading", { name: "Past Events" })
-    ).toBeVisible();
+    await expect(page).toHaveTitle(/Past events/);
+    await expect(page.getByRole("heading", { level: 1, name: "Past events" })).toBeVisible();
     await expect(page.locator('a[href="/2027"]')).toHaveCount(0);
   });
 });

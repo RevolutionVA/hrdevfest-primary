@@ -1,0 +1,21 @@
+---
+/*
+  The site is built ahead of time, so this picks the sale phase again for the visitor's date
+  and updates every ticket offer on the page: [data-offer] text, [data-offer-box] phase
+  and which [data-ticket-phase] list shows. Included once, by SiteLayout.
+*/
+---
+
+<script>
+  import { offerOn } from "../data/ticketPhases";
+
+  const offer = offerOn(new Date());
+  document.querySelectorAll<HTMLElement>("[data-offer-box]").forEach((el) => el.setAttribute("data-phase", offer.phase));
+  document.querySelectorAll<HTMLElement>("[data-offer]").forEach((el) => {
+    const value = offer[el.dataset.offer as keyof typeof offer];
+    if (el.textContent !== value) el.textContent = value;
+  });
+  document.querySelectorAll<HTMLElement>("[data-ticket-phase]").forEach((el) => {
+    el.hidden = el.dataset.ticketPhase !== offer.phase;
+  });
+</script>

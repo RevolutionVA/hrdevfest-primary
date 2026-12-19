@@ -31,13 +31,21 @@ const sponsorSchema = z.object({
   tier: z.enum(['platinum', 'gold', 'silver', 'logo']),
 });
 
+/**
+ * One schedule row. A row with speakers is a talk; any other row (registration, breaks, meals, ceremonies)
+ * shows as a one-line muted row. Times are like "9:00 AM". Two-track years set room on concurrent talks.
+ */
 const scheduleItemSchema = z.object({
-  time: z.string(),
+  start: z.string(),
+  end: z.string().optional(),
+  room: z.string().optional(),
   title: z.string(),
-  description: z.string().optional(),
+  speakers: z.array(z.string()).optional(),
+  /** Shown after the speaker names, e.g. "City of Virginia Beach" */
+  affiliation: z.string().optional(),
+  /** One-line description, shown when there is no abstract */
+  summary: z.string().optional(),
   abstract: z.string().optional(),
-  speakerName: z.string().optional(),
-  track: z.string().optional(),
 });
 
 const testimonialSchema = z.object({
@@ -89,6 +97,8 @@ const eventSchema = z.object({
   photos: z.array(photoSchema).default([]),
   isArchive: z.boolean().default(false),
   ogImage: z.string().optional(),
+  /** Gallery photo (by src) used for the /events card and the year page's share image */
+  coverPhoto: z.string().optional(),
 });
 
 const eventsCollection = defineCollection({

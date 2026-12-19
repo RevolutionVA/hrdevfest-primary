@@ -29,7 +29,8 @@
       "linkedin": "https://www.linkedin.com/in/1kevgriff",
       "twitter": "https://x.com/1kevgriff",
       "github": "https://github.com/1kevgriff",
-      "website": "https://consultwithgriff.com"
+      "website": "https://consultwithgriff.com",
+      "role": "Author, teacher, mentor and consultant"
     },
     {
       "name": "Frances Coronel",
@@ -38,20 +39,23 @@
       "linkedin": "https://www.linkedin.com/in/fvcproductions",
       "twitter": "https://x.com/fvcproductions",
       "github": "https://github.com/fvcproductions",
-      "website": "https://fvcproductions.com"
+      "website": "https://fvcproductions.com",
+      "role": "Computer science student"
     },
     {
       "name": "Travis Stokes",
       "bio": "Travis is a seasoned software developer with experience in a variety of industries including finance, healthcare, hospitality, academics, and decision support systems for both the for-profit and non-profit sectors. He currently works with 80|20, a software applications and consulting firm based in Norfolk, VA. In addition to being an Old Dominion University graduate, Travis constantly strives to continue building his knowledge of the software industry via conferences, certifications and professional organizations. He holds several Microsoft credentials including MCSD and C# Specialist certifications, and is an active, PMP certified member of the Project Management Institute.",
       "image": "archive/2015/travis-stokes.jpg",
       "linkedin": "https://www.linkedin.com/pub/travis-stokes/38/201/4b3",
-      "twitter": "https://x.com/sysgineer"
+      "twitter": "https://x.com/sysgineer",
+      "role": "Software developer, 80|20"
     },
     {
       "name": "Lee Perkins",
       "bio": "Lee Perkins is a senior software engineer for Issuetrak. He has been involved in the software field for over 30 years. His passion for IoT combined with his decades of experience with Microsoft have led him to a fascination with Windows 10 IoT on the Raspberry Pi.",
       "image": "archive/2015/lee.jpg",
-      "linkedin": "https://www.linkedin.com/in/leeperkins"
+      "linkedin": "https://www.linkedin.com/in/leeperkins",
+      "role": "Senior software engineer, Issuetrak"
     },
     {
       "name": "Kevin Hazzard",
@@ -72,13 +76,15 @@
       "name": "Joel Cochran",
       "bio": "Joel Cochran is currently serving as the GOP Technical Evangelist on the Microsoft Campaign Technology and Services team. Joel was born in Virginia, grew up in Iowa, and graduated from James Madison University in Harrisonburg, VA. After serving in the United States Army, he moved to Florida where he fell backwards into a job at a software company. Before long he was a software developer on the IBM AS/400 platform. An accomplished writer and speaker, Joel loves to teach and was a 6-time Microsoft MVP prior to joining the company.",
       "image": "archive/2015/joel.jpg",
-      "linkedin": "https://www.linkedin.com/in/joelcochran"
+      "linkedin": "https://www.linkedin.com/in/joelcochran",
+      "role": "GOP Technical Evangelist, Microsoft"
     },
     {
       "name": "Benjamin Earley",
       "bio": "Benjamin is an Android developer working at Outsite Networks. He is passionate about the open web where people can share, collaborate, learn and teach freely with each other. His activities include games, design, hanging out with friends, and finding ways to contribute and share his skills with the community.",
       "image": "archive/2015/benjamin-earley.png",
-      "website": "https://BenjaminEarley.com"
+      "website": "https://BenjaminEarley.com",
+      "role": "Android developer, Outsite Networks"
     },
     {
       "name": "Bret Fisher",
@@ -89,7 +95,8 @@
       "bluesky": "https://bsky.app/profile/bretfisher.com",
       "github": "https://github.com/bretfisher",
       "mastodon": "https://hachyderm.io/@bretfisher",
-      "website": "https://bretfisher.com"
+      "website": "https://bretfisher.com",
+      "role": "Sysadmin and developer, Core Enable"
     },
     {
       "name": "Daniel Burke",
@@ -98,7 +105,8 @@
       "linkedin": "https://www.linkedin.com/in/d2burke",
       "twitter": "https://x.com/d2burke",
       "github": "https://github.com/d2burke",
-      "website": "https://d2.io"
+      "website": "https://d2.io",
+      "role": "Mobile developer, ForRent Media Solutions"
     },
     {
       "name": "Sidney Andrews",
@@ -106,7 +114,8 @@
       "image": "archive/2015/sidney.jpg",
       "twitter": "https://x.com/sidney_andrews",
       "github": "https://github.com/seesharprun",
-      "website": "https://www.seesharprun.net/"
+      "website": "https://www.seesharprun.net/",
+      "role": "Microsoft Certified Trainer and Azure consultant"
     },
     {
       "name": "Greg Norman",
@@ -115,39 +124,177 @@
       "linkedin": "https://www.linkedin.com/in/gregnorman/",
       "twitter": "https://x.com/Raelshark",
       "bluesky": "https://bsky.app/profile/notthegolfer.com",
-      "website": "https://faulttolerance.io"
+      "website": "https://faulttolerance.io",
+      "role": "Web consultant and software developer"
     },
     {
       "name": "Danny Cook",
       "bio": "Danny is co-organizer for the Hampton Roads Google Developers Group and is Vice President of Software Engineering at Outsite Networks. He's passionate about teaching others to code and has been building teams and software for the last 15 years.",
       "image": "archive/2015/danny-cook.jpg",
       "linkedin": "https://www.linkedin.com/in/dannyccook",
-      "twitter": "https://x.com/npndan"
+      "twitter": "https://x.com/npndan",
+      "role": "VP of Software Engineering, Outsite Networks"
     }
   ],
   "schedule": [
-    { "time": "8:30 AM", "title": "Registration & Breakfast", "description": "Registration for attendees and complimentary breakfast.", "track": "All" },
-    { "time": "9:30 AM", "title": "Keynote - Manage Your Career", "description": "Erik Olson", "track": "All" },
-    { "time": "10:00 AM", "title": "Web Design", "description": "Frances Coronel", "track": "Room 1" },
-    { "time": "10:00 AM", "title": "Native Mobile", "description": "Daniel Burke", "track": "Room 2" },
-    { "time": "11:00 AM", "title": "Designing for Volatility", "description": "Travis Stokes", "track": "Room 1" },
-    { "time": "11:00 AM", "title": "CodeLab: Android and Firebase", "description": "Benjamin Earley", "track": "Room 2" },
-    { "time": "12:00 PM", "title": "Azure App Services", "description": "Sidney Andrews", "track": "Room 1" },
-    { "time": "12:00 PM", "title": "CodeLab: Programming for Kids", "description": "Danny Cook", "track": "Room 2" },
-    { "time": "1:00 PM", "title": "Lunch", "description": "Complimentary lunch in the main conference area.", "track": "All" },
-    { "time": "2:00 PM", "title": "JavaScript Accessibility", "description": "Karl Groves", "track": "Room 1" },
-    { "time": "2:00 PM", "title": "Scalable & Serverless APIs with AWS Lambda and API Gateway", "description": "Kevin Hazzard", "track": "Room 2" },
-    { "time": "3:00 PM", "title": "Power BI", "description": "Joel Cochran", "track": "Room 1" },
-    { "time": "3:00 PM", "title": "ASP.NET vNext", "description": "Kevin Griffin", "track": "Room 2" },
-    { "time": "4:00 PM", "title": "Windows 10 IoT Core Development for the Raspberry Pi 2", "description": "Lee Perkins", "track": "Room 1" },
-    { "time": "4:00 PM", "title": "Docker and the Container Ecosystem", "description": "Bret Fisher", "track": "Room 2" },
-    { "time": "5:00 PM", "title": "Refactor Your Sleep", "description": "Greg Norman", "track": "All" },
-    { "time": "5:20 PM", "title": "Closing Remarks & Networking", "description": "", "track": "All" }
+    {
+      "start": "8:30 AM",
+      "end": "9:30 AM",
+      "title": "Registration & Breakfast"
+    },
+    {
+      "start": "9:30 AM",
+      "end": "10:00 AM",
+      "title": "Keynote - Manage Your Career",
+      "speakers": [
+        "Erik Olson"
+      ]
+    },
+    {
+      "start": "10:00 AM",
+      "end": "11:00 AM",
+      "room": "Room 1",
+      "title": "Web Design",
+      "speakers": [
+        "Frances Coronel"
+      ]
+    },
+    {
+      "start": "10:00 AM",
+      "end": "11:00 AM",
+      "room": "Room 2",
+      "title": "Native Mobile",
+      "speakers": [
+        "Daniel Burke"
+      ]
+    },
+    {
+      "start": "11:00 AM",
+      "end": "12:00 PM",
+      "room": "Room 1",
+      "title": "Designing for Volatility",
+      "speakers": [
+        "Travis Stokes"
+      ]
+    },
+    {
+      "start": "11:00 AM",
+      "end": "12:00 PM",
+      "room": "Room 2",
+      "title": "CodeLab: Android and Firebase",
+      "speakers": [
+        "Benjamin Earley"
+      ]
+    },
+    {
+      "start": "12:00 PM",
+      "end": "1:00 PM",
+      "room": "Room 1",
+      "title": "Azure App Services",
+      "speakers": [
+        "Sidney Andrews"
+      ]
+    },
+    {
+      "start": "12:00 PM",
+      "end": "1:00 PM",
+      "room": "Room 2",
+      "title": "CodeLab: Programming for Kids",
+      "speakers": [
+        "Danny Cook"
+      ]
+    },
+    {
+      "start": "1:00 PM",
+      "end": "2:00 PM",
+      "title": "Lunch"
+    },
+    {
+      "start": "2:00 PM",
+      "end": "3:00 PM",
+      "room": "Room 1",
+      "title": "JavaScript Accessibility",
+      "speakers": [
+        "Karl Groves"
+      ]
+    },
+    {
+      "start": "2:00 PM",
+      "end": "3:00 PM",
+      "room": "Room 2",
+      "title": "Scalable & Serverless APIs with AWS Lambda and API Gateway",
+      "speakers": [
+        "Kevin Hazzard"
+      ]
+    },
+    {
+      "start": "3:00 PM",
+      "end": "4:00 PM",
+      "room": "Room 1",
+      "title": "Power BI",
+      "speakers": [
+        "Joel Cochran"
+      ]
+    },
+    {
+      "start": "3:00 PM",
+      "end": "4:00 PM",
+      "room": "Room 2",
+      "title": "ASP.NET vNext",
+      "speakers": [
+        "Kevin Griffin"
+      ]
+    },
+    {
+      "start": "4:00 PM",
+      "end": "5:00 PM",
+      "room": "Room 1",
+      "title": "Windows 10 IoT Core Development for the Raspberry Pi 2",
+      "speakers": [
+        "Lee Perkins"
+      ]
+    },
+    {
+      "start": "4:00 PM",
+      "end": "5:00 PM",
+      "room": "Room 2",
+      "title": "Docker and the Container Ecosystem",
+      "speakers": [
+        "Bret Fisher"
+      ]
+    },
+    {
+      "start": "5:00 PM",
+      "end": "5:20 PM",
+      "title": "Refactor Your Sleep",
+      "speakers": [
+        "Greg Norman"
+      ]
+    },
+    {
+      "start": "5:20 PM",
+      "title": "Closing Remarks & Networking"
+    }
   ],
   "sponsors": [
-    { "name": "Google Developers", "logo": "archive/2015/google-developers-logo.png", "url": "", "tier": "logo" },
-    { "name": "Issuetrak", "logo": "archive/2015/issuetrak-logo.png", "url": "", "tier": "logo" },
-    { "name": "TEKsystems", "logo": "archive/2015/teksystems-logo.png", "url": "", "tier": "logo" }
+    {
+      "name": "Google Developers",
+      "logo": "archive/2015/google-developers-logo.png",
+      "url": "",
+      "tier": "logo"
+    },
+    {
+      "name": "Issuetrak",
+      "logo": "archive/2015/issuetrak-logo.png",
+      "url": "",
+      "tier": "logo"
+    },
+    {
+      "name": "TEKsystems",
+      "logo": "archive/2015/teksystems-logo.png",
+      "url": "",
+      "tier": "logo"
+    }
   ],
   "testimonials": [],
   "faq": [],

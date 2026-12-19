@@ -19,7 +19,8 @@
       "bio": "Joel Hulen has more than 23 years of experience in the IT field, gaining expertise in a variety of disciplines ranging from systems engineering to cloud-based computing. He has focused on software development for over 18 years, developing and architecting software solutions for many platforms. He is a lead maintainer of the popular open source resiliency library, Polly.",
       "image": "",
       "linkedin": "https://www.linkedin.com/in/joel-hulen-ba76b73",
-      "twitter": "https://x.com/Joelhulen"
+      "twitter": "https://x.com/Joelhulen",
+      "role": "Lead maintainer, Polly"
     },
     {
       "name": "Chazona Baum",
@@ -30,14 +31,16 @@
       "bluesky": "https://bsky.app/profile/chazonabaum.com",
       "github": "https://github.com/chznbaum",
       "mastodon": "https://baum.social/@chazona",
-      "website": "https://chazonabaum.com/blog/"
+      "website": "https://chazonabaum.com/blog/",
+      "role": "Principal Technologist, MAXX Potential"
     },
     {
       "name": "Dylan Sheffer",
       "bio": "Dylan Sheffer is a software developer with a passion for accessibility and user-centered design. Outside of code, he enjoys creating cocktails, playing the Irish tin whistle, and drinking Chinese tea.",
       "image": "",
       "linkedin": "https://www.linkedin.com/in/dylansheffer/",
-      "twitter": "https://x.com/DylanSheffer"
+      "twitter": "https://x.com/DylanSheffer",
+      "role": "Software developer"
     },
     {
       "name": "Hayden Braxton",
@@ -45,13 +48,15 @@
       "image": "",
       "linkedin": "https://www.linkedin.com/in/hayden-braxton-195331a5/",
       "twitter": "https://x.com/hayden_dev",
-      "website": "https://www.unboxedtechnology.com/"
+      "website": "https://www.unboxedtechnology.com/",
+      "role": "Software engineer, Unboxed Technology"
     },
     {
       "name": "Emily Young",
       "bio": "Emily is a software engineer who loves working with automation, data, computer vision, and robots! Her experience includes things like architecting the infrastructure for major ad campaigns, creating interactive murals, and hand making small batch hardware projects.",
       "image": "",
-      "twitter": "https://x.com/emilyincarnate"
+      "twitter": "https://x.com/emilyincarnate",
+      "role": "Software engineer"
     },
     {
       "name": "Matthew Sargent",
@@ -60,19 +65,22 @@
       "linkedin": "https://www.linkedin.com/in/matthewcsargent/",
       "twitter": "https://x.com/mcsarge",
       "bluesky": "https://bsky.app/profile/mattsargent.bsky.social",
-      "website": "https://mcsarge.blogspot.com/"
+      "website": "https://mcsarge.blogspot.com/",
+      "role": "Team Lead and Senior Consultant, Marathon Consulting"
     },
     {
       "name": "Kristina Krasnolobova",
       "bio": "Graduate CS student at Old Dominion University and part of ODU Cyber Competition Team. Currently working as Jr. Cyber Security Analyst at Sentara Healthcare. Successfully graduated from the ODU Graduate Certificate Program in Cyber Security in 2018. Received Cyber Security Risk Management Certificate in 2017. Believes in giving back to a community and enjoys volunteering.",
       "image": "",
-      "linkedin": "https://www.linkedin.com/in/kristina-k-19ba7a132/"
+      "linkedin": "https://www.linkedin.com/in/kristina-k-19ba7a132/",
+      "role": "Jr. Cyber Security Analyst, Sentara Healthcare"
     },
     {
       "name": "Kenia Valladarez",
       "bio": "Kenia was once an accountant with a dream to not be so #basic. Now, she is a \"cloudy\" software engineer at Cloudreach and an amateur gopher. Kenia pushes commits and tweets @kaxcode.",
       "image": "",
-      "twitter": "https://x.com/kaxcode"
+      "twitter": "https://x.com/kaxcode",
+      "role": "Software engineer, Cloudreach"
     },
     {
       "name": "Matthew Harris",
@@ -80,36 +88,177 @@
       "image": "",
       "linkedin": "https://www.linkedin.com/in/matthewcharris",
       "twitter": "https://x.com/passionatecode",
-      "website": "https://mattharris.org/"
+      "website": "https://mattharris.org/",
+      "role": "IBM Cloud"
     }
   ],
   "schedule": [
-    { "time": "8:00 AM", "title": "Registration & Morning Coffee", "description": "Get your badge, coffee, and enjoy talking with tech enthusiasts." },
-    { "time": "9:00 AM", "title": "Hampton Roads DevFest 2018 Opening", "description": "Official start of the conference. Greetings from the organizers, sponsors and partners." },
-    { "time": "10:00 AM", "title": "Resiliency for your apps and why you should care", "description": "Joel Hulen - Adding resiliency to your apps using the Polly library." },
-    { "time": "10:30 AM", "title": "Roughing it Dev Style: Coding Without a Computer", "description": "Chazona Baum - How to remain productive armed with only an iPhone for nearly a week." },
-    { "time": "11:00 AM", "title": "Networking", "description": "Networking break." },
-    { "time": "11:30 AM", "title": "Lunch", "description": "Complimentary lunch." },
-    { "time": "1:00 PM", "title": "Accessibility isn't inaccessible!", "description": "Dylan Sheffer - Learn the essentials on how assistive technology works and how to leverage existing HTML semantics." },
-    { "time": "1:30 PM", "title": "Web Components are Coming", "description": "Hayden Braxton - Writing components using vanilla JavaScript, with the browser as your only dependency." },
-    { "time": "2:00 PM", "title": "Taking Punch Cards to the Cloud", "description": "Emily Young - Running punch cards on the cloud using computer vision and serverless cloud functions." },
-    { "time": "2:30 PM", "title": "Remote Island IoT", "description": "Matthew Sargent - Connecting a remote island in Canada to the internet for weather data and solar monitoring." },
-    { "time": "3:00 PM", "title": "Coffee Break", "description": "Afternoon coffee break." },
-    { "time": "3:30 PM", "title": "Security Tools to keep you safe", "description": "Kristina Krasnolobova - Free security tools that can help distinguish between malicious and non-malicious." },
-    { "time": "4:00 PM", "title": "Placing your order with GoRoutines", "description": "Kenia Valladarez - Learning about concurrency with GoRoutines, the Golang scheduler and channels." },
-    { "time": "4:30 PM", "title": "Microservices? When to use a monolith.", "description": "Matthew Harris - An argument for a monolith before going the microservices route." },
-    { "time": "5:00 PM", "title": "Conference closing and announcements", "description": "Closing ceremony with gifts from sponsors and partners." }
+    {
+      "start": "8:00 AM",
+      "end": "9:00 AM",
+      "title": "Registration & Morning Coffee"
+    },
+    {
+      "start": "9:00 AM",
+      "end": "10:00 AM",
+      "title": "Hampton Roads DevFest 2018 Opening"
+    },
+    {
+      "start": "10:00 AM",
+      "end": "10:30 AM",
+      "title": "Resiliency for your apps and why you should care",
+      "speakers": [
+        "Joel Hulen"
+      ],
+      "summary": "Adding resiliency to your apps using the Polly library."
+    },
+    {
+      "start": "10:30 AM",
+      "end": "11:00 AM",
+      "title": "Roughing it Dev Style: Coding Without a Computer",
+      "speakers": [
+        "Chazona Baum"
+      ],
+      "summary": "How to remain productive armed with only an iPhone for nearly a week."
+    },
+    {
+      "start": "11:00 AM",
+      "end": "11:30 AM",
+      "title": "Networking"
+    },
+    {
+      "start": "11:30 AM",
+      "end": "1:00 PM",
+      "title": "Lunch"
+    },
+    {
+      "start": "1:00 PM",
+      "end": "1:30 PM",
+      "title": "Accessibility isn't inaccessible!",
+      "speakers": [
+        "Dylan Sheffer"
+      ],
+      "summary": "Learn the essentials on how assistive technology works and how to leverage existing HTML semantics."
+    },
+    {
+      "start": "1:30 PM",
+      "end": "2:00 PM",
+      "title": "Web Components are Coming",
+      "speakers": [
+        "Hayden Braxton"
+      ],
+      "summary": "Writing components using vanilla JavaScript, with the browser as your only dependency."
+    },
+    {
+      "start": "2:00 PM",
+      "end": "2:30 PM",
+      "title": "Taking Punch Cards to the Cloud",
+      "speakers": [
+        "Emily Young"
+      ],
+      "summary": "Running punch cards on the cloud using computer vision and serverless cloud functions."
+    },
+    {
+      "start": "2:30 PM",
+      "end": "3:00 PM",
+      "title": "Remote Island IoT",
+      "speakers": [
+        "Matthew Sargent"
+      ],
+      "summary": "Connecting a remote island in Canada to the internet for weather data and solar monitoring."
+    },
+    {
+      "start": "3:00 PM",
+      "end": "3:30 PM",
+      "title": "Coffee Break"
+    },
+    {
+      "start": "3:30 PM",
+      "end": "4:00 PM",
+      "title": "Security Tools to keep you safe",
+      "speakers": [
+        "Kristina Krasnolobova"
+      ],
+      "summary": "Free security tools that can help distinguish between malicious and non-malicious."
+    },
+    {
+      "start": "4:00 PM",
+      "end": "4:30 PM",
+      "title": "Placing your order with GoRoutines",
+      "speakers": [
+        "Kenia Valladarez"
+      ],
+      "summary": "Learning about concurrency with GoRoutines, the Golang scheduler and channels."
+    },
+    {
+      "start": "4:30 PM",
+      "end": "5:00 PM",
+      "title": "Microservices? When to use a monolith.",
+      "speakers": [
+        "Matthew Harris"
+      ],
+      "summary": "An argument for a monolith before going the microservices route."
+    },
+    {
+      "start": "5:00 PM",
+      "title": "Conference closing and announcements"
+    }
   ],
   "sponsors": [
-    { "name": "Google Developers", "logo": "", "url": "https://developers.google.com/", "tier": "logo" },
-    { "name": "Marathon Consulting", "logo": "", "url": "https://www.marathonus.com/", "tier": "logo" },
-    { "name": "IssueTrak", "logo": "", "url": "https://www.issuetrak.com/", "tier": "logo" },
-    { "name": "Progress Telerik", "logo": "", "url": "https://www.telerik.com/", "tier": "logo" },
-    { "name": "Cloudreach", "logo": "", "url": "https://www.cloudreach.com/", "tier": "logo" },
-    { "name": "Homes.com", "logo": "", "url": "https://www.homes.com/", "tier": "logo" },
-    { "name": "Norfolk Waterside District", "logo": "", "url": "https://watersidedistrict.com/", "tier": "logo" },
-    { "name": "RevolutionVA", "logo": "", "url": "https://revolutionva.org/", "tier": "logo" },
-    { "name": "GDG Hampton Roads", "logo": "", "url": "", "tier": "logo" }
+    {
+      "name": "Google Developers",
+      "logo": "",
+      "url": "https://developers.google.com/",
+      "tier": "logo"
+    },
+    {
+      "name": "Marathon Consulting",
+      "logo": "marathon.png",
+      "url": "https://www.marathonus.com/",
+      "tier": "logo"
+    },
+    {
+      "name": "Issuetrak",
+      "logo": "issuetrak.png",
+      "url": "https://www.issuetrak.com/",
+      "tier": "logo"
+    },
+    {
+      "name": "Progress Telerik",
+      "logo": "progress.png",
+      "url": "https://www.telerik.com/",
+      "tier": "logo"
+    },
+    {
+      "name": "Cloudreach",
+      "logo": "",
+      "url": "https://www.cloudreach.com/",
+      "tier": "logo"
+    },
+    {
+      "name": "Homes.com",
+      "logo": "",
+      "url": "https://www.homes.com/",
+      "tier": "logo"
+    },
+    {
+      "name": "Norfolk Waterside District",
+      "logo": "",
+      "url": "https://watersidedistrict.com/",
+      "tier": "logo"
+    },
+    {
+      "name": "RevolutionVA",
+      "logo": "",
+      "url": "https://revolutionva.org/",
+      "tier": "logo"
+    },
+    {
+      "name": "GDG Hampton Roads",
+      "logo": "",
+      "url": "",
+      "tier": "logo"
+    }
   ],
   "testimonials": [],
   "faq": [],

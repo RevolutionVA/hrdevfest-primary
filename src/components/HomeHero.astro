@@ -1,9 +1,8 @@
 ---
 import { Image } from "astro:assets";
 import { getEntry } from "astro:content";
-import PastYearsNav from "./PastYearsNav.astro";
+import SiteNav from "./SiteNav.astro";
 import RotatorToggle from "./RotatorToggle.astro";
-import emblem from "../assets/logo-emblem-white.png";
 import neptune from "../assets/landmark-neptune.webp";
 import bridgeTunnel from "../assets/landmark-cbbt.webp";
 import battleship from "../assets/landmark-battleship.webp";
@@ -59,31 +58,12 @@ const offer = offerOn(new Date());
 ---
 
 <section class="hero-section w-full">
-  <nav aria-label="Primary" class="flex flex-wrap items-center gap-x-5 min-[1200px]:gap-x-7 px-[clamp(16px,4vw,56px)] py-2 border-b border-[var(--bp-line)]">
-    <a href="/" class="mr-auto flex items-center gap-3 min-h-11 no-underline text-[var(--bp-ink)]">
-      <Image src={emblem} alt="" width={40} height={40} class="block w-10 h-10" loading="eager" />
-      <span class="flex flex-col gap-[3px]">
-        <span class="text-[17px] font-bold leading-[1.1]">Hampton Roads</span>
-        <span class="bp-mono uppercase text-[11px] tracking-[0.24em] leading-none bp-muted">DevFest 2027</span>
-      </span>
-    </a>
-    <div class="flex flex-wrap items-center gap-x-5 max-[1010px]:gap-x-4 min-[1200px]:gap-x-7 max-[860px]:order-3 max-[860px]:basis-full max-[860px]:justify-between max-[860px]:gap-x-2" data-testid="hero-nav-links">
-      <a href="#speakers" class="bp-nav-link min-w-11 text-center py-[13px] text-[15px] font-semibold leading-[18px]">Speakers</a>
-      <a href="#venue" class="bp-nav-link min-w-11 text-center py-[13px] text-[15px] font-semibold leading-[18px]">Venue</a>
-      <a href="#testimonials" class="bp-nav-link min-w-11 text-center py-[13px] text-[15px] font-semibold leading-[18px] max-[1200px]:hidden">Testimonials</a>
-      <div class="max-[860px]:hidden">
-        <PastYearsNav variant="desktop" summaryClass="bp-nav-link py-[13px] text-[15px] font-semibold leading-[18px]" />
-      </div>
-      <a href="#faq" class="bp-nav-link min-w-11 text-center py-[13px] text-[15px] font-semibold leading-[18px]">FAQ</a>
-      <a href="/sponsor" class="bp-nav-link min-w-11 text-center py-[13px] text-[15px] font-semibold leading-[18px]">Sponsor</a>
-    </div>
-    <a href={TICKETS_URL} class="btn-primary px-5 py-3 text-sm leading-[18px]">Tickets</a>
-  </nav>
+  <SiteNav home />
 
   <div class="grid grid-cols-1 min-[1010px]:grid-cols-[1.3fr_1fr] overflow-x-clip">
     <div class="relative z-[1] min-w-0 flex flex-col items-start gap-[clamp(12px,1.4vw,20px)] px-[clamp(16px,4vw,56px)] pt-[clamp(20px,3vw,44px)] pb-[clamp(24px,3vw,40px)]">
       <h1 class="m-0 flex flex-col items-start font-extrabold">
-        <span class="text-[clamp(40px,5vw,66px)] leading-none tracking-[-0.02em]">Built in the</span> <span class="hh-outline text-[clamp(104px,13vw,168px)] leading-[0.9] tracking-[-0.02em]">757</span>
+        <span class="text-[clamp(40px,5vw,66px)] leading-none tracking-[-0.02em]">Built in the</span> <span class="bp-outline-text text-[clamp(104px,13vw,168px)] leading-[0.9] tracking-[-0.02em]">757</span>
       </h1>
       <p class="m-0 max-w-[600px] text-[clamp(17px,1.5vw,21px)] leading-normal bp-muted">Spend a day learning alongside the Hampton Roads developer community.</p>
       <p class="m-0 flex flex-wrap gap-x-3.5 gap-y-0.5 text-[clamp(14px,1.25vw,18px)] leading-[1.4]">
@@ -185,23 +165,6 @@ const offer = offerOn(new Date());
 </div>
 
 <style>
-  /* Outlined 757: stroke only, transparent fill. Solid ink where text stroke or custom colors aren't available. */
-  .hh-outline {
-    color: transparent;
-    -webkit-text-stroke: 2px var(--bp-ink);
-  }
-  @supports not (-webkit-text-stroke: 1px #fff) {
-    .hh-outline {
-      color: var(--bp-ink);
-    }
-  }
-  @media (forced-colors: active) {
-    .hh-outline {
-      color: CanvasText;
-      -webkit-text-stroke: 0;
-    }
-  }
-
   /* Crossfade for the landmark art and the proof band. The script moves .is-active.
      Visibility flips at the end of a fade out, so faded items can't be found, selected or read. */
   .hh-fade {
@@ -221,20 +184,7 @@ const offer = offerOn(new Date());
 </style>
 
 <script>
-  import { offerOn } from "../data/ticketPhases";
   import { startRotator } from "../scripts/rotator";
-
-  // The site is built ahead of time, so pick the sale phase again for today's date:
-  // the hero offer box, the closing ticket box and which set of ticket cards shows
-  const offer = offerOn(new Date());
-  document.querySelector<HTMLElement>("[data-offer-box]")?.setAttribute("data-phase", offer.phase);
-  document.querySelectorAll<HTMLElement>("[data-offer]").forEach((el) => {
-    const value = offer[el.dataset.offer as keyof typeof offer];
-    if (el.textContent !== value) el.textContent = value;
-  });
-  document.querySelectorAll<HTMLElement>("[data-ticket-phase]").forEach((el) => {
-    el.hidden = el.dataset.ticketPhase !== offer.phase;
-  });
 
   // Landmark art: hold each drawing for 6 seconds, then dissolve to the next.
   // The ship drifts right, bow first, while it shows, and Pause freezes it too.

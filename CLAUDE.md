@@ -36,7 +36,10 @@ yarn astro check
 
 - `/src/pages/` - Astro page components (routes)
   - `index.astro` - Main landing page with conference info, speakers, sponsors
-  - `schedule.astro` - Conference schedule page
+  - `[year]/index.astro` - One page for every past DevFest, drawn from `src/content/events/<year>/event.json`
+  - `events/index.astro` - Past events index
+- `/src/layouts/SiteLayout.astro` - Every page's shell: head and share tags, the site nav (`SiteNav`), footer (`SiteFooter`) and the sale-phase sync (`OfferSync`)
+- `/src/lib/events.ts` - Counts, dates, schedule times and speaker lists worked out from event data (never typed by hand)
 - `/src/assets/` - Images including logo and sponsor logos
 - `/public/` - Static assets served directly
 - `astro.config.mjs` - Astro configuration with Tailwind integration and redirects
@@ -51,7 +54,7 @@ yarn astro check
   - Google Maps embed for venue location
   - ActiveHosted form for newsletter signup
 - Redirects are configured in `astro.config.mjs` (e.g., `/prospectus` redirects to the sponsorship PDF in `public/2026/`)
-- The site has a sticky navigation bar that appears on scroll
+- Share images for past years without photos are generated with `yarn generate:year-og` (writes `public/og/<year>.png`)
 - All speakers are local to Hampton Roads (key differentiator)
 
 ## Before Making Changes

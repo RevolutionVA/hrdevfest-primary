@@ -15,7 +15,8 @@
     "test:e2e:headed": "playwright test --headed",
     "generate:social": "node --import tsx/esm scripts/generate-social-images.mjs",
     "generate:social-calendar": "node --import tsx/esm scripts/generate-social-calendar.mjs",
-    "generate:sponsor-pdf": "astro build && node scripts/generate-sponsor-pdf.mjs"
+    "generate:sponsor-pdf": "astro build && node scripts/generate-sponsor-pdf.mjs",
+    "generate:year-og": "node scripts/generate-year-og.mjs"
   },
   "dependencies": {
     "@astrojs/check": "0.9.12",
