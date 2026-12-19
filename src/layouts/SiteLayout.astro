@@ -1,0 +1,76 @@
+---
+import "../styles/global.css";
+import GoogleAnalytics from "../components/GoogleAnalytics.astro";
+import BentoTracking from "../components/BentoTracking.astro";
+import HumanitixPopup from "../components/HumanitixPopup.astro";
+import CanonicalLink from "../components/CanonicalLink.astro";
+import SiteNav from "../components/SiteNav.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import OfferSync from "../components/OfferSync.astro";
+import { normalizePath } from "../data/titleBlock";
+
+/*
+  Every page's shell: head and share tags, the site nav, the page, the site footer,
+  and the script that keeps every ticket offer on the current sale phase.
+  The homepage passes home: its hero draws the nav itself, and section links stay on the page.
+*/
+interface Props {
+  title: string;
+  description: string;
+  /** Share image: a site path ("/og/2015.png") or an absolute URL. Defaults to the 2027 promo. */
+  ogImage?: string;
+  home?: boolean;
+  /** Keep the page out of search results */
+  noindex?: boolean;
+  /** Extra classes for <body> */
+  bodyClass?: string;
+}
+
+const SITE = "https://hrdevfest.org";
+const { title, description, ogImage = "/2027/og_promo_2027.jpg", home = false, noindex = false, bodyClass = "" } = Astro.props;
+const path = normalizePath(Astro.url.pathname);
+const url = `${SITE}${path === "/" ? "" : path}`;
+const image = ogImage.startsWith("http") ? ogImage : `${SITE}${ogImage}`;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <CanonicalLink href={url} />
+    <meta property="og:image" content={image} />
+    <meta property="og:site_name" content="Hampton Roads DevFest" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@hrdevfest" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+
+    <GoogleAnalytics />
+    <BentoTracking />
+    <HumanitixPopup />
+    <slot name="head" />
+  </head>
+  <body class:list={["min-h-screen", bodyClass]}>
+    <div class="bp-frame">
+      {!home && <SiteNav />}
+      <slot />
+      <SiteFooter home={home} />
+    </div>
+    <OfferSync />
+  </body>
+</html>

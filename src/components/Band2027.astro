@@ -1,0 +1,26 @@
+---
+import { TICKETS_URL } from "../data/links";
+import { offerOn } from "../data/ticketPhases";
+
+/*
+  The 2027 band at the foot of every past-event page. The offer box reads the same
+  sale phase as the homepage; OfferSync picks it again for the visitor's date.
+*/
+const offer = offerOn(new Date());
+---
+
+<section class="w-full px-[clamp(16px,4vw,56px)] py-[clamp(24px,6vw,80px)] border-t border-[var(--bp-line-soft)] bg-[var(--bp-paper-deep)] flex flex-wrap items-center gap-[clamp(24px,4vw,56px)]" aria-labelledby="band-2027-heading" data-testid="band-2027">
+  <div class="flex-[1.2_1_360px] min-w-0 flex flex-col items-start gap-3.5">
+    <h2 id="band-2027-heading" class="m-0 text-[clamp(28px,3vw,40px)] font-extrabold leading-[1.15] tracking-[-0.01em]">DevFest returns April 23, 2027</h2>
+    <p class="m-0 max-w-[520px] text-lg leading-normal bp-muted">One day, one track, at Zeiders American Dream Theater in Virginia Beach. Tickets are on sale now.</p>
+    <a href="/#signup" class="btn-secondary px-5 py-[13px] text-sm leading-[18px] tracking-[0.06em] max-[560px]:w-full">Get event updates</a>
+  </div>
+  <div class="flex-[1_1_320px] min-w-0 p-[clamp(16px,2vw,28px)] flex flex-col items-start gap-2.5 bg-[var(--bp-paper)] border border-[var(--bp-line-soft)]" data-offer-box data-phase={offer.phase} data-testid="band-offer">
+    <p class="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+      <span class="bp-mono uppercase text-xs tracking-[0.16em] leading-4 bp-muted" data-offer="name">{offer.name}</span> <span class="bp-mono uppercase text-[11px] font-bold tracking-[0.12em] leading-4 px-2 py-[3px] text-white bg-[var(--bp-red)]" data-offer="tag">{offer.tag}</span>
+    </p>
+    <p class="m-0 text-[40px] font-extrabold leading-[1.05]" data-offer="price">{offer.price}</p>
+    <p class="m-0 text-[15px] leading-[1.4] bp-muted" data-offer="terms">{offer.terms}</p>
+    <a href={TICKETS_URL} class="mt-1.5 self-stretch btn-primary px-6 py-[18px] text-base leading-5 tracking-[0.06em]" data-offer="cta">{offer.cta}</a>
+  </div>
+</section>

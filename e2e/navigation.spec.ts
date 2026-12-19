@@ -67,6 +67,23 @@ test.describe("Site Navigation", () => {
     }
   });
 
+  test("FAQ page names TECHEAD for scholarships and keeps Send a friend separate", async ({ page }) => {
+    await page.goto("/faq");
+    const scholarship = page.locator("dt", { hasText: "Are scholarships available?" }).locator("xpath=following-sibling::dd[1]");
+    await expect(scholarship).toContainText("TECHEAD is our 2027 Scholarship Partner. The scholarship form is coming soon.");
+    await expect(scholarship).not.toContainText("Send a friend");
+    const sendAFriend = page.locator("dt", { hasText: "What are Send a friend seats?" }).locator("xpath=following-sibling::dd[1]");
+    await expect(sendAFriend).toContainText("separate from scholarships");
+    await expect(page.locator("body")).not.toContainText(/seeking a Scholarship Partner/i);
+  });
+
+  test("FAQ page refund answer matches the homepage wording", async ({ page }) => {
+    await page.goto("/faq");
+    const refunds = page.locator("dt", { hasText: "Are tickets refundable or transferable?" }).locator("xpath=following-sibling::dd[1]");
+    await expect(refunds).toContainText("Ticket refunds are available through March 24, 2027. Humanitix adds a booking fee at checkout, and that fee is nonrefundable.");
+    await expect(page.locator("body")).not.toContainText(/full refunds|can't be refunded/i);
+  });
+
   test("FAQ page signup block is about speaker and event updates", async ({ page }) => {
     await page.goto("/faq");
     await expect(page.getByRole("heading", { name: "Get speaker and event updates" })).toBeVisible();
@@ -77,19 +94,11 @@ test.describe("Site Navigation", () => {
     test(`${path} has Tickets in the nav and footer, pointing to Humanitix`, async ({ page }) => {
       await page.goto(path);
       const humanitix = HUMANITIX_URL;
-      // Text locator on purpose: the desktop nav or the mobile menu is hidden depending on viewport
-      const navLinks = page.locator("nav a, #mobile-menu a").filter({ hasText: /^Tickets$/ });
-      expect(await navLinks.count()).toBeGreaterThanOrEqual(1);
-      for (const link of await navLinks.all()) {
-        await expect(link).toHaveAttribute("href", humanitix);
-        await expect(link).not.toHaveAttribute("target", "_blank");
-      }
-      // The desktop nav is hidden on mobile, so match by text rather than role
-      await expect(page.locator("nav a").filter({ hasText: /^Tickets$/ })).toHaveClass(/btn-primary/);
-      // /thank-you has no mobile menu
-      if (await page.locator("#mobile-menu").count()) {
-        await expect(page.locator("#mobile-menu a").filter({ hasText: /^Tickets$/ })).toHaveClass(/btn-primary/);
-      }
+      const navLinks = page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Tickets", exact: true });
+      await expect(navLinks).toHaveCount(1);
+      await expect(navLinks).toHaveAttribute("href", humanitix);
+      await expect(navLinks).not.toHaveAttribute("target", "_blank");
+      await expect(navLinks).toHaveClass(/btn-primary/);
       const script = page.locator(`script[src="${HUMANITIX_POPUP_SCRIPT_URL}"]`);
       await expect(script).toHaveCount(1);
       await expect(script).toHaveAttribute("type", "module");
@@ -124,10 +133,8 @@ test.describe("Site Navigation", () => {
 
   test("past events index page loads", async ({ page }) => {
     await page.goto("/events");
-    await expect(page).toHaveTitle(/Past Events/);
-    await expect(
-      page.getByRole("heading", { name: "Past Events" })
-    ).toBeVisible();
+    await expect(page).toHaveTitle(/Past events/);
+    await expect(page.getByRole("heading", { level: 1, name: "Past events" })).toBeVisible();
     await expect(page.locator('a[href="/2027"]')).toHaveCount(0);
   });
 });

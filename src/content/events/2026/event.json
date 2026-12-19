@@ -21,7 +21,8 @@
       "image": "lionel-sapp.jpeg",
       "linkedin": "https://www.linkedin.com/in/lionelthebldr/",
       "sessionTitle": "The 1-Person DevOps Stack: How I Keep Client Apps Alive Without a Big Team",
-      "sessionAbstract": "When you're a solo builder, \"DevOps\" isn't a department — it's whatever keeps production stable at 11pm when a client pings you and real users are stuck. In this TED-style talk, I'll share the minimal, battle-tested operations stack I use to ship and maintain client apps without a big team: preview deployments for safe releases, error tracking and logging that actually matter, and a calm incident loop for when something breaks. I'll also show how AI fits in practically (not hype): using v0 for rapid UI mockups and Cursor/MCP agents to speed up implementation while keeping quality guardrails in place. The stack is modern, simple, and repeatable — Next.js + Supabase + Vercel + Resend + Stripe — but the real value is the workflow: what to monitor (and what to ignore), how to deploy with confidence, and the \"stability rituals\" that keep apps alive long after launch."
+      "sessionAbstract": "When you're a solo builder, \"DevOps\" isn't a department — it's whatever keeps production stable at 11pm when a client pings you and real users are stuck. In this TED-style talk, I'll share the minimal, battle-tested operations stack I use to ship and maintain client apps without a big team: preview deployments for safe releases, error tracking and logging that actually matter, and a calm incident loop for when something breaks. I'll also show how AI fits in practically (not hype): using v0 for rapid UI mockups and Cursor/MCP agents to speed up implementation while keeping quality guardrails in place. The stack is modern, simple, and repeatable — Next.js + Supabase + Vercel + Resend + Stripe — but the real value is the workflow: what to monitor (and what to ignore), how to deploy with confidence, and the \"stability rituals\" that keep apps alive long after launch.",
+      "role": "Software engineer and founder, The Digital Builders"
     },
     {
       "name": "Ryan Castillo",
@@ -31,7 +32,8 @@
       "twitter": "https://twitter.com/rmcastil",
       "website": "https://knowatoa.com",
       "sessionTitle": "How to have a successful dev career in the 757*",
-      "sessionAbstract": "What if the biggest limiter on your developer career isn't your technical skill? In Hampton Roads, there are plenty of talented developers doing solid work. Yet opportunities often feel inconsistent. People get passed over for promotions. Job searches feel exhausting. Great ideas and side projects don't go anywhere. This talk explores why that happens and what actually drives opportunity. Whether you're looking for a new role, doing freelance work, or building something of your own. Through real examples, Ryan will share a practical mental model for creating more surface luck area for opportunity without pretending to be someone you're not. Midway through the talk, the real title will be revealed. Once you see it, you'll start noticing the pattern everywhere."
+      "sessionAbstract": "What if the biggest limiter on your developer career isn't your technical skill? In Hampton Roads, there are plenty of talented developers doing solid work. Yet opportunities often feel inconsistent. People get passed over for promotions. Job searches feel exhausting. Great ideas and side projects don't go anywhere. This talk explores why that happens and what actually drives opportunity. Whether you're looking for a new role, doing freelance work, or building something of your own. Through real examples, Ryan will share a practical mental model for creating more surface luck area for opportunity without pretending to be someone you're not. Midway through the talk, the real title will be revealed. Once you see it, you'll start noticing the pattern everywhere.",
+      "role": "Author, developer and data scientist"
     },
     {
       "name": "Katie Novotny",
@@ -39,7 +41,8 @@
       "image": "katie-novotny.jpeg",
       "linkedin": "https://www.linkedin.com/in/katie-novotny/",
       "sessionTitle": "Cool Demo, Bro. Now Ship It: Why Most GenAI Apps Fall Apart",
-      "sessionAbstract": "Everyone has a GenAI demo. Very few have a GenAI system. In this talk, we'll roast the most common GenAI anti-patterns - chatbots pretending to be apps, agents with no guardrails, and \"just add RAG\" architectures that collapse under real users. Then we'll rebuild them the right way. You'll learn how production GenAI actually works: tools over prompts, systems over models, and architectures that assume failure, hallucination, and chaos from day one. We'll cover when agents are useful (and when they're absolutely not), why observability matters more for AI than traditional services, and how to ship GenAI without lighting your cloud bill on fire. This is not a hype talk. This is a survival guide."
+      "sessionAbstract": "Everyone has a GenAI demo. Very few have a GenAI system. In this talk, we'll roast the most common GenAI anti-patterns - chatbots pretending to be apps, agents with no guardrails, and \"just add RAG\" architectures that collapse under real users. Then we'll rebuild them the right way. You'll learn how production GenAI actually works: tools over prompts, systems over models, and architectures that assume failure, hallucination, and chaos from day one. We'll cover when agents are useful (and when they're absolutely not), why observability matters more for AI than traditional services, and how to ship GenAI without lighting your cloud bill on fire. This is not a hype talk. This is a survival guide.",
+      "role": "AI Apps and Agents, Microsoft"
     },
     {
       "name": "Tim Banks",
@@ -58,7 +61,8 @@
       "linkedin": "https://www.linkedin.com/in/ian-taylor-95626045/",
       "twitter": "https://x.com/itsEcon",
       "sessionTitle": "AI with AI with AI",
-      "sessionAbstract": "Awesome Interactions with Artificial Intelligence with An Ian 😀\n\n🎉 Have more fun!\n\nIan will showcase examples of interactions with AI like creating your own carved apple turtle the next time you're hungry or kids remind everyone it's snack time. Make a coloring book with your favorite characters or stuffed animals to print at home and enjoy. Discover what that beautiful flower or weird mushroom is that you keep seeing outside. Classify your friends and family into Lord of the Rings characters as if Tolkien came over for a dinner party.\n\n✅ Get work done!\n\nClone yourself with an AI agent digital replica 😮 Ok probably not the type of sci-fi cloning where poof another bearded Ian appears bounding about. Instead it only exists within machines and is accessible by web, phone, and text. But the training is just like how you train another human on a job, by guiding their behaviors and interactions within the workplace and among their coworkers. Ian will demonstrate how to create your own AI agent and learn more when you're in the mood.\n\n☀️Shine like the sun!\n\nRecent advances in AI bring many challenges along with its benefits. Ian will share some of the impacts from AI's creative destruction with a focus on the challenge of authenticity in academia, social media, and labor markets. Then he'll present some ideas of how these tools can help improve human relationships with an optimistic outlook."
+      "sessionAbstract": "Awesome Interactions with Artificial Intelligence with An Ian 😀\n\n🎉 Have more fun!\n\nIan will showcase examples of interactions with AI like creating your own carved apple turtle the next time you're hungry or kids remind everyone it's snack time. Make a coloring book with your favorite characters or stuffed animals to print at home and enjoy. Discover what that beautiful flower or weird mushroom is that you keep seeing outside. Classify your friends and family into Lord of the Rings characters as if Tolkien came over for a dinner party.\n\n✅ Get work done!\n\nClone yourself with an AI agent digital replica 😮 Ok probably not the type of sci-fi cloning where poof another bearded Ian appears bounding about. Instead it only exists within machines and is accessible by web, phone, and text. But the training is just like how you train another human on a job, by guiding their behaviors and interactions within the workplace and among their coworkers. Ian will demonstrate how to create your own AI agent and learn more when you're in the mood.\n\n☀️Shine like the sun!\n\nRecent advances in AI bring many challenges along with its benefits. Ian will share some of the impacts from AI's creative destruction with a focus on the challenge of authenticity in academia, social media, and labor markets. Then he'll present some ideas of how these tools can help improve human relationships with an optimistic outlook.",
+      "role": "Economics Department Chair, Virginia Peninsula Community College"
     },
     {
       "name": "Lauren Pryor",
@@ -66,97 +70,143 @@
       "image": "lauren-pryor.jpg",
       "linkedin": "https://www.linkedin.com/in/laurenepryor/",
       "sessionTitle": "Why \"Delete\" Doesn't Exist: Digital Forensics in a Post-Quantum World",
-      "sessionAbstract": "When you press \"delete,\" what actually happens to your data?\n\nFrom cell phones and enterprise email systems to Slack channels and even the vehicles we drive, modern technology is built on layers of storage, replication, logging, and encryption. What appears to disappear often persists in ways users rarely consider.\n\nThis keynote explores the lifecycle of digital data — post deletion — and examines where \"deleted\" information truly resides. We will uncover how digital forensics reconstructs timelines, recovers artifacts, and validates evidence across devices and platforms.\n\nFinally, we look ahead: as quantum computing advances and traditional encryption models face disruption, what happens to digital evidence? How will forensic integrity, cryptographic trust, and data preservation evolve in a post-quantum world?"
+      "sessionAbstract": "When you press \"delete,\" what actually happens to your data?\n\nFrom cell phones and enterprise email systems to Slack channels and even the vehicles we drive, modern technology is built on layers of storage, replication, logging, and encryption. What appears to disappear often persists in ways users rarely consider.\n\nThis keynote explores the lifecycle of digital data — post deletion — and examines where \"deleted\" information truly resides. We will uncover how digital forensics reconstructs timelines, recovers artifacts, and validates evidence across devices and platforms.\n\nFinally, we look ahead: as quantum computing advances and traditional encryption models face disruption, what happens to digital evidence? How will forensic integrity, cryptographic trust, and data preservation evolve in a post-quantum world?",
+      "role": "Co-owner, MSP and cybersecurity company"
+    },
+    {
+      "name": "Peter Wallace",
+      "role": "CIO, City of Virginia Beach",
+      "bio": "",
+      "image": ""
+    },
+    {
+      "name": "Bojan Duric",
+      "role": "Chief Data Officer, City of Virginia Beach",
+      "bio": "",
+      "image": ""
+    },
+    {
+      "name": "Kevin Griffin",
+      "role": "President, RevolutionVA",
+      "bio": "",
+      "image": ""
     }
   ],
   "schedule": [
     {
-      "time": "8:00 AM",
-      "title": "Registration & Breakfast",
-      "description": "8:00 – 8:45"
+      "start": "8:00 AM",
+      "end": "8:45 AM",
+      "title": "Registration & Breakfast"
     },
     {
-      "time": "8:45 AM",
-      "title": "Welcome",
-      "description": "8:45 – 9:00"
+      "start": "8:45 AM",
+      "end": "9:00 AM",
+      "title": "Welcome"
     },
     {
-      "time": "9:00 AM",
+      "start": "9:00 AM",
+      "end": "9:45 AM",
       "title": "The 1-Person DevOps Stack: How I Keep Client Apps Alive Without a Big Team",
-      "description": "Lionel Sapp",
+      "speakers": [
+        "Lionel Sapp"
+      ],
       "abstract": "When you're a solo builder, \"DevOps\" isn't a department — it's whatever keeps production stable at 11pm when a client pings you and real users are stuck. In this TED-style talk, I'll share the minimal, battle-tested operations stack I use to ship and maintain client apps without a big team: preview deployments for safe releases, error tracking and logging that actually matter, and a calm incident loop for when something breaks. I'll also show how AI fits in practically (not hype): using v0 for rapid UI mockups and Cursor/MCP agents to speed up implementation while keeping quality guardrails in place. The stack is modern, simple, and repeatable — Next.js + Supabase + Vercel + Resend + Stripe — but the real value is the workflow: what to monitor (and what to ignore), how to deploy with confidence, and the \"stability rituals\" that keep apps alive long after launch."
     },
     {
-      "time": "9:45 AM",
-      "title": "Break",
-      "description": "9:45 – 10:00"
+      "start": "9:45 AM",
+      "end": "10:00 AM",
+      "title": "Break"
     },
     {
-      "time": "10:00 AM",
+      "start": "10:00 AM",
+      "end": "10:45 AM",
       "title": "How to have a successful dev career in the 757*",
-      "description": "Ryan Castillo",
+      "speakers": [
+        "Ryan Castillo"
+      ],
       "abstract": "What if the biggest limiter on your developer career isn't your technical skill? In Hampton Roads, there are plenty of talented developers doing solid work. Yet opportunities often feel inconsistent. People get passed over for promotions. Job searches feel exhausting. Great ideas and side projects don't go anywhere. This talk explores why that happens and what actually drives opportunity. Whether you're looking for a new role, doing freelance work, or building something of your own. Through real examples, Ryan will share a practical mental model for creating more surface luck area for opportunity without pretending to be someone you're not. Midway through the talk, the real title will be revealed. Once you see it, you'll start noticing the pattern everywhere."
     },
     {
-      "time": "10:45 AM",
-      "title": "Break",
-      "description": "10:45 – 11:00"
+      "start": "10:45 AM",
+      "end": "11:00 AM",
+      "title": "Break"
     },
     {
-      "time": "11:00 AM",
+      "start": "11:00 AM",
+      "end": "11:15 AM",
       "title": "City of Virginia Beach AI Roadmap",
-      "description": "City of Virginia Beach",
+      "speakers": [
+        "Peter Wallace",
+        "Bojan Duric"
+      ],
+      "affiliation": "City of Virginia Beach",
       "abstract": "Peter Wallace, City of Virginia Beach's CIO, and Bojan Duric, the City's Chief Data Officer, will cover the city's approach to the AI roadmap, their successes, and the decision-making tools they've implemented."
     },
     {
-      "time": "11:15 AM",
+      "start": "11:15 AM",
+      "end": "12:00 PM",
       "title": "Cool Demo, Bro. Now Ship It: Why Most GenAI Apps Fall Apart",
-      "description": "Katie Novotny",
+      "speakers": [
+        "Katie Novotny"
+      ],
       "abstract": "Everyone has a GenAI demo. Very few have a GenAI system. In this talk, we'll roast the most common GenAI anti-patterns - chatbots pretending to be apps, agents with no guardrails, and \"just add RAG\" architectures that collapse under real users. Then we'll rebuild them the right way. You'll learn how production GenAI actually works: tools over prompts, systems over models, and architectures that assume failure, hallucination, and chaos from day one. We'll cover when agents are useful (and when they're absolutely not), why observability matters more for AI than traditional services, and how to ship GenAI without lighting your cloud bill on fire. This is not a hype talk. This is a survival guide."
     },
     {
-      "time": "12:00 PM",
-      "title": "Lunch",
-      "description": "Lunch is included with your ticket."
+      "start": "12:00 PM",
+      "end": "1:00 PM",
+      "title": "Lunch"
     },
     {
-      "time": "1:00 PM",
+      "start": "1:00 PM",
+      "end": "1:45 PM",
       "title": "AI with AI with AI",
-      "description": "Ian Taylor",
+      "speakers": [
+        "Ian Taylor"
+      ],
       "abstract": "Awesome Interactions with Artificial Intelligence with An Ian 😀\n\n🎉 Have more fun!\n\nIan will showcase examples of interactions with AI like creating your own carved apple turtle the next time you're hungry or kids remind everyone it's snack time. Make a coloring book with your favorite characters or stuffed animals to print at home and enjoy. Discover what that beautiful flower or weird mushroom is that you keep seeing outside. Classify your friends and family into Lord of the Rings characters as if Tolkien came over for a dinner party.\n\n✅ Get work done!\n\nClone yourself with an AI agent digital replica 😮 Ok probably not the type of sci-fi cloning where poof another bearded Ian appears bounding about. Instead it only exists within machines and is accessible by web, phone, and text. But the training is just like how you train another human on a job, by guiding their behaviors and interactions within the workplace and among their coworkers. Ian will demonstrate how to create your own AI agent and learn more when you're in the mood.\n\n☀️Shine like the sun!\n\nRecent advances in AI bring many challenges along with its benefits. Ian will share some of the impacts from AI's creative destruction with a focus on the challenge of authenticity in academia, social media, and labor markets. Then he'll present some ideas of how these tools can help improve human relationships with an optimistic outlook."
     },
     {
-      "time": "1:45 PM",
-      "title": "Break",
-      "description": "1:45 – 2:00"
+      "start": "1:45 PM",
+      "end": "2:00 PM",
+      "title": "Break"
     },
     {
-      "time": "2:00 PM",
+      "start": "2:00 PM",
+      "end": "2:15 PM",
       "title": "757tech.org and the Hampton Roads Tech Community",
-      "description": "Kevin Griffin, President of RevolutionVA",
+      "speakers": [
+        "Kevin Griffin"
+      ],
+      "affiliation": "RevolutionVA",
       "abstract": "We're going to talk about 757tech.org, and how to get connected with the amazing tech community we have in Hampton Roads."
     },
     {
-      "time": "2:15 PM",
+      "start": "2:15 PM",
+      "end": "3:00 PM",
       "title": "AI Can't Teach You Jiu-Jitsu: Developing Your Craft in the Age of AI",
-      "description": "Tim Banks",
+      "speakers": [
+        "Tim Banks"
+      ],
       "abstract": "This talk uses Brazilian Jiu-Jitsu as a lens to explore the fundamental limitations of AI in teaching complex, embodied skills, and why the same principles apply to software development. Just as BJJ practitioners must master fundamentals through physical repetition, strategic thinking, and real-world testing on the mat, software engineers must develop deep understanding through hands-on experience rather than relying on AI-generated solutions. The presentation examines how BJJ's progression system, from white belt fundamentals to black belt mastery, mirrors the journey of becoming a skilled engineer. It challenges the notion that AI can shortcut genuine learning, drawing parallels between \"Instagram BJJ\" (flashy techniques that don't work in reality) and \"vibe coding\" (AI-generated code that lacks fundamental understanding). Through the metaphor of BJJ as chess rather than checkers, the talk illustrates why rote learning and pattern matching fail when faced with novel situations that require strategic adaptation. Ultimately, this session argues that while AI has its place as a tool, dependency on something you don't control is a mistake. True expertise, whether in martial arts or software engineering, comes from learning by doing, embracing failure, seeking mentorship, engaging with community, and focusing on getting good rather than just winning. There are no shortcuts to becoming a black belt in any craft."
     },
     {
-      "time": "3:00 PM",
-      "title": "Break",
-      "description": "3:00 – 3:15"
+      "start": "3:00 PM",
+      "end": "3:15 PM",
+      "title": "Break"
     },
     {
-      "time": "3:15 PM",
+      "start": "3:15 PM",
+      "end": "4:00 PM",
       "title": "Why \"Delete\" Doesn't Exist: Digital Forensics in a Post-Quantum World",
-      "description": "Lauren Pryor",
+      "speakers": [
+        "Lauren Pryor"
+      ],
       "abstract": "When you press \"delete,\" what actually happens to your data?\n\nFrom cell phones and enterprise email systems to Slack channels and even the vehicles we drive, modern technology is built on layers of storage, replication, logging, and encryption. What appears to disappear often persists in ways users rarely consider.\n\nThis keynote explores the lifecycle of digital data — post deletion — and examines where \"deleted\" information truly resides. We will uncover how digital forensics reconstructs timelines, recovers artifacts, and validates evidence across devices and platforms.\n\nFinally, we look ahead: as quantum computing advances and traditional encryption models face disruption, what happens to digital evidence? How will forensic integrity, cryptographic trust, and data preservation evolve in a post-quantum world?"
     },
     {
-      "time": "4:00 PM",
-      "title": "Closing Session",
-      "description": "4:00 – 4:45"
+      "start": "4:00 PM",
+      "end": "4:45 PM",
+      "title": "Closing Session"
     }
   ],
   "sponsors": [
@@ -221,7 +271,7 @@
       "tier": "logo"
     },
     {
-      "name": "Techead",
+      "name": "TECHEAD",
       "logo": "TECHEAD.png",
       "url": "https://www.techead.com",
       "tier": "logo"
@@ -347,5 +397,5 @@
     }
   ],
   "isArchive": true,
-  "ogImage": "/2026/og_promo_2026.jpeg"
+  "coverPhoto": "2026-hrdevfest-linda-nichols-130.jpg"
 }

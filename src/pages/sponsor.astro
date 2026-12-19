@@ -1,843 +1,450 @@
 ---
-import "../styles/global.css";
-import GoogleAnalytics from "../components/GoogleAnalytics.astro";
-import BentoTracking from "../components/BentoTracking.astro";
-import HumanitixPopup from "../components/HumanitixPopup.astro";
-import CanonicalLink from "../components/CanonicalLink.astro";
-import PastYearsNav from "../components/PastYearsNav.astro";
-import TitleBlock from "../components/TitleBlock.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
 import { Image } from "astro:assets";
-import logoWhite from "../assets/logo-white.png";
-import FooterBridge from "../components/FooterBridge.astro";
-import Callout from "../components/Callout.astro";
-import { getEntry } from "astro:content";
-import { offeringAvailability, openGlance, openPackageOptions, openPartnerships, sponsorSchedule, tierForPackage, tierForPartnership } from "../data/sponsors2027";
-import { testimonials } from "../data/testimonials";
-import { TICKETS_URL } from "../data/links";
-import travisWebbImage from "../assets/testimonials/travis-webb.png";
-import kristinaKrasnolobovaImage from "../assets/testimonials/kristina-krasnolobova.webp";
 import crowdMainStage from "../assets/2026-photos/2026-hrdevfest-linda-nichols-130.jpg";
 import crowdLobby2026 from "../assets/2026-photos/2026-hrdevfest-travis-webb-002.jpg";
 import crowdHallway2026 from "../assets/2026-photos/2026-hrdevfest-travis-webb-005.jpg";
-import crowdRegistration2026 from "../assets/2026-photos/2026-hrdevfest-travis-webb-015.jpg";
-import crowdLobby2024 from "../assets/2024-photos/2024-hrdevfest-alex-proaps-012.jpg";
-import crowdTables2024 from "../assets/2024-photos/2024-hrdevfest-kevin-griffin-011.jpg";
+import { alreadySponsoringLine, openGlance, openPackageOptions, openPartnerships, openStatus, overview, sponsorSchedule } from "../data/sponsors2027";
 import {
   SPONSOR_SHEET_PDF_HREF,
-  COMMUNITY_CHECKOUT_HREF,
-  COMMUNITY_CALLOUT_BULLETS,
-  faqItems,
+  devfest2026Attendees,
   devfest2026Employers,
+  devfest2026EmployersFirst,
   email,
-  whySponsorIntro,
-  whySponsorBullets,
-  for2027,
-  for2027WebOnly,
-  packageIncludes,
-  partnershipIncludes,
-  scheduleNote,
+  faqItems,
+  partnershipGoodToKnow,
+  schedule,
 } from "../data/sponsor";
 
-const crowdPhotos = [
-  { src: crowdMainStage, caption: "A full main stage, 2026", credit: "Linda Nichols", alt: "Large crowd of attendees filling tiered auditorium seats" },
-  { src: crowdLobby2026, caption: "The lobby between sessions, 2026", credit: "Travis Webb", alt: "Crowd of attendees networking in a sunlit lobby with city views" },
-  { src: crowdHallway2026, caption: "Hallway traffic past sponsor tables, 2026", credit: "Travis Webb", alt: "Attendees walking a busy hallway past a Marathon Consulting banner and a City of Virginia Beach table" },
-  { src: crowdRegistration2026, caption: "Registration morning, 2026", credit: "Travis Webb", alt: "Volunteers handing out swag to a line of attendees at registration" },
-  { src: crowdLobby2024, caption: "A packed lobby, 2024", credit: "Alex Proaps", alt: "Crowd of attendees with coffee filling a sunlit conference lobby" },
-  { src: crowdTables2024, caption: "Lobby tables at DevFest 2024", credit: "Kevin Griffin", alt: "Attendees gathered around tables in a bright conference lobby" },
-];
+const pageTitle = "Sponsor | Hampton Roads DevFest 2027";
+const pageDescription = "Sponsorship packages for Hampton Roads DevFest 2027, Apr 23, 2027, at Zeiders American Dream Theater in Virginia Beach, VA. Presented by RevolutionVA, a 501(c)(3) nonprofit.";
 
-// 2026 platinum and gold sponsors, shown on white plates next to the 2026 attendee list
-const sponsorLogoFiles = import.meta.glob<{ default: ImageMetadata }>("../assets/sponsors/*", { eager: true });
-const sponsorLogos: Record<string, ImageMetadata> = Object.fromEntries(
-  Object.entries(sponsorLogoFiles).map(([path, mod]) => [path.split("/").pop()!, mod.default])
-);
-const sponsors2026 = ((await getEntry("events", "2026/event"))?.data.sponsors ?? [])
-  .filter((sponsor) => (sponsor.tier === "platinum" || sponsor.tier === "gold") && sponsorLogos[sponsor.logo]);
-
-// The quote that speaks to companies sending their teams
-const sponsorTestimonial = testimonials.find((t) => t.name === "Travis Webb");
-const volunteerTestimonial = testimonials.find((t) => t.name === "Kristina Krasnolobova");
-
-// "Inquire about Sponsorship" form, posted to Bento as its own event (not the attendee signup event)
+// Reservation form, posted to Bento as its own event (not the attendee signup event)
 const BENTO_SPONSOR_FORM_ACTION =
   "https://track.bentonow.com/forms/57d9b8196b2b704a30da5ac245bf2cfe/$sponsorHoldHRDevFest?hardened=true";
 const SPONSOR_THANK_YOU_URL = "https://hrdevfest.org/sponsor/thank-you";
-
-const prospectusPackages = openGlance();
-const prospectusPartnerships = openPartnerships();
-
-const pageTitle = "Sponsor | Hampton Roads DevFest 2027";
-const pageDescription = "Sponsorship prospectus for Hampton Roads DevFest 2027, Apr 23, 2027, at Zeiders American Dream Theater in Virginia Beach, VA. Presented by RevolutionVA, a 501(c)(3) nonprofit.";
-
-// The "Past years" menu sits between these two groups
-const navLinksBeforeYears = [
-  { href: "/#about", label: "About" },
-  { href: "/#venue", label: "Venue" },
-  { href: "/#testimonials", label: "Testimonials" },
-];
-const navLinksAfterYears = [
-  { href: "/faq", label: "FAQ" },
-  { href: "/sponsor", label: "Sponsor" },
-  { href: TICKETS_URL, label: "Tickets", cta: true },
-];
-
-const sections = [
-  { id: "why-sponsor", title: "Why sponsor DevFest" },
-  { id: "who-was-at-devfest-2026", title: "Who was at DevFest 2026?" },
-  { id: "at-a-glance", title: "Core sponsorship packages" },
-  { id: "partnerships", title: "Event & Community Partnerships" },
-  { id: "the-day", title: "The day (tentative schedule)" },
-  { id: "reserve", title: "Reserve your sponsorship" },
-  { id: "sponsor-faq", title: "Sponsor FAQ" },
-];
-
-// Options for the "Inquire about Sponsorship" form
 const packageOptions = [...openPackageOptions(), "Not sure yet"];
 
+const photos = [
+  { src: crowdMainStage, caption: "A full main stage, 2026", credit: "Linda Nichols", alt: "Large crowd of attendees filling tiered auditorium seats" },
+  { src: crowdLobby2026, caption: "The lobby between sessions, 2026", credit: "Travis Webb", alt: "Crowd of attendees networking in a sunlit lobby with city views" },
+  { src: crowdHallway2026, caption: "Hallway traffic past sponsor tables, 2026", credit: "Travis Webb", alt: "Attendees walking a busy hallway past a Marathon Consulting banner and a City of Virginia Beach table" },
+];
 
+// The best-known employers first, then the rest alphabetically
+const employers = [
+  ...devfest2026EmployersFirst,
+  ...devfest2026Employers.filter((name) => !devfest2026EmployersFirst.includes(name)).sort((a, b) => a.localeCompare(b)),
+];
+
+const reasons = [
+  { title: "Real time with attendees", text: "Registration networking, two 30-minute breaks at the sponsor tables and a 75-minute lunch." },
+  { title: "One room, one track", text: "Everyone sees every talk, and every sponsor thank-you." },
+  { title: "It funds the community", text: "Your sponsorship pays for DevFest and our 2027 workshops and meetups." },
+];
+
+const plural = (count: string, word: string) => `${count} ${word}${count === "1" ? "" : "s"}`;
+
+const packageCards = openGlance().map((row) => ({
+  id: row.id,
+  name: row.package,
+  price: row.price,
+  tickets: plural(row.tickets, "team ticket"),
+  status: openStatus(row.id)!,
+  benefits: row.cardBenefits ?? row.benefits,
+  href: row.checkoutHref ?? "#reserve",
+  action: row.checkoutHref ? `Sponsor for ${row.price}` : `Reserve ${row.short}`,
+  choice: row.checkoutHref ? undefined : `${row.package} (${row.price})`,
+}));
+
+const partnershipCards = openPartnerships().map((partner) => ({
+  id: partner.id,
+  name: partner.name,
+  price: partner.price,
+  terms: `${plural(partner.tickets, "ticket")} · ${partner.available}`,
+  summary: partner.summary,
+}));
+
+// Sponsor moments: clock times get AM/PM; the reception row reads "After"
+const withMeridiem = (time: string) => {
+  const match = /^(\d{1,2}):\d{2}$/.exec(time);
+  if (!match) return "After";
+  const hour = Number(match[1]);
+  return `${time} ${hour >= 7 && hour < 12 ? "AM" : "PM"}`;
+};
+const moments = sponsorSchedule.filter((item) => item.sponsorTime).map((item) => ({ time: withMeridiem(item.time), text: item.moment ?? item.what }));
+const numberWords = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+const talkCount = schedule.filter((item) => item.what === "Talk").length;
+
+// FAQ: attendee privacy first and open; print-only items left off
+const faq = faqItems
+  .filter((item) => !item.printOnly)
+  .sort((a, b) => Number(b.title === "Attendee privacy") - Number(a.title === "Attendee privacy"))
+  .map((item) => ({ title: item.title, open: item.title === "Attendee privacy", paragraphs: [...(item.webLead ?? []), ...item.paragraphs] }));
+
+const sectionClass = "w-full px-[clamp(16px,4vw,56px)] py-[clamp(24px,6vw,80px)] border-t border-[var(--bp-line-soft)] scroll-mt-4 flex flex-col gap-[clamp(20px,2.4vw,32px)]";
+const h2Class = "m-0 text-[clamp(30px,3.2vw,44px)] font-extrabold leading-[1.1] tracking-[-0.01em]";
+const leadClass = "m-0 max-w-[760px] text-lg leading-normal bp-muted";
+const labelClass = "flex flex-col gap-1.5 min-w-0 text-sm leading-[1.4] bp-muted";
+const inputClass = "bp-input h-12 px-3.5 text-base bg-[var(--bp-paper)]";
+const ctaClass = "btn-primary px-6 py-4 text-[15px] leading-5 tracking-[0.06em]";
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <title>{pageTitle}</title>
-    <meta name="description" content={pageDescription} />
+<SiteLayout title={pageTitle} description={pageDescription}>
 
-    <!-- Open Graph / Social Sharing -->
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={pageTitle} />
-    <meta property="og:description" content={pageDescription} />
-    <meta property="og:url" content="https://hrdevfest.org/sponsor" />
-    <CanonicalLink href="https://hrdevfest.org/sponsor" />
-    <meta property="og:image" content="https://hrdevfest.org/2027/og_promo_2027.jpg" />
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@hrdevfest" />
-    <meta name="twitter:title" content={pageTitle} />
-    <meta name="twitter:description" content={pageDescription} />
-    <meta name="twitter:image" content="https://hrdevfest.org/2027/og_promo_2027.jpg" />
-
-    <GoogleAnalytics />
-    <BentoTracking />
-    <HumanitixPopup />
-  </head>
-  <body class="min-h-screen">
-    <!-- Mobile hamburger button - outside the frame so it stays fixed -->
-    <button id="mobile-menu-btn" class="md:hidden p-2.5 fixed top-4 right-4 z-[60] bp-menu-btn" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-menu">
-      <svg id="hamburger-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="square" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"></path>
-      </svg>
-      <svg id="close-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="square" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path>
-      </svg>
-    </button>
-
-    <div class="bp-frame">
-
-    <!-- Logo Bar (the hero below carries the date and place) -->
-    <a href="/" class="block w-full py-4 pl-4 pr-16 md:px-4 border-b border-[var(--bp-line)]">
-      <div class="flex justify-center">
-        <Image src={logoWhite} alt="Hampton Roads DevFest home" class="h-24 md:h-28 w-auto" width={300} height={225} />
+  <!-- Hero: text only -->
+  <header class="w-full px-[clamp(16px,4vw,56px)] py-[clamp(24px,4.4vw,64px)]">
+    <div class="max-w-[780px] flex flex-col items-start gap-3.5">
+      <h1 class="m-0 text-[clamp(36px,4.6vw,64px)] font-extrabold leading-[1.05] tracking-[-0.02em]">Sponsor Hampton Roads DevFest 2027</h1>
+      <p class="m-0 flex flex-wrap gap-x-3.5 gap-y-0.5 text-[clamp(15px,1.25vw,18px)] leading-[1.4]">
+        <time datetime="2027-04-23" class="font-bold">Fri, April 23, 2027</time>
+        <span class="bp-muted">Zeiders American Dream Theater, Virginia Beach</span>
+      </p>
+      <p class="m-0 max-w-[560px] text-[clamp(17px,1.4vw,20px)] leading-normal bp-muted">One day. One track. Meet developers and technology teams from across Hampton Roads.</p>
+      <div class="self-stretch mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <a href="#reserve" class:list={[ctaClass, "max-[560px]:w-full"]}>Reserve your sponsorship</a>
+        <a href={SPONSOR_SHEET_PDF_HREF} download target="_blank" rel="noopener noreferrer" class="btn-secondary px-5 py-4 text-sm leading-[18px] tracking-[0.06em] max-[560px]:w-full">Download PDF</a>
       </div>
-    </a>
-
-    <!-- Mobile Menu Overlay -->
-    <div id="mobile-menu" class="fixed inset-0 z-50 bg-[var(--bp-paper)] hidden md:hidden">
-      <div class="flex flex-col h-full">
-        <div class="h-[60px]"></div>
-        <div class="flex flex-col gap-8 px-8 pt-4">
-          {navLinksBeforeYears.map((link) => (
-            <a href={link.href} class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">{link.label}</a>
-          ))}
-          <PastYearsNav variant="mobile" />
-          {navLinksAfterYears.map((link) => (
-            <a href={link.href} class={link.cta ? "mobile-menu-link btn-primary w-full px-6 py-3 text-base" : "mobile-menu-link bp-nav-link text-base font-bold leading-relaxed"}>{link.label}</a>
-          ))}
-        </div>
-      </div>
+      <p class="m-0 text-sm leading-normal bp-muted">Presented by RevolutionVA, a 501(c)(3) nonprofit. Nothing is charged when you reserve.</p>
     </div>
+  </header>
 
-    <!-- Navigation Bar -->
-    <nav class="w-full py-4 px-4 md:px-8 border-b border-[var(--bp-line)]">
-      <div class="max-w-7xl mx-auto hidden md:flex justify-center">
-        <div class="flex items-center gap-6 lg:gap-10">
-          {navLinksBeforeYears.map((link) => (
-            <a href={link.href} class="bp-nav-link text-base font-bold leading-relaxed">{link.label}</a>
-          ))}
-          <PastYearsNav variant="desktop" />
-          {navLinksAfterYears.map((link) => (
-            <a
-              href={link.href}
-              class={link.cta ? "btn-primary px-4 py-1.5 text-sm" : "bp-nav-link text-base font-bold leading-relaxed aria-[current=page]:underline"}
-              aria-current={link.href === "/sponsor" ? "page" : undefined}
-            >{link.label}</a>
-          ))}
-        </div>
-      </div>
-      <div class="md:hidden h-6"></div>
-    </nav>
-
-    <!-- Hero: cover sheet. Title on the left, the plan on the right. -->
-    <section class="w-full px-4 md:px-8 py-10 lg:py-16">
-      <div class="max-w-[1120px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-10 lg:gap-14 items-center">
-        <div class="flex flex-col gap-4">
-          <p class="bp-label text-sm">Sponsorship prospectus</p>
-          <h1 class="text-[32px] md:text-[48px] font-bold leading-[1.08]">Sponsor Hampton Roads DevFest 2027</h1>
-          <p class="text-lg md:text-xl font-semibold leading-snug">
-            Apr 23, 2027<br />Zeiders American Dream Theater, Virginia Beach
-          </p>
-          <p class="bp-muted text-base md:text-lg leading-relaxed max-w-[42ch]">
-            One day. One track. Meet developers and technology teams from across Hampton&nbsp;Roads.
-          </p>
-          <p class="bp-muted text-sm leading-relaxed max-w-[48ch]">
-            Presented by RevolutionVA, a 501(c)(3) nonprofit.
-          </p>
-          <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-start gap-3 mt-2">
-            <a href="#reserve" class="px-8 py-3 btn-primary text-base whitespace-nowrap w-full sm:w-auto min-h-12 justify-center">Become a Sponsor</a>
-            <a href="#at-a-glance" class="px-8 py-3 btn-secondary text-base whitespace-nowrap w-full sm:w-auto min-h-12 justify-center">Compare packages</a>
-            <a
-              href={SPONSOR_SHEET_PDF_HREF}
-              download
-              target="_blank"
-              rel="noopener noreferrer"
-              class="px-8 py-3 btn-secondary text-base whitespace-nowrap w-full sm:w-auto min-h-12 justify-center"
-            >Download PDF</a>
-          </div>
-        </div>
-
-        <!-- Plan diagram: what each tier puts its name on -->
-        <figure class="bp-box p-5 md:p-6 flex flex-col gap-5" aria-label="Plan of the day's spaces: the event, Main Stage, the Studio, and Registration.">
-          <div class="relative pt-5 pr-5">
-            <!-- 1: the event -->
-            <div class="bp-room border-solid border-[var(--bp-line)] p-3 md:p-4">
-              <p class="bp-mono text-xs md:text-sm tracking-[0.08em] uppercase mb-3">Hampton Roads DevFest presented by [Your Company]</p>
-
-              <div class="grid grid-cols-[3fr_2fr] gap-3 md:gap-4">
-                <!-- 2: Main Stage -->
-                <div class="bp-room p-3 md:p-4 min-h-[13rem] md:min-h-[15rem] flex flex-col">
-                  <p class="font-bold leading-tight">Main Stage</p>
-                  <div class="mt-auto pt-5 flex flex-col items-center gap-1 md:gap-1.5 overflow-hidden">
-                    <!-- Theater seating: back rows widest, rows bow toward the stage at the edges -->
-                    {Array.from({ length: 8 }).map((_, row) => {
-                      const seats = 14 - Math.floor(row / 2);
-                      const mid = (seats - 1) / 2;
-                      return (
-                        <div class="flex gap-[3px] md:gap-1" aria-hidden="true">
-                          {Array.from({ length: seats }).map((_, i) => (
-                            <span
-                              class:list={[
-                                "w-1.5 h-1.5 md:w-2 md:h-2 bg-[var(--bp-line-faint)]",
-                                (i < 2 || i >= seats - 2) && "hidden sm:block",
-                              ]}
-                              style={`transform: translateY(${(((i - mid) / mid) ** 2 * 3).toFixed(1)}px)`}
-                            ></span>
-                          ))}
-                        </div>
-                      );
-                    })}
-                    <div class="mt-3 w-[70%] h-8 border border-[var(--bp-line)] flex items-center justify-center">
-                      <p class="bp-label">Stage</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="flex flex-col gap-3 md:gap-4">
-                  <!-- 3: Studio -->
-                  <div class="bp-room p-3 md:p-4 flex-1 flex flex-col">
-                    <p class="font-bold leading-tight">The Studio</p>
-                  </div>
-                  <!-- 4: Registration -->
-                  <div class="bp-room p-3 md:p-4 flex-1 flex flex-col">
-                    <p class="font-bold leading-tight">Registration</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </figure>
-      </div>
-    </section>
-
-    <!-- Sheet index -->
-    <section id="index" class="w-full px-4 md:px-8 pb-10 lg:pb-16">
-      <nav class="max-w-[1120px] mx-auto bp-box" aria-label="Sections of this prospectus">
-        <p class="bp-label px-5 py-3 border-b border-[var(--bp-line)]">On this page</p>
-        <ol class="grid grid-cols-1 md:grid-cols-2 md:[&>li:nth-child(odd)]:border-r md:[&>li]:border-[var(--bp-line-faint)]">
-          {sections.map((section) => (
-            <li class="border-b border-[var(--bp-line-faint)] md:[&:nth-last-child(-n+2)]:border-b-0 last:border-b-0">
-              <a href={`#${section.id}`} class="block px-5 py-2.5 bp-nav-link hover:bg-[var(--bp-paper-deep)]">
-                <span class="text-base font-semibold">{section.title}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-    </section>
-
-    <!-- Why Sponsor -->
-    <section id="why-sponsor" class="w-full py-10 px-4 md:px-8 lg:py-16 border-t border-[var(--bp-line)] scroll-mt-4">
-      <div class="max-w-[1040px] mx-auto flex flex-col gap-6">
-        <div class="flex items-baseline gap-4 border-b border-[var(--bp-line)] pb-3">
-          <h2 class="text-[24px] lg:text-[32px] font-bold leading-8 lg:leading-10">Why sponsor DevFest</h2>
-        </div>
-        <p class="text-base md:text-lg leading-relaxed max-w-[64ch]">{whySponsorIntro}</p>
-        <ul class="pl-5 list-disc flex flex-col gap-1.5 text-base leading-relaxed max-w-[72ch]">
-          {whySponsorBullets.map((item) => <li>{item}</li>)}
-        </ul>
-        <div class="bp-surface max-w-[72ch]">
-          <p class="bp-label mb-3">For 2027</p>
-          <ul class="flex flex-col divide-y divide-[var(--bp-line-faint)] border-y border-[var(--bp-line-faint)] text-base leading-relaxed">
-            {[...for2027, ...for2027WebOnly].map((item) => <li class="py-3"><strong>{item.label}</strong> {item.text}</li>)}
-          </ul>
-        </div>
-        <p class="text-base leading-relaxed">
-          Payment, privacy and deadlines: see the <a href="#sponsor-faq" class="bp-link font-bold">Sponsor FAQ</a>.
-        </p>
-      </div>
-    </section>
-
-    <!-- Who was at DevFest 2026 -->
-    <section id="who-was-at-devfest-2026" class="w-full py-10 px-4 md:px-8 lg:py-16 border-t border-[var(--bp-line)] scroll-mt-4" aria-label="Who was at DevFest 2026">
-      <div class="max-w-[1040px] mx-auto flex flex-col gap-6">
-        <div class="flex items-baseline gap-4 border-b border-[var(--bp-line)] pb-3">
-          <h2 class="text-[24px] lg:text-[32px] font-bold leading-8 lg:leading-10">Who was at DevFest 2026?</h2>
-        </div>
-        <div class="flex flex-col gap-3">
-          <p class="text-base leading-relaxed bp-muted">Attendees came from teams at:</p>
-          <ul class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-4 gap-y-1.5 text-base leading-snug">
-            {devfest2026Employers.map((name) => (
-              <li class="min-w-0">{name}</li>
-            ))}
-            <li class="min-w-0 italic">And more&hellip;</li>
-          </ul>
-        </div>
-        {sponsors2026.length > 0 && (
-          <div class="flex flex-col gap-3">
-            <p class="text-base leading-relaxed bp-muted">Our 2026 sponsors included:</p>
-            <ul class="flex flex-wrap items-center gap-3">
-              {sponsors2026.map((sponsor) => (
-                <li>
-                  <a href={sponsor.url} target="_blank" rel="noopener noreferrer" class="bp-plate px-3 py-2 flex items-center min-h-11">
-                    <Image src={sponsorLogos[sponsor.logo]} alt={sponsor.name} class={sponsor.tier === "platinum" ? "h-12 w-auto object-contain" : "h-8 w-auto object-contain"} />
-                  </a>
-                </li>
-              ))}
-              <li class="italic">And more&hellip;</li>
-            </ul>
-            <a href="/2026#sponsors" class="bp-link text-base font-bold self-start">See our 2026 sponsors →</a>
-          </div>
-        )}
-        <div class="flex flex-col gap-3">
-          <p class="text-base leading-relaxed bp-muted">The crowd your sponsorship reaches:</p>
-          <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {crowdPhotos.map((photo) => (
-              <li>
-                <figure class="bp-box h-full">
-                  <Image
-                    src={photo.src}
-                    alt={photo.alt}
-                    widths={[400, 800]}
-                    sizes="(min-width: 1024px) 340px, (min-width: 640px) 50vw, 100vw"
-                    class="w-full h-52 object-cover border-b border-[var(--bp-line)]"
-                  />
-                  <figcaption class="p-3">
-                    <span class="block text-sm">{photo.caption}</span>
-                    <span class="block text-xs opacity-70 mt-1">Photo: {photo.credit}</span>
-                  </figcaption>
-                </figure>
-              </li>
-            ))}
-          </ul>
-        </div>
-        {sponsorTestimonial && (
-          <figure class="bp-box p-5 md:p-6 flex flex-col sm:flex-row gap-4 sm:items-start max-w-[72ch]">
-            <Image src={travisWebbImage} alt="" class="bp-photo w-16 h-16 object-cover shrink-0" width={64} height={64} />
-            <div class="flex flex-col gap-3">
-              <blockquote class="text-base leading-relaxed">
-                <p>&ldquo;{sponsorTestimonial.quote}&rdquo;</p>
-              </blockquote>
-              <figcaption class="text-base">
-                <span class="font-bold">{sponsorTestimonial.name}</span><span class="bp-muted">, {sponsorTestimonial.role}</span>
-              </figcaption>
-            </div>
-          </figure>
-        )}
-        {volunteerTestimonial && (
-          <figure class="bp-box p-5 md:p-6 flex flex-col sm:flex-row gap-4 sm:items-start max-w-[72ch]">
-            <Image src={kristinaKrasnolobovaImage} alt={volunteerTestimonial.name} class="bp-photo w-16 h-16 object-cover shrink-0" width={64} height={64} />
-            <div class="flex flex-col gap-3">
-              <blockquote class="text-base leading-relaxed">
-                <p>&ldquo;{volunteerTestimonial.quote}&rdquo;</p>
-              </blockquote>
-              <figcaption class="text-base">
-                <span class="font-bold">{volunteerTestimonial.name}</span><span class="bp-muted">, {volunteerTestimonial.role}</span>
-              </figcaption>
-            </div>
-          </figure>
-        )}
-      </div>
-    </section>
-
-
-
-    <!-- Core packages -->
-    <section id="at-a-glance" class="w-full py-10 px-4 md:px-8 lg:py-16 border-t border-[var(--bp-line)] scroll-mt-4">
-      <div class="max-w-[1040px] mx-auto flex flex-col gap-6">
-        <div class="flex items-baseline gap-4 border-b border-[var(--bp-line)] pb-3">
-          <h2 class="text-[24px] lg:text-[32px] font-bold leading-8 lg:leading-10">Core sponsorship packages</h2>
-        </div>
-        <div class="md:hidden flex flex-col gap-4">
-          {prospectusPackages.map((row) => (
-            <article class="bp-box p-5 flex flex-col gap-3">
-              <div class="min-w-0">
-                <h3 class="text-lg font-bold leading-tight">{row.package}</h3>
-                <p class="bp-mono text-xl font-bold mt-1">{row.price}</p>
-              </div>
-              <ul class="flex flex-col divide-y divide-[var(--bp-line-faint)] border-y border-[var(--bp-line-faint)] text-base leading-relaxed">
-                <li class="py-2.5"><span class="bp-label">Available</span> {offeringAvailability(tierForPackage(row.package), row.available)}</li>
-                <li class="py-2.5"><span class="bp-label">Tickets for your team</span> {row.tickets}</li>
-                <li class="py-2.5">
-                  <span class="bp-label">Additional benefits</span>
-                  <ul class="mt-1.5 pl-5 list-disc flex flex-col gap-1">
-                    {row.benefits.map((benefit) => (
-                      <li>{benefit}</li>
-                    ))}
-                  </ul>
-                </li>
-              </ul>
-              {row.checkoutHref && (
-                <p class="text-base leading-relaxed">
-                  Paid online at checkout. <a href="#community" class="bp-link font-bold inline-flex min-h-11 items-center">See Community</a>
-                </p>
-              )}
-            </article>
-          ))}
-        </div>
-
-        <div class="hidden md:block overflow-x-auto">
-          <table class="bp-table min-w-[880px]">
-            <thead>
-              <tr>
-                <th scope="col">Package</th>
-                <th scope="col">Price</th>
-                <th scope="col">Available</th>
-                <th scope="col">Tickets for your team</th>
-                <th scope="col">Additional benefits</th>
-              </tr>
-            </thead>
-            <tbody>
-              {prospectusPackages.map((row) => (
-                <tr>
-                  <th scope="row" class="font-bold whitespace-nowrap">{row.package}</th>
-                  <td class="bp-mono whitespace-nowrap">{row.price}</td>
-                  <td>{offeringAvailability(tierForPackage(row.package), row.available)}</td>
-                  <td>{row.tickets}</td>
-                  <td class="leading-snug">
-                    <ul class="flex flex-col gap-1 list-disc m-0 pl-5">
-                      {row.benefits.map((benefit) => (
-                        <li>{benefit}</li>
-                      ))}
-                    </ul>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <!-- What every package includes: short lists, under the table -->
-        <div class="grid gap-6 md:grid-cols-2 max-w-[880px]">
-          <div>
-            <h3 class="text-base font-bold leading-snug">{packageIncludes.every.title}</h3>
-            <ul class="mt-2 pl-5 list-disc flex flex-col gap-1.5 text-base leading-relaxed">
-              {packageIncludes.every.items.map((item) => <li>{item}</li>)}
-            </ul>
-          </div>
-        </div>
-        <!-- Community $500: the one full callout -->
-        <div id="community" class="mt-2 md:mt-0 mx-[5px] scroll-mt-6">
-          <Callout
-            heading="Small team? Sponsor for $500."
-            bullets={COMMUNITY_CALLOUT_BULLETS}
-            afterBullets="Pay online by credit card or ACH."
-            buttonLabel="Sponsor at Community ($500)"
-            buttonLabelShort="Community ($500)"
-            buttonHref={COMMUNITY_CHECKOUT_HREF}
-          />
-        </div>
-
-        <!-- How to sponsor: right after the packages, so the next step is next -->
-        <div class="bp-box p-6 md:p-8 flex flex-col gap-4">
-          <h3 class="text-[20px] lg:text-[24px] font-bold leading-7 lg:leading-8">How to sponsor</h3>
-          <ol class="list-decimal pl-6 flex flex-col gap-2 text-base leading-relaxed max-w-[72ch]">
-            <li><strong>Choose a package or partnership.</strong> Partnerships are below.</li>
-            <li><strong>Reserve it.</strong> Use the <a href="#reserve" class="bp-link font-bold">reservation form</a> or email <a href={`mailto:${email}`} class="bp-link font-bold">{email}</a>. We confirm your payment date. Community ($500) uses the checkout button above.</li>
-            <li><strong>Send logo files</strong> by Apr 1, 2027. Specs are in the <a href="#sponsor-faq" class="bp-link font-bold">Sponsor FAQ</a>.</li>
-            <li><strong>Assign your team's tickets.</strong></li>
-          </ol>
-        </div>
-      </div>
-    </section>
-
-    <!-- Partnerships: compact -->
-    <section id="partnerships" class="w-full py-10 px-4 md:px-8 lg:py-16 border-t border-[var(--bp-line)] scroll-mt-4">
-      <div class="max-w-[1040px] mx-auto flex flex-col gap-6">
-        <div class="flex items-baseline gap-4 border-b border-[var(--bp-line)] pb-3">
-          <h2 class="text-[24px] lg:text-[32px] font-bold leading-8 lg:leading-10">Event &amp; Community Partnerships</h2>
-        </div>
-        <div class="md:hidden flex flex-col gap-4">
-          {prospectusPartnerships.map((partner) => (
-            <article class="bp-box p-5 flex flex-col gap-3">
-              <div class="flex items-baseline justify-between gap-3">
-                <h3 class="text-base font-bold leading-tight">{partner.name}</h3>
-                <p class="bp-mono font-bold whitespace-nowrap">{partner.price}</p>
-              </div>
-              <p class="bp-label">{offeringAvailability(tierForPartnership(partner.id), partner.available)}</p>
-              <p class="text-base leading-relaxed"><span class="bp-label">Tickets for your team</span> {partner.tickets}</p>
-              <ul class="pl-5 list-disc text-base leading-relaxed flex flex-col gap-1">
-                {partner.benefits.map((benefit) => (
-                  <li>
-                    {partner.linkLabel && partner.linkHref && benefit.includes(partner.linkLabel) ? (
-                      <>
-                        {benefit.split(partner.linkLabel)[0]}
-                        <a href={partner.linkHref} class="bp-link font-bold">{partner.linkLabel}</a>
-                        {benefit.split(partner.linkLabel)[1]}
-                      </>
-                    ) : benefit}
-                  </li>
+  <!-- Packages at a glance: two real tables, read from the 2027 sponsor data -->
+  <section id="at-a-glance" class="w-full px-[clamp(16px,4vw,56px)] py-[clamp(24px,4.4vw,64px)] border-t border-[var(--bp-line-soft)] bg-[var(--bp-paper-deep)] scroll-mt-4 flex flex-col gap-[clamp(18px,2vw,28px)]" aria-labelledby="glance-heading">
+    <h2 id="glance-heading" class={h2Class}>Packages at a glance</h2>
+    <div class="flex flex-wrap items-start gap-5">
+      {overview.map((table, t) => (
+        <div class:list={["min-w-0 flex flex-col gap-2.5", t === 0 ? "flex-[1.25_1_340px]" : "flex-[1_1_340px]"]}>
+          <h3 id={`glance-table-${t}`} class="m-0 text-[17px] font-bold leading-[1.3]">{table.title}</h3>
+          <div class="border border-[var(--bp-line-soft)] bg-[var(--bp-paper)]">
+            <table class="sp-glance w-full" aria-labelledby={`glance-table-${t}`} data-testid="glance-table">
+              <thead>
+                <tr><th scope="col" class="w-[34%]">Package</th><th scope="col">Price</th><th scope="col">Tickets</th><th scope="col">Status</th></tr>
+              </thead>
+              <tbody>
+                {table.rows.map((row) => (
+                  <tr data-sold={row.sold ? "" : undefined} data-testid="glance-row">
+                    <th scope="row">{row.sold ? <span class="font-bold">{row.short}</span> : <a href={`#${row.id}`} class="font-bold">{row.short}</a>}</th>
+                    <td class="font-bold">{row.sold ? "—" : row.price}</td>
+                    <td>{row.sold ? "—" : row.tickets}</td>
+                    <td>{row.status}</td>
+                  </tr>
                 ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-
-        <div class="hidden md:block overflow-x-auto">
-          <table class="bp-table text-base">
-            <thead>
-              <tr>
-                <th scope="col">Partnership</th>
-                <th scope="col">Price</th>
-                <th scope="col">Available</th>
-                <th scope="col">Tickets for your team</th>
-                <th scope="col">Includes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {prospectusPartnerships.map((partner) => (
-                <tr>
-                  <th scope="row" class="font-bold whitespace-nowrap">{partner.name}</th>
-                  <td class="bp-mono whitespace-nowrap">{partner.price}</td>
-                  <td>{offeringAvailability(tierForPartnership(partner.id), partner.available)}</td>
-                  <td>{partner.tickets}</td>
-                  <td class="leading-snug">
-                    <ul class="flex flex-col gap-1 list-disc m-0 pl-5">
-                      {partner.benefits.map((benefit) => (
-                        <li>
-                          {partner.linkLabel && partner.linkHref && benefit.includes(partner.linkLabel) ? (
-                            <>
-                              {benefit.split(partner.linkLabel)[0]}
-                              <a href={partner.linkHref} class="bp-link font-bold">{partner.linkLabel}</a>
-                              {benefit.split(partner.linkLabel)[1]}
-                            </>
-                          ) : benefit}
-                        </li>
-                      ))}
-                    </ul>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <!-- How partnerships work: short lists, under the table -->
-        <div class="grid gap-6 md:grid-cols-2 max-w-[880px]">
-          <div>
-            <h3 class="text-base font-bold leading-snug">{partnershipIncludes.every.title}</h3>
-            <ul class="mt-2 pl-5 list-disc flex flex-col gap-1.5 text-base leading-relaxed">
-              {partnershipIncludes.every.items.map((item) => <li>{item}</li>)}
-            </ul>
-          </div>
-          <div>
-            <h3 class="text-base font-bold leading-snug">{partnershipIncludes.notes.title}</h3>
-            <ul class="mt-2 pl-5 list-disc flex flex-col gap-1.5 text-base leading-relaxed">
-              {partnershipIncludes.notes.items.map((item) => <li>{item}</li>)}
-            </ul>
+              </tbody>
+            </table>
           </div>
         </div>
-        <div class="flex flex-wrap gap-3">
-          <a href="#reserve" class="px-8 py-3 btn-primary text-base whitespace-nowrap min-h-12">Become a Sponsor</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- The Day -->
-    <section id="the-day" class="w-full py-10 px-4 md:px-8 lg:py-16 border-t border-[var(--bp-line)] scroll-mt-4">
-      <div class="max-w-[1040px] mx-auto flex flex-col gap-6">
-        <div class="flex items-baseline gap-4 border-b border-[var(--bp-line)] pb-3">
-          <h2 class="text-[24px] lg:text-[32px] font-bold leading-8 lg:leading-10">The day (tentative schedule)</h2>
-        </div>
-        <!-- Mobile: one ruled row per slot, so the sponsor-time flag never scrolls off-screen -->
-        <ol class="md:hidden bp-surface flex flex-col divide-y divide-[var(--bp-line-faint)] border border-[var(--bp-line-soft)]">
-          {sponsorSchedule.map((item) => (
-            <li class="grid grid-cols-[4.5rem_1fr] gap-x-3 gap-y-1 px-3 py-2.5">
-              <span class:list={["bp-mono text-base leading-snug", item.time.length > 5 && "col-span-2"]}>{item.time}</span>
-              <div class:list={["min-w-0 flex flex-col gap-1", item.time.length > 5 && "col-start-2"]}>
-                <span class:list={["text-base leading-snug", item.sponsorTime && "font-semibold"]}>{item.what}</span>
-                {item.sponsorTime && <span class="bp-label"><span aria-hidden="true">■ </span>Sponsor time</span>}
-              </div>
-            </li>
-          ))}
-        </ol>
-        <div class="hidden md:block overflow-x-auto">
-          <table class="bp-table text-base">
-            <thead>
-              <tr>
-                <th scope="col" class="w-[7rem]">Time</th>
-                <th scope="col">What</th>
-                <th scope="col" class="w-[7.5rem] whitespace-nowrap">Sponsor time</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sponsorSchedule.map((item) => (
-                <tr>
-                  <td class="bp-mono">{item.time}</td>
-                  <td class:list={[item.sponsorTime && "font-semibold"]}>{item.what}</td>
-                  <td class="bp-mono text-center">{item.sponsorTime ? <><span aria-hidden="true">■</span><span class="sr-only">Sponsor time</span></> : ""}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p class="bp-muted text-sm leading-relaxed">
-          {scheduleNote}
-        </p>
-      </div>
-    </section>
-
-    <!-- Reserve: "Inquire about Sponsorship" form, posted to Bento -->
-    <section id="reserve" class="w-full py-10 px-4 md:px-8 lg:py-16 border-t border-[var(--bp-line)] scroll-mt-4">
-      <div class="max-w-[1040px] mx-auto flex flex-col gap-6">
-        <div class="flex items-baseline gap-4 border-b border-[var(--bp-line)] pb-3">
-          <h2 class="text-[24px] lg:text-[32px] font-bold leading-8 lg:leading-10">Reserve your sponsorship</h2>
-        </div>
-        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-8 lg:gap-12 items-start">
-          <form id="sponsor-hold-form" action={BENTO_SPONSOR_FORM_ACTION} method="POST" enctype="multipart/form-data" class="bp-box p-5 md:p-8 flex flex-col gap-4">
-            <input type="hidden" name="redirect" value={SPONSOR_THANK_YOU_URL} data-redirect-path="/sponsor/thank-you" />
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <label class="flex flex-col gap-1.5">
-                <span class="bp-label">First name</span>
-                <input type="text" name="fields_first_name" required autocomplete="given-name" class="bp-input px-4 py-3 text-base" />
-              </label>
-              <label class="flex flex-col gap-1.5">
-                <span class="bp-label">Last name</span>
-                <input type="text" name="fields_last_name" required autocomplete="family-name" class="bp-input px-4 py-3 text-base" />
-              </label>
-            </div>
-            <label class="flex flex-col gap-1.5">
-              <span class="bp-label">Work email</span>
-              <input type="email" name="email" required autocomplete="email" class="bp-input px-4 py-3 text-base" />
-            </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="bp-label">Company</span>
-              <input type="text" name="fields_company" required autocomplete="organization" class="bp-input px-4 py-3 text-base" />
-            </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="bp-label">Package or partnership</span>
-              <select name="fields_package" required class="bp-input bp-select px-4 py-3 text-base">
-                <option value="" disabled selected>Choose one</option>
-                {packageOptions.map((option) => <option value={option}>{option}</option>)}
-              </select>
-            </label>
-            <!-- Newsletter opt-in: the hidden "no" is dropped on submit when the box is checked -->
-            <input type="hidden" name="fields_newsletter_opt_in" value="no" data-newsletter-default />
-            <label class="inline-flex items-center gap-2 min-h-11 text-base">
-              <input type="checkbox" name="fields_newsletter_opt_in" value="yes" class="bp-check" data-newsletter-opt-in />
-              <span>Add me to the <a href="https://757tech.org" target="_blank" rel="noopener" class="bp-link font-bold">757tech</a> newsletter</span>
-            </label>
-            <!-- Honeypot: hidden from people; if a bot fills it, the script skips Bento -->
-            <div class="sr-only" aria-hidden="true">
-              <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" data-honeypot /></label>
-            </div>
-            <div class="flex flex-col gap-3 pt-2">
-              <button type="submit" class="px-8 py-3 btn-primary text-base min-h-12 w-full sm:w-auto sm:self-start">Inquire about Sponsorship</button>
-              <p class="text-xs bp-muted">By submitting, you agree to our <a href="https://revolutionva.org/privacy/" target="_blank" rel="noopener" class="bp-link">Privacy Policy</a>.</p>
-            </div>
-          </form>
-          <div class="flex flex-col gap-5">
-            <div class="flex flex-col gap-2">
-              <p class="bp-label">What happens next</p>
-              <ul class="flex flex-col divide-y divide-[var(--bp-line-faint)] border-y border-[var(--bp-line-faint)] text-base leading-relaxed">
-                <li class="py-2.5">We email you to confirm your package and payment date.</li>
-                <li class="py-2.5">We hold your sponsorship for 30 days. Need longer for approvals? Ask and we'll extend it.</li>
-                <li class="py-2.5">Nothing is charged when you submit this form.</li>
-              </ul>
-            </div>
-            <div class="flex flex-col gap-2">
-              <p class="bp-label">Prefer email?</p>
-              <p class="text-base leading-relaxed">
-                Write <a href="mailto:team@revolutionva.org?subject=DevFest%202027%20Sponsorship" class="bp-link font-bold select-all">{email}</a>.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Sponsor FAQ -->
-    <section id="sponsor-faq" class="w-full py-10 px-4 md:px-8 lg:py-16 border-t border-[var(--bp-line)] scroll-mt-4">
-      <div class="max-w-[1040px] mx-auto flex flex-col gap-6">
-        <div class="flex items-baseline gap-4 border-b border-[var(--bp-line)] pb-3">
-          <h2 class="text-[24px] lg:text-[32px] font-bold leading-8 lg:leading-10">Sponsor FAQ</h2>
-        </div>
-        <ol id="payment-options" class="bp-surface flex flex-col divide-y divide-[var(--bp-line-faint)] border-y border-[var(--bp-line-faint)] scroll-mt-4">
-          {faqItems.map((item, i) => (
-            <li>
-              <details class="bp-faq group" open={item.open}>
-                <summary class="grid grid-cols-[3.5rem_1fr_auto] gap-x-2 items-baseline py-4 min-h-11 cursor-pointer list-none">
-                  <span class="bp-sheet-ref">{String(i + 1).padStart(2, "0")}</span>
-                  <h3 class="text-base font-bold">{item.title}</h3>
-                  <span class="bp-mono text-base bp-muted" aria-hidden="true"><span class="group-open:hidden">+</span><span class="hidden group-open:inline">&minus;</span></span>
-                </summary>
-                <div class="grid grid-cols-[3.5rem_1fr] gap-x-2 pb-4">
-                  <div class="col-start-2 max-w-[72ch] flex flex-col gap-3 text-base leading-relaxed">
-                    {item.paragraphs.map((text) => <p>{text}</p>)}
-                  </div>
-                </div>
-              </details>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-
-    <!-- Questions -->
-    <section id="questions" class="w-full py-10 px-4 md:px-8 lg:py-16">
-      <div class="max-w-3xl mx-auto flex flex-col items-center gap-3 text-center">
-        <h2 class="text-[24px] lg:text-[32px] font-bold leading-8 lg:leading-10">Questions?</h2>
-        <p class="text-base leading-relaxed">
-          Email us at <a href={`mailto:${email}`} class="bp-link font-bold">{email}</a>. We're happy to talk through which package fits your team.
-        </p>
-      </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="relative isolate overflow-hidden w-full py-8 px-4 md:px-8 border-t border-[var(--bp-line)]">
-      <FooterBridge />
-      <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center md:items-end gap-8">
-        <div class="flex flex-col items-center md:items-start gap-4">
-          <!-- Branding -->
-          <p class="text-base font-normal leading-relaxed text-center md:text-left">
-            Hampton Roads DevFest is presented by RevolutionVA, a 501(c)(3) nonprofit.
-          </p>
-
-          <!-- Social Links -->
-          <div class="flex gap-9">
-            <a href="https://x.com/hrdevfest" target="_blank" rel="noopener noreferrer" class="bp-nav-link p-2.5 -m-2.5 inline-flex" aria-label="Follow us on X/Twitter">
-              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.750H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-              </svg>
-            </a>
-            <a href="https://www.linkedin.com/company/revolutionva/" target="_blank" rel="noopener noreferrer" class="bp-nav-link p-2.5 -m-2.5 inline-flex" aria-label="Follow us on LinkedIn">
-              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-              </svg>
-            </a>
-            <a href="https://www.facebook.com/profile.php?id=61584002302188" target="_blank" rel="noopener noreferrer" class="bp-nav-link p-2.5 -m-2.5 inline-flex" aria-label="Follow us on Facebook">
-              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.830c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-              </svg>
-            </a>
-          </div>
-
-          <!-- Quick Links -->
-          <div class="flex flex-wrap justify-center md:justify-start gap-x-5 text-sm">
-            <a href={TICKETS_URL} class="bp-link inline-flex items-center min-h-11">Tickets</a>
-            <a href="/faq" class="bp-link inline-flex items-center min-h-11">FAQ</a>
-            <a href="/sponsor" class="bp-link inline-flex items-center min-h-11">Sponsor</a>
-            <a href="/code-of-conduct" class="bp-link inline-flex items-center min-h-11">Code of Conduct</a>
-          </div>
-        </div>
-        <TitleBlock />
-      </div>
-    </footer>
+      ))}
     </div>
+    <p class="m-0 text-[15px] leading-normal bp-muted">We hold your sponsorship for 30 days, or longer if you need time for approvals.</p>
+  </section>
 
-    <script>
-      document.addEventListener('DOMContentLoaded', function() {
-        // Mobile menu toggle
-        const menuBtn = document.getElementById('mobile-menu-btn');
-        const mobileMenu = document.getElementById('mobile-menu');
-        const hamburgerIcon = document.getElementById('hamburger-icon');
-        const closeIcon = document.getElementById('close-icon');
-        const menuLinks = document.querySelectorAll('.mobile-menu-link');
-        let isOpen = false;
+  <!-- Who you'll reach -->
+  <section id="who" class={sectionClass} aria-labelledby="who-heading">
+    <h2 id="who-heading" class={h2Class}>Who you'll reach</h2>
+    <dl class="m-0 self-center w-full max-w-[760px] grid grid-cols-2 gap-px bg-[var(--bp-line-soft)] border border-[var(--bp-line-soft)]" data-testid="reach-counts">
+      <div class="bg-[var(--bp-paper)] p-[clamp(14px,1.6vw,22px)] flex flex-col-reverse justify-end gap-1">
+        <dt class="text-[15px] leading-[1.4] bp-muted">attendees at DevFest 2026</dt>
+        <dd class="m-0 text-[clamp(32px,3vw,44px)] font-extrabold leading-none">{devfest2026Attendees}</dd>
+      </div>
+      <div class="bg-[var(--bp-paper)] p-[clamp(14px,1.6vw,22px)] flex flex-col-reverse justify-end gap-1">
+        <dt class="text-[15px] leading-[1.4] bp-muted">employers represented in 2026</dt>
+        <dd class="m-0 text-[clamp(32px,3vw,44px)] font-extrabold leading-none">{devfest2026Employers.length}+</dd>
+      </div>
+    </dl>
+    <div class="flex flex-col gap-2.5">
+      <p id="employers-label" class="m-0 text-base leading-normal bp-muted">In 2026, attendees came from teams at:</p>
+      <ul class="sp-employers m-0 p-0 list-none flex flex-wrap items-center gap-2" aria-labelledby="employers-label" data-employers data-testid="employers">
+        {employers.map((name, i) => (
+          <li data-rank={i < 6 ? undefined : i < 12 ? "mid" : "late"} class="px-2.5 py-[5px] border border-[var(--bp-line-soft)] text-sm leading-[18px]">{name}</li>
+        ))}
+        <li class="hidden" data-employers-toggle-item>
+          <button type="button" class="bp-link min-h-11 px-1 text-sm font-bold leading-[18px]" aria-expanded="false" data-employers-toggle>
+            <span data-when-collapsed>and more</span><span data-when-expanded hidden>show fewer</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+    <div class="bp-swipe min-[860px]:grid min-[860px]:grid-cols-3 gap-5" role="region" aria-label="DevFest 2026 photos" tabindex="0">
+      {photos.map((photo) => (
+        <figure class="m-0 min-w-0 flex flex-col gap-2">
+          <Image src={photo.src} alt={photo.alt} widths={[400, 640, 880, 1040]} sizes="(min-width: 860px) 30vw, 80vw" class="bp-photo block w-full aspect-[4/3] object-cover" />
+          <figcaption class="flex flex-col gap-0.5 text-[15px] leading-[1.4]">
+            <span>{photo.caption}</span>
+            <span class="text-[13px] bp-muted">Photo: {photo.credit}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+    <div class="grid grid-cols-3 max-[860px]:grid-cols-1 gap-x-[clamp(20px,3vw,40px)] gap-y-5" data-testid="reasons">
+      {reasons.map((reason) => (
+        <div class="flex flex-col gap-1.5">
+          <h3 class="m-0 text-lg font-bold leading-[1.3]">{reason.title}</h3>
+          <p class="m-0 text-base leading-[1.55] bp-muted">{reason.text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
 
-        function toggleMenu() {
-          isOpen = !isOpen;
-          if (isOpen) {
-            mobileMenu?.classList.remove('hidden');
-            menuBtn?.setAttribute('aria-expanded', 'true');
-            hamburgerIcon?.classList.add('hidden');
-            closeIcon?.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-          } else {
-            mobileMenu?.classList.add('hidden');
-            menuBtn?.setAttribute('aria-expanded', 'false');
-            hamburgerIcon?.classList.remove('hidden');
-            closeIcon?.classList.add('hidden');
-            document.body.style.overflow = '';
-          }
-        }
+  <!-- Sponsorship packages: open packages only -->
+  <section id="packages" class={sectionClass} aria-labelledby="packages-heading">
+    <div class="flex flex-col gap-2.5">
+      <h2 id="packages-heading" class={h2Class}>Sponsorship packages</h2>
+      <p class={leadClass}>Every package includes website and slide recognition, a group thank-you and the post-event report.</p>
+    </div>
+    <div class="bp-swipe min-[860px]:grid min-[860px]:grid-cols-3 gap-5" role="region" aria-label="Package cards" tabindex="0">
+      {packageCards.map((card) => (
+        <article id={card.id} class="scroll-mt-4 min-w-0 p-[clamp(16px,2vw,28px)] flex flex-col items-start gap-2.5 bg-[var(--bp-paper-deep)] border border-[var(--bp-line-soft)]" aria-labelledby={`${card.id}-name`} data-testid="package-card">
+          <span class="bp-mono uppercase text-[11px] font-bold tracking-[0.12em] leading-4 px-2 py-[3px] border border-[var(--bp-line)]">{card.status}</span>
+          <h3 id={`${card.id}-name`} class="m-0 mt-1 text-xl font-bold leading-[1.25]">{card.name}</h3>
+          <p class="m-0 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <span class="text-[clamp(36px,3.4vw,46px)] font-extrabold leading-none">{card.price}</span>
+            <span class="text-[15px] leading-[1.4] bp-muted">{card.tickets}</span>
+          </p>
+          <ul class="m-0 mt-1 mb-2 pl-5 list-disc flex flex-col gap-1.5 text-[15px] leading-[1.45]">
+            {card.benefits.map((benefit) => <li>{benefit}</li>)}
+          </ul>
+          <a href={card.href} class:list={[ctaClass, "mt-auto self-stretch"]} data-package-choice={card.choice}>{card.action}</a>
+        </article>
+      ))}
+    </div>
+    <p class="m-0 text-[15px] leading-[1.55] bp-muted" data-testid="already-sponsoring">Already sponsoring 2027: {alreadySponsoringLine()}.</p>
+  </section>
 
-        menuBtn?.addEventListener('click', toggleMenu);
+  <!-- Event and community partnerships -->
+  <section id="partnerships" class={sectionClass} aria-labelledby="partnerships-heading">
+    <div class="flex flex-col gap-2.5">
+      <h2 id="partnerships-heading" class={h2Class}>Event and community partnerships</h2>
+      <p class={leadClass}>Buy one alone or add it to a package. Each includes website and slide recognition, the post-event report and the tickets shown.</p>
+    </div>
+    <div class="bp-swipe min-[860px]:grid min-[860px]:grid-cols-2 min-[1100px]:grid-cols-4 gap-4" role="region" aria-label="Partnership cards" tabindex="0">
+      {partnershipCards.map((card) => (
+        <article id={card.id} class="scroll-mt-4 min-w-0 p-[clamp(14px,1.6vw,22px)] flex flex-col gap-2 border border-[var(--bp-line-soft)]" aria-labelledby={`${card.id}-name`} data-testid="partnership-card">
+          <h3 id={`${card.id}-name`} class="m-0 text-lg font-bold leading-[1.25]">{card.name}</h3>
+          <p class="m-0 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+            <span class="text-[28px] font-extrabold leading-[1.1]">{card.price}</span>
+            <span class="text-sm leading-[1.4] bp-muted">{card.terms}</span>
+          </p>
+          <p class="m-0 text-[15px] leading-normal bp-muted">{card.summary}</p>
+        </article>
+      ))}
+    </div>
+    <details class="max-w-[860px] border border-[var(--bp-line-soft)]" data-testid="good-to-know">
+      <summary class="px-[18px] py-3 min-h-11 text-base font-bold leading-[1.4] cursor-pointer">Good to know</summary>
+      <ul class="m-0 pl-[38px] pr-[18px] pb-4 list-disc flex flex-col gap-1.5 text-[15px] leading-normal bp-muted">
+        {partnershipGoodToKnow.map((note) => <li>{note}</li>)}
+      </ul>
+    </details>
+  </section>
 
-        menuLinks.forEach(link => {
-          link.addEventListener('click', () => {
-            if (isOpen) toggleMenu();
-          });
-        });
+  <!-- Your time with attendees: the sponsor moments of the day -->
+  <section id="the-day" class={sectionClass} aria-labelledby="the-day-heading">
+    <div class="flex flex-col gap-2.5">
+      <h2 id="the-day-heading" class={h2Class}>Your time with attendees</h2>
+      <p class={leadClass}>The sponsor moments in the day. {numberWords[talkCount] ?? talkCount} talks run between them. Tentative and subject to change.</p>
+    </div>
+    <ol class="m-0 p-0 list-none max-w-[860px] flex flex-col border-t border-[var(--bp-line-faint)]" data-testid="sponsor-moments">
+      {moments.map((moment) => (
+        <li class="grid grid-cols-[clamp(78px,9vw,120px)_minmax(0,1fr)] gap-x-[clamp(10px,1.6vw,20px)] gap-y-0.5 py-3 border-b border-[var(--bp-line-faint)]">
+          <span class="bp-mono pt-0.5 text-sm leading-normal bp-muted">{moment.time}</span>
+          <span class="text-base leading-normal">{moment.text}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
 
-        // Honeypot: a filled trap skips Bento; an empty one is left out of the post
-        const holdForm = document.getElementById('sponsor-hold-form') as HTMLFormElement | null;
+  <!-- Reserve: the form posts to Bento -->
+  <section id="reserve" class="w-full px-[clamp(16px,4vw,56px)] py-[clamp(24px,6vw,80px)] border-t border-[var(--bp-line-soft)] bg-[var(--bp-paper-deep)] scroll-mt-4 flex flex-wrap items-start gap-x-[clamp(24px,5vw,72px)] gap-y-8" aria-labelledby="reserve-heading">
+    <div class="flex-[1.3_1_420px] min-w-0 flex flex-col gap-5">
+      <h2 id="reserve-heading" class={h2Class}>Reserve your sponsorship</h2>
+      <form id="sponsor-hold-form" action={BENTO_SPONSOR_FORM_ACTION} method="POST" enctype="multipart/form-data" class="flex flex-col gap-4">
+        <input type="hidden" name="redirect" value={SPONSOR_THANK_YOU_URL} data-redirect-path="/sponsor/thank-you" />
+        <div class="grid grid-cols-2 max-[560px]:grid-cols-1 gap-4">
+          <label class={labelClass}>
+            First name
+            <input type="text" name="fields_first_name" required autocomplete="given-name" class={inputClass} />
+          </label>
+          <label class={labelClass}>
+            Last name
+            <input type="text" name="fields_last_name" required autocomplete="family-name" class={inputClass} />
+          </label>
+          <label class={labelClass}>
+            Work email
+            <input type="email" name="email" required autocomplete="email" class={inputClass} />
+          </label>
+          <label class={labelClass}>
+            Company
+            <input type="text" name="fields_company" required autocomplete="organization" class={inputClass} />
+          </label>
+        </div>
+        <label class={labelClass}>
+          Package or partnership
+          <select name="fields_package" required class:list={[inputClass, "bp-select"]}>
+            <option value="" disabled selected>Choose one</option>
+            {packageOptions.map((option) => <option value={option}>{option}</option>)}
+          </select>
+        </label>
+        <!-- Newsletter opt-in: the hidden "no" is dropped on submit when the box is checked -->
+        <input type="hidden" name="fields_newsletter_opt_in" value="no" data-newsletter-default />
+        <label class="flex items-center gap-2.5 min-h-11 text-[15px] leading-[1.4]">
+          <input type="checkbox" name="fields_newsletter_opt_in" value="yes" class="bp-check w-5 h-5" data-newsletter-opt-in />
+          <span>Add me to the <a href="https://757tech.org" target="_blank" rel="noopener" class="bp-link font-bold">757tech</a> newsletter</span>
+        </label>
+        <!-- Honeypot: hidden from people and screen readers; if a bot fills it, the script skips Bento -->
+        <div class="sr-only" aria-hidden="true">
+          <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" data-honeypot /></label>
+        </div>
+        <button type="submit" class:list={[ctaClass, "self-start max-[560px]:self-stretch"]}>Reserve your sponsorship</button>
+        <p class="m-0 text-sm leading-normal bp-muted">By submitting, you agree to our <a href="https://revolutionva.org/privacy/" target="_blank" rel="noopener" class="bp-link">Privacy Policy</a>.</p>
+      </form>
+    </div>
+    <div class="flex-[1_1_300px] min-w-0 flex flex-col gap-5">
+      <div class="flex flex-col gap-2">
+        <h3 class="m-0 text-lg font-bold leading-[1.3]">What happens next</h3>
+        <ol class="m-0 pl-5 list-decimal flex flex-col gap-2 text-base leading-normal bp-muted" data-testid="next-steps">
+          <li>We email you to confirm your package and payment date.</li>
+          <li>We hold your sponsorship for 30 days. Need longer for approvals? Ask and we'll extend it.</li>
+          <li>Send logo files by April 1, 2027, then assign your team's tickets.</li>
+        </ol>
+      </div>
+      <div class="p-[clamp(14px,1.6vw,22px)] flex flex-col gap-1.5 bg-[var(--bp-paper)] border border-[var(--bp-line-soft)]">
+        <h3 class="m-0 text-lg font-bold leading-[1.3]">Nothing is charged when you submit</h3>
+        <p class="m-0 text-[15px] leading-normal bp-muted">Pay later by credit card, check or ACH.</p>
+      </div>
+      <p class="m-0 text-base leading-normal bp-muted">Prefer email? Write <a href={`mailto:${email}?subject=DevFest%202027%20Sponsorship`} class="bp-link font-bold">{email}</a>.</p>
+    </div>
+  </section>
 
-        // Bento needs an absolute redirect; point it at this host so previews stay on the preview
-        const redirectInput = holdForm?.querySelector<HTMLInputElement>('[data-redirect-path]');
-        if (redirectInput?.dataset.redirectPath) {
-          redirectInput.value = new URL(redirectInput.dataset.redirectPath, window.location.origin).href;
-        }
+  <!-- Sponsor FAQ -->
+  <section id="sponsor-faq" class={sectionClass} aria-labelledby="faq-heading">
+    <h2 id="faq-heading" class={h2Class}>Sponsor FAQ</h2>
+    <div class="grid grid-cols-2 max-[620px]:grid-cols-1 items-start gap-x-5 gap-y-3" data-testid="sponsor-faq">
+      {faq.map((item) => (
+        <details class="border border-[var(--bp-line-soft)]" open={item.open}>
+          <summary class="px-[18px] py-3 min-h-11 text-base font-bold leading-[1.4] cursor-pointer">{item.title}</summary>
+          <div class="px-[18px] pb-4 flex flex-col gap-3 text-[15px] leading-[1.55] bp-muted">
+            {item.paragraphs.map((text) => <p class="m-0">{text}</p>)}
+          </div>
+        </details>
+      ))}
+    </div>
+    <p class="m-0 text-base leading-normal bp-muted">More questions? Email <a href={`mailto:${email}`} class="bp-link font-bold">{email}</a> and we'll talk through which package fits your team.</p>
+  </section>
 
-        holdForm?.addEventListener('submit', (event) => {
-          const trap = holdForm.querySelector<HTMLInputElement>('[data-honeypot]');
-          if (!trap) return;
-          if (trap.value.trim() !== '') {
-            event.preventDefault();
-            window.location.href = '/sponsor/thank-you';
-            return;
-          }
-          trap.disabled = true;
+  <script>
+    // Honeypot: a filled trap skips Bento; an empty one is left out of the post
+    const holdForm = document.getElementById('sponsor-hold-form') as HTMLFormElement | null;
 
-          // Send exactly one newsletter value: "yes" if checked, otherwise "no"
-          const optIn = holdForm.querySelector<HTMLInputElement>('[data-newsletter-opt-in]');
-          const optInDefault = holdForm.querySelector<HTMLInputElement>('[data-newsletter-default]');
-          if (optIn && optInDefault) optInDefault.disabled = optIn.checked;
-        });
+    // Bento needs an absolute redirect; point it at this host so previews stay on the preview
+    const redirectInput = holdForm?.querySelector<HTMLInputElement>('[data-redirect-path]');
+    if (redirectInput?.dataset.redirectPath) {
+      redirectInput.value = new URL(redirectInput.dataset.redirectPath, window.location.origin).href;
+    }
 
-        // Close menu on Escape and return focus to the button
-        document.addEventListener('keydown', (event) => {
-          if (event.key === 'Escape' && isOpen) {
-            toggleMenu();
-            menuBtn?.focus();
-          }
-        });
+    holdForm?.addEventListener('submit', (event) => {
+      const trap = holdForm.querySelector<HTMLInputElement>('[data-honeypot]');
+      if (!trap) return;
+      if (trap.value.trim() !== '') {
+        event.preventDefault();
+        window.location.href = '/sponsor/thank-you';
+        return;
+      }
+      trap.disabled = true;
+
+      // Send exactly one newsletter value: "yes" if checked, otherwise "no"
+      const optIn = holdForm.querySelector<HTMLInputElement>('[data-newsletter-opt-in]');
+      const optInDefault = holdForm.querySelector<HTMLInputElement>('[data-newsletter-default]');
+      if (optIn && optInDefault) optInDefault.disabled = optIn.checked;
+    });
+
+    // "Reserve Presenting" and "Reserve Featured" pick their package in the form
+    const packageSelect = holdForm?.querySelector<HTMLSelectElement>('select[name="fields_package"]');
+    document.querySelectorAll<HTMLAnchorElement>('[data-package-choice]').forEach((link) => {
+      link.addEventListener('click', () => {
+        if (packageSelect && link.dataset.packageChoice) packageSelect.value = link.dataset.packageChoice;
       });
-    </script>
-  </body>
-</html>
+    });
+
+    // Employers: 12 chips (6 on phones), then "and more" shows the rest
+    const employerList = document.querySelector<HTMLElement>('[data-employers]');
+    const employerToggle = employerList?.querySelector<HTMLButtonElement>('[data-employers-toggle]');
+    if (employerList && employerToggle) {
+      employerList.classList.add('is-collapsed');
+      employerList.querySelector('[data-employers-toggle-item]')?.classList.remove('hidden');
+      employerToggle.addEventListener('click', () => {
+        const expanded = employerList.classList.toggle('is-collapsed') === false;
+        employerToggle.setAttribute('aria-expanded', String(expanded));
+        employerToggle.querySelector<HTMLElement>('[data-when-collapsed]')!.hidden = expanded;
+        employerToggle.querySelector<HTMLElement>('[data-when-expanded]')!.hidden = !expanded;
+      });
+    }
+  </script>
+</SiteLayout>
+
+<style>
+  /* Overview tables: real tables that stay tables on phones, with smaller type */
+  .sp-glance {
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    --cell-y: 10px;
+    --cell-x: 12px;
+  }
+  .sp-glance th,
+  .sp-glance td {
+    padding: var(--cell-y) var(--cell-x);
+    border-bottom: 1px solid var(--bp-line-faint);
+    text-align: left;
+    vertical-align: top;
+    font-size: 15px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .sp-glance thead th {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--bp-ink-muted);
+    border-bottom-color: var(--bp-line-soft);
+  }
+  .sp-glance tbody th {
+    font-weight: 400;
+  }
+  .sp-glance tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  /* The package link fills its cell, so the target is at least 44px tall */
+  .sp-glance tbody th a {
+    display: block;
+    margin: calc(-1 * var(--cell-y)) calc(-1 * var(--cell-x));
+    padding: var(--cell-y) var(--cell-x);
+    min-height: 44px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .sp-glance tr[data-sold] > * {
+    color: var(--bp-ink-muted);
+  }
+  @media (max-width: 559.98px) {
+    .sp-glance {
+      --cell-y: 8px;
+      --cell-x: 6px;
+    }
+    .sp-glance th,
+    .sp-glance td {
+      font-size: 13.5px;
+    }
+    .sp-glance thead th {
+      font-size: 12px;
+    }
+  }
+
+  /* Employers: collapsed shows 12 chips, 6 under 560px */
+  .sp-employers.is-collapsed [data-rank="late"] {
+    display: none;
+  }
+  @media (max-width: 559.98px) {
+    .sp-employers.is-collapsed [data-rank="mid"] {
+      display: none;
+    }
+  }
+</style>

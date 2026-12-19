@@ -1,0 +1,40 @@
+---
+import { Image } from "astro:assets";
+import PastYearsNav from "./PastYearsNav.astro";
+import emblem from "../assets/logo-emblem-white.png";
+import { TICKETS_URL } from "../data/links";
+
+/*
+  The one site nav, on every page. On the homepage the section links jump within the page;
+  everywhere else they go to the homepage sections (FAQ goes to the full /faq page).
+  The nav drops Testimonials under 1200px so it stays one row.
+  Under 860px it's the emblem and Tickets on one row, then Speakers, Venue, FAQ and Sponsor.
+*/
+interface Props {
+  home?: boolean;
+}
+const { home = false } = Astro.props;
+const at = (hash: string) => (home ? hash : `/${hash}`);
+const linkClass = "bp-nav-link min-w-11 text-center py-[13px] text-[15px] font-semibold leading-[18px]";
+---
+
+<nav aria-label="Primary" class="flex flex-wrap items-center gap-x-5 min-[1200px]:gap-x-7 px-[clamp(16px,4vw,56px)] py-2 border-b border-[var(--bp-line)]">
+  <a href="/" class="mr-auto flex items-center gap-3 min-h-11 no-underline text-[var(--bp-ink)]">
+    <Image src={emblem} alt="" width={40} height={40} class="block w-10 h-10" loading="eager" />
+    <span class="flex flex-col gap-[3px]">
+      <span class="text-[17px] font-bold leading-[1.1]">Hampton Roads</span>
+      <span class="bp-mono uppercase text-[11px] tracking-[0.24em] leading-none bp-muted">DevFest 2027</span>
+    </span>
+  </a>
+  <div class="flex flex-wrap items-center gap-x-5 max-[1010px]:gap-x-4 min-[1200px]:gap-x-7 max-[860px]:order-3 max-[860px]:basis-full max-[860px]:justify-between max-[860px]:gap-x-2" data-testid="hero-nav-links">
+    <a href={at("#speakers")} class={linkClass}>Speakers</a>
+    <a href={at("#venue")} class={linkClass}>Venue</a>
+    <a href={at("#testimonials")} class={`${linkClass} max-[1200px]:hidden`}>Testimonials</a>
+    <div class="max-[860px]:hidden">
+      <PastYearsNav summaryClass="bp-nav-link py-[13px] text-[15px] font-semibold leading-[18px]" />
+    </div>
+    <a href={home ? "#faq" : "/faq"} class={linkClass}>FAQ</a>
+    <a href="/sponsor" class={linkClass}>Sponsor</a>
+  </div>
+  <a href={TICKETS_URL} class="btn-primary px-5 py-3 text-sm leading-[18px]">Tickets</a>
+</nav>

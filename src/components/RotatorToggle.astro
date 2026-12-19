@@ -1,0 +1,33 @@
+---
+/*
+  Pause and Play for a timed crossfade (src/scripts/rotator.ts). Icon only, named by its aria-label,
+  with a 44px target. Hidden until the script runs, and kept hidden with reduced motion, since then nothing moves.
+*/
+interface Props {
+  // What it pauses, as in "Pause landmark art"
+  name: string;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={[
+    "rotator-toggle inline-flex items-center justify-end min-h-11 min-w-11 px-2 bp-muted bg-transparent border-0 cursor-pointer",
+    className,
+  ]}
+  aria-label={`Pause ${name}`}
+  data-rotator-toggle
+  hidden
+>
+  <span class="flex" data-rotator-icon="pause"><svg class="w-2.5 h-2.5" viewBox="0 0 10 10" aria-hidden="true"><path fill="currentColor" d="M1 0h3v10H1zM6 0h3v10H6z" /></svg></span>
+  <span class="flex" data-rotator-icon="play" hidden><svg class="w-2.5 h-2.5" viewBox="0 0 10 10" aria-hidden="true"><path fill="currentColor" d="M1 0l9 5-9 5z" /></svg></span>
+</button>
+
+<style>
+  .rotator-toggle:hover {
+    color: var(--bp-ink);
+  }
+</style>

@@ -108,12 +108,6 @@
     background-color: var(--bp-surface);
   }
 
-  /* Fixed mobile menu button: opaque paper so page text never shows through */
-  .bp-menu-btn {
-    border: 1px solid var(--bp-line);
-    background-color: var(--bp-paper);
-  }
-
   /* Small uppercase drafting label */
   .bp-label {
     font-family: var(--bp-mono);
@@ -541,5 +535,49 @@
     font-weight: 700;
     letter-spacing: 0.14em;
     line-height: 1.2;
+  }
+
+  /* Outlined numerals (the hero's 757, the /events year tiles): stroke only, transparent fill.
+     Solid ink where text stroke isn't available or colors are forced. */
+  .bp-outline-text {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--bp-ink);
+  }
+  @supports not (-webkit-text-stroke: 1px #fff) {
+    .bp-outline-text {
+      color: var(--bp-ink);
+    }
+  }
+  @media (forced-colors: active) {
+    .bp-outline-text {
+      color: CanvasText;
+      -webkit-text-stroke: 0;
+    }
+  }
+
+  /* Swipe row: a grid that becomes one horizontally scrolling row under 860px.
+     Children snap and show part of the next item so the row reads as swipeable. */
+  @media (max-width: 859.98px) {
+    .bp-swipe {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      padding-bottom: 12px;
+    }
+    .bp-swipe > * {
+      flex: 0 0 min(80%, 340px);
+      scroll-snap-align: start;
+    }
+  }
+
+  /* Disclosure summaries drawn as buttons or headings: no marker */
+  .bp-plain-summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  .bp-plain-summary::-webkit-details-marker {
+    display: none;
   }
 }

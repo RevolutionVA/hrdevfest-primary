@@ -1,0 +1,237 @@
+---
+import { Image } from "astro:assets";
+import { getEntry } from "astro:content";
+import SiteNav from "./SiteNav.astro";
+import RotatorToggle from "./RotatorToggle.astro";
+import neptune from "../assets/landmark-neptune.webp";
+import bridgeTunnel from "../assets/landmark-cbbt.webp";
+import battleship from "../assets/landmark-battleship.webp";
+import { SPEAKER_NOMINATION_URL, TICKETS_URL } from "../data/links";
+import { OFFER_INCLUDES, offerOn } from "../data/ticketPhases";
+import { PROOF_QUOTE_NAME, testimonials } from "../data/testimonials";
+
+/*
+  Homepage nav, hero and proof band (the Neptune design).
+  Columns stack under 1010px. The nav drops Testimonials under 1200px and About under 1010px so it stays one row.
+  Under 860px the nav is the emblem and Tickets on one row,
+  then Speakers, Venue, FAQ and Sponsor. Under 560px the ticket and updates buttons go full width.
+  The landmark art and the proof band photos each crossfade on a timer, with their own Pause button.
+*/
+
+// Proof band photos from the 2026 gallery, in the order they play. Alt text and credits come from the gallery.
+// The order keeps each photographer's shots away from their own quote.
+const PROOF_YEAR = 2026;
+const PROOF_PHOTOS = [
+  "2026-hrdevfest-linda-nichols-130.jpg", // full auditorium
+  "2026-hrdevfest-travis-webb-090.jpg", // "There Are No Shortcuts" on stage
+  "2026-hrdevfest-paul-chin-jr-209.jpg", // audience laughing
+  "2026-hrdevfest-travis-webb-015.jpg", // volunteers at the swag table
+  "2026-hrdevfest-linda-nichols-148.jpg", // speaker to a full house
+  "2026-hrdevfest-jay-woodcook-156.jpg", // award on stage
+  "2026-hrdevfest-paul-chin-jr-182.jpg", // custom keyboards
+  "2026-hrdevfest-travis-webb-002.jpg", // lobby networking
+];
+const galleryAssets = import.meta.glob<{ default: ImageMetadata }>("/src/assets/*-photos/*.{jpg,jpeg,png,webp}", { eager: true });
+const gallery = (await getEntry("events", `${PROOF_YEAR}/event`))?.data.photos ?? [];
+const proofPhotos = PROOF_PHOTOS.map((file) => {
+  const entry = gallery.find((photo) => photo.src === file);
+  const asset = galleryAssets[`/src/assets/${PROOF_YEAR}-photos/${file}`]?.default;
+  if (!asset || !entry?.alt || !entry.credit) throw new Error(`The ${PROOF_YEAR} gallery needs ${file} with alt text and a credit`);
+  return { asset, alt: entry.alt, credit: entry.credit };
+});
+
+// Proof band quote: Travis Webb's pull quote, the only place his testimonial shows. The other testimonials have cards further down.
+const proofQuote = testimonials.find((t) => t.name === PROOF_QUOTE_NAME);
+if (!proofQuote?.pullQuote || !proofQuote.quote.includes(proofQuote.pullQuote)) {
+  throw new Error(`${PROOF_QUOTE_NAME}'s pull quote must be word for word from their quote`);
+}
+
+// Captions for the landmark art, in the order it plays
+const artFigures = [
+  { id: "neptune", lines: ["Fig. 01", "King Neptune", "Virginia Beach Oceanfront"] },
+  { id: "bridge-tunnel", lines: ["Fig. 02", "Chesapeake Bay Bridge-Tunnel", "Virginia Beach to the Eastern Shore"] },
+  { id: "uss-wisconsin", lines: ["Fig. 03", "USS Wisconsin (BB-64)", "Nauticus, Norfolk"] },
+];
+
+// The build-day offer. A script below picks it again for the visitor's date.
+const offer = offerOn(new Date());
+---
+
+<section class="hero-section w-full">
+  <SiteNav home />
+
+  <div class="grid grid-cols-1 min-[1010px]:grid-cols-[1.3fr_1fr] overflow-x-clip">
+    <div class="relative z-[1] min-w-0 flex flex-col items-start gap-[clamp(12px,1.4vw,20px)] px-[clamp(16px,4vw,56px)] pt-[clamp(20px,3vw,44px)] pb-[clamp(24px,3vw,40px)]">
+      <h1 class="m-0 flex flex-col items-start font-extrabold">
+        <span class="text-[clamp(40px,5vw,66px)] leading-none tracking-[-0.02em]">Built in the</span> <span class="bp-outline-text text-[clamp(104px,13vw,168px)] leading-[0.9] tracking-[-0.02em]">757</span>
+      </h1>
+      <p class="m-0 max-w-[600px] text-[clamp(17px,1.5vw,21px)] leading-normal bp-muted">Spend a day learning alongside the Hampton Roads developer community.</p>
+      <p class="m-0 flex flex-wrap gap-x-3.5 gap-y-0.5 text-[clamp(14px,1.25vw,18px)] leading-[1.4]">
+        <time datetime="2027-04-23" class="font-bold">Fri, April 23, 2027</time> <span class="bp-muted">Zeiders American Dream Theater, Virginia Beach</span>
+      </p>
+
+      <div class="self-stretch max-w-[640px] p-[clamp(14px,1.5vw,20px)] flex flex-col gap-3 bg-[var(--bp-paper-deep)] border border-[var(--bp-line-soft)]" data-offer-box data-phase={offer.phase} data-testid="offer-box">
+        <div class="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+          <div class="min-w-0 flex flex-col gap-1.5">
+            <p class="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+              <span class="bp-mono uppercase text-xs tracking-[0.16em] leading-4 bp-muted" data-offer="name">{offer.name}</span> <span class="bp-mono uppercase text-[11px] font-bold tracking-[0.12em] leading-4 px-2 py-[3px] text-white bg-[var(--bp-red)]" data-offer="tag">{offer.tag}</span>
+            </p>
+            <p class="m-0 text-[clamp(34px,3vw,42px)] font-extrabold leading-none" data-offer="price">{offer.price}</p>
+            <p class="m-0 text-[15px] leading-[1.4] bp-muted" data-offer="terms">{offer.terms}</p>
+          </div>
+          <a href={TICKETS_URL} class="btn-primary px-6 py-[18px] text-base leading-5 tracking-[0.06em] max-[560px]:w-full" data-offer="cta">{offer.cta}</a>
+        </div>
+        <p class="m-0 pt-3 border-t border-[var(--bp-line-faint)] text-sm leading-normal bp-muted">{OFFER_INCLUDES} <span data-offer="note">{offer.note}</span></p>
+      </div>
+
+      <div class="self-stretch flex flex-wrap items-center gap-x-5 gap-y-1.5">
+        <a href="#signup" class="btn-secondary px-5 py-[13px] text-sm leading-[18px] tracking-[0.06em] max-[560px]:w-full">Get event updates</a>
+        <a href={SPEAKER_NOMINATION_URL} target="_blank" rel="noopener noreferrer" class="bp-link px-1 py-3 text-[15px] font-semibold leading-5">Nominate a speaker</a>
+      </div>
+    </div>
+
+    <div class="min-w-0 flex flex-col pt-6 px-[clamp(16px,2vw,24px)]" data-art-rotator data-testid="hero-art">
+      <div class="relative z-[1] self-end mr-[clamp(0px,2vw,32px)]">
+        <div class="grid justify-items-end text-right bp-mono uppercase text-[11px] tracking-[0.18em] leading-[1.7] bp-muted">
+          {artFigures.map((fig, i) => (
+            <p class:list={["hh-fade [grid-area:1/1] m-0", { "is-active": i === 0 }]} data-art-fig={fig.id} aria-hidden={i === 0 ? undefined : "true"}>
+              {fig.lines.map((line, n) => (n === 0 ? line : <><br />{line}</>))}
+            </p>
+          ))}
+        </div>
+        <RotatorToggle name="landmark art" class="absolute right-0 top-full -mr-2 justify-end" />
+      </div>
+      <div class="flex-1 grid grid-cols-[minmax(0,1fr)] -mt-6">
+        <div class="hh-fade is-active [grid-area:1/1] min-w-0 flex flex-col items-center justify-end" data-art-slide="neptune">
+          <Image
+            src={neptune}
+            alt=""
+            widths={[240, 480, 660]}
+            sizes="(min-width: 1353px) 460px, (min-width: 706px) 34vw, 240px"
+            class="block w-[clamp(240px,34vw,460px)] max-w-full h-auto opacity-[0.92] pointer-events-none select-none"
+          />
+        </div>
+        <div class="hh-fade [grid-area:1/1] min-w-0 flex flex-col items-end justify-end" data-art-slide="bridge-tunnel" aria-hidden="true">
+          <Image
+            src={bridgeTunnel}
+            alt=""
+            widths={[480, 800, 1040]}
+            sizes="(min-width: 1010px) 66vw, 100vw"
+            class="block w-full min-[1010px]:w-[150%] max-w-none h-auto mb-[clamp(16px,3vw,44px)] opacity-[0.92] pointer-events-none select-none min-[1010px]:[mask-image:linear-gradient(90deg,transparent,#000_26%)]"
+          />
+        </div>
+        <!-- The ship sits mid-column and, from 1010px, sails out from behind the offer box. The script moves it. -->
+        <div class="hh-fade [grid-area:1/1] min-w-0 flex flex-col items-end justify-center" data-art-slide="uss-wisconsin" aria-hidden="true">
+          <Image
+            src={battleship}
+            alt=""
+            widths={[480, 900, 1428]}
+            sizes="(min-width: 1010px) 78vw, 100vw"
+            data-art-sail
+            class="block w-full min-[1010px]:w-[180%] max-w-none h-auto opacity-[0.92] pointer-events-none select-none min-[1010px]:[mask-image:linear-gradient(90deg,transparent,#000_40%)]"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Proof band: rotating 2026 photos beside Travis Webb's quote. Later photos load a step before they show. -->
+<div class="flex flex-wrap items-center gap-x-[clamp(20px,3vw,44px)] gap-y-5 px-[clamp(16px,4vw,56px)] py-[clamp(16px,2.2vw,28px)] bg-[var(--bp-paper-deep)] border-t border-[var(--bp-line)]" data-proof-rotator data-testid="proof-band">
+  <div class="flex-[1_1_260px] max-w-[320px] min-w-0 grid grid-cols-[minmax(0,1fr)]">
+    {proofPhotos.map((photo, i) => (
+      <figure class:list={["hh-fade [grid-area:1/1] m-0 min-w-0 flex flex-col gap-2", { "is-active": i === 0 }]} data-proof-photo hidden={i > 0} aria-hidden={i === 0 ? undefined : "true"}>
+        <Image src={photo.asset} alt={photo.alt} widths={[320, 640]} sizes="(min-width: 400px) 320px, 100vw" class="bp-photo block w-full aspect-video object-cover" />
+        <figcaption class="bp-mono uppercase text-[11px] tracking-[0.14em] leading-normal bp-muted">
+          DevFest {PROOF_YEAR} · Photo: {photo.credit}
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+  <div class="flex-[1_1_300px] min-w-0 flex flex-col gap-2.5">
+    <div class="flex items-center justify-between gap-4">
+      <p class="m-0 bp-mono uppercase text-[11px] tracking-[0.2em] leading-[1.4] bp-muted">From a past attendee</p>
+      <RotatorToggle name="photos" class="-my-3.5 -mr-2" />
+    </div>
+    <figure class="m-0 min-w-0 flex flex-col gap-2.5" data-proof-quote>
+      <blockquote class="m-0 max-w-[760px] text-[clamp(18px,1.7vw,24px)] font-semibold leading-[1.4]">
+        <p class="m-0">“{proofQuote.pullQuote}”</p>
+      </blockquote>
+      <figcaption class="bp-mono uppercase flex flex-wrap gap-x-3.5 text-xs tracking-[0.12em] leading-normal bp-muted">
+        <span class="text-[var(--bp-ink)]">{proofQuote.name}</span> {proofQuote.role && <span>{proofQuote.role}</span>}
+      </figcaption>
+    </figure>
+  </div>
+</div>
+
+<style>
+  /* Crossfade for the landmark art and the proof band. The script moves .is-active.
+     Visibility flips at the end of a fade out, so faded items can't be found, selected or read. */
+  .hh-fade {
+    transition:
+      opacity 1.5s ease-in-out,
+      visibility 1.5s;
+  }
+  .hh-fade:not(.is-active) {
+    opacity: 0;
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hh-fade {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { startRotator } from "../scripts/rotator";
+
+  // Landmark art: hold each drawing for 6 seconds, then dissolve to the next.
+  // The ship drifts right, bow first, while it shows, and Pause freezes it too.
+  const ART_HOLD_MS = 6000;
+  const FADE_MS = 1500; // the .hh-fade opacity transition
+  const art = document.querySelector<HTMLElement>("[data-art-rotator]");
+  const artToggle = art?.querySelector<HTMLButtonElement>("[data-rotator-toggle]");
+  if (art && artToggle) {
+    const slides = [...art.querySelectorAll<HTMLElement>("[data-art-slide]")];
+    const sailer = art.querySelector<HTMLElement>("[data-art-sail]");
+    let sail: Animation | undefined;
+    startRotator({
+      groups: [slides, [...art.querySelectorAll<HTMLElement>("[data-art-fig]")]],
+      toggle: artToggle,
+      name: "landmark art",
+      holdMs: ART_HOLD_MS,
+      onShow: (step) => {
+        art.dataset.artActive = slides[step].dataset.artSlide;
+        // Keep sailing through the fade in and the fade out, so start over only when the ship comes back
+        if (sailer && slides[step].contains(sailer)) {
+          sail?.cancel();
+          sail = sailer.animate([{ transform: "translateX(-3%)" }, { transform: "translateX(6%)" }], {
+            duration: ART_HOLD_MS + FADE_MS,
+            easing: "linear",
+            fill: "both",
+          });
+        }
+      },
+      onMotion: (motion) => {
+        if (motion === "off") {
+          sail?.cancel();
+          sail = undefined;
+        } else if (motion === "paused" && sail?.playState === "running") sail.pause();
+        else if (motion === "running" && sail?.playState === "paused") sail.play();
+      },
+    });
+  }
+
+  // Proof band photos, held longer than the art. Travis Webb's quote stays put beside them.
+  const proof = document.querySelector<HTMLElement>("[data-proof-rotator]");
+  const proofToggle = proof?.querySelector<HTMLButtonElement>("[data-rotator-toggle]");
+  if (proof && proofToggle) {
+    startRotator({
+      groups: [[...proof.querySelectorAll<HTMLElement>("[data-proof-photo]")]],
+      toggle: proofToggle,
+      name: "photos",
+      holdMs: 8000,
+    });
+  }
+</script>

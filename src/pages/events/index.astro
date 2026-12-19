@@ -1,78 +1,57 @@
 ---
-import { getCollection } from 'astro:content';
-import YearLayout from "../../themes/archive/layouts/YearLayout.astro";
+import { Image } from "astro:assets";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import Band2027 from "../../components/Band2027.astro";
+import { coverPhoto, eventStats, pastEvents, shortDate, venueLine } from "../../lib/events";
 
-const allEvents = await getCollection('events');
-
-const events = allEvents
-  .filter(event => event.data.isArchive)
-  .map(event => event.data)
-  .sort((a, b) => b.year - a.year);
-
-const pastEvents = events;
+// Every past DevFest, newest first. Chips use the same computed counts as the year pages.
+const events = await pastEvents();
+const cards = events.map((event) => ({
+  event,
+  stats: eventStats(event),
+  cover: event.photos.length ? coverPhoto(event) : undefined,
+}));
+const WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+const lead = `${WORDS[events.length] ?? events.length} DevFests since ${events.at(-1)!.year}. A community-run developer conference for Hampton Roads, with local speakers on stage.`;
+const chip = "px-2.5 py-1 border border-[var(--bp-line-soft)] text-[13px] leading-[18px]";
 ---
 
-<YearLayout title="Past Events - Hampton Roads DevFest" description="Browse all Hampton Roads DevFest events from 2015 to present." year={2024}>
-  <!-- Header Section -->
-  <section class="w-full py-12 md:py-16 px-4 md:px-8">
-    <div class="max-w-4xl mx-auto flex flex-col items-center gap-2 text-center">
-      <h1 class="text-[32px] md:text-[40px] font-bold leading-tight">Hampton Roads DevFest</h1>
-      <p class="bp-muted text-base">Every DevFest since 2015.</p>
-    </div>
-  </section>
+<SiteLayout
+  title="Past events | Hampton Roads DevFest"
+  description={lead}
+>
+  <header class="px-[clamp(16px,4vw,56px)] pt-[clamp(24px,4.4vw,64px)] pb-[clamp(20px,3vw,40px)] flex flex-col gap-3">
+    <h1 class="m-0 text-[clamp(36px,4.6vw,64px)] font-extrabold leading-[1.05] tracking-[-0.02em]">Past events</h1>
+    <p class="m-0 max-w-[680px] text-[clamp(17px,1.4vw,20px)] leading-normal bp-muted">{lead}</p>
+  </header>
 
-  <!-- Past Events Grid -->
-  <section class="w-full py-10 lg:py-16 px-4 md:px-8 border-t border-[var(--bp-line)]">
-    <div class="max-w-6xl mx-auto">
-      <h2 class="text-[24px] md:text-[32px] font-bold text-center mb-8">Past Events</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {pastEvents.map((event) => (
-          <a href={`/${event.year}`} class="bp-box block group">
-            <p class="bp-mono text-4xl font-bold p-6 border-b border-[var(--bp-line)]">{event.year}</p>
-            <div class="p-6">
-              <h3 class="text-lg font-semibold underline-offset-4 group-hover:underline">
-                {event.title}
-              </h3>
-              <p class="text-sm bp-mono bp-muted mt-1">{event.dateFormatted}</p>
-              {event.venue && (
-                <p class="text-sm mt-2">
-                  {event.venue.name} &bull; {event.venue.city}, {event.venue.state}
-                </p>
-              )}
-              <div class="mt-4 flex flex-wrap gap-2">
-                {event.speakers && event.speakers.length > 0 && (
-                  <span class="bp-label px-2 py-1 border border-[var(--bp-line-faint)]">
-                    {event.speakers.length} Speakers
-                  </span>
-                )}
-                {event.sponsors && event.sponsors.length > 0 && (
-                  <span class="bp-label px-2 py-1 border border-[var(--bp-line-faint)]">
-                    {event.sponsors.length} Sponsors
-                  </span>
-                )}
-                {event.schedule && event.schedule.length > 0 && (
-                  <span class="bp-label px-2 py-1 border border-[var(--bp-line-faint)]">
-                    {event.schedule.length} Sessions
-                  </span>
-                )}
-              </div>
+  <section class="px-[clamp(16px,4vw,56px)] pb-[clamp(24px,6vw,80px)]" aria-label="Past DevFests">
+    <ul class="m-0 p-0 list-none grid grid-cols-3 max-[860px]:grid-cols-1 gap-5" data-testid="event-cards">
+      {cards.map(({ event, stats, cover }) => (
+        <li class="min-w-0 flex flex-col border border-[var(--bp-line-soft)] bg-[var(--bp-paper)]" data-testid="event-card">
+          {cover ? (
+            <Image src={cover.asset} alt="" widths={[400, 640, 880]} sizes="(min-width: 860px) 30vw, 92vw" class="block w-full aspect-video object-cover h-auto border-b border-[var(--bp-line-soft)]" />
+          ) : (
+            <div aria-hidden="true" class="w-full aspect-video flex items-center justify-center bg-[var(--bp-paper-deep)] border-b border-[var(--bp-line-soft)]">
+              <span class="bp-outline-text text-[clamp(72px,8vw,112px)] font-extrabold leading-none tracking-[-0.02em]">{event.year}</span>
             </div>
-          </a>
-        ))}
-      </div>
-    </div>
+          )}
+          <div class="flex-1 p-[clamp(14px,1.6vw,22px)] flex flex-col items-start gap-2.5">
+            <h2 class="m-0 text-2xl font-extrabold leading-[1.2]">DevFest {event.year}</h2>
+            <p class="m-0 flex flex-col gap-0.5 text-[15px] leading-[1.45]">
+              <time datetime={event.date} class="font-bold">{shortDate(event)}</time>
+              <span class="bp-muted">{venueLine(event)}</span>
+            </p>
+            <ul class="m-0 p-0 list-none flex flex-wrap gap-1.5 bp-muted" aria-label={`DevFest ${event.year} in numbers`}>
+              <li class={chip}>{stats.talks} talks</li>
+              <li class={chip}>{stats.speakers} speakers</li>
+            </ul>
+            <a href={`/${event.year}`} class="bp-link mt-auto py-3 text-[15px] font-bold leading-5" aria-label={`See DevFest ${event.year} talks and speakers`}>See talks and speakers</a>
+          </div>
+        </li>
+      ))}
+    </ul>
   </section>
 
-  <!-- About Section -->
-  <section class="w-full py-10 lg:py-16 px-4 md:px-8 border-t border-[var(--bp-line)]">
-    <div class="max-w-3xl mx-auto text-center">
-      <h2 class="text-[24px] md:text-[32px] font-bold mb-4">About Hampton Roads DevFest</h2>
-      <p class="leading-relaxed">
-        A community-driven developer conference for Hampton Roads, Virginia. Since 2015, local
-        developers, designers and tech pros have come together to learn, share and connect. Our
-        speakers are local, so you hear from your neighbors and colleagues.
-      </p>
-    </div>
-  </section>
-
-</YearLayout>
+  <Band2027 />
+</SiteLayout>

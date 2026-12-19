@@ -1,0 +1,268 @@
+---
+import { fitWidth } from "../../lib/images";
+import { Image, getImage } from "astro:assets";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import YearSwitcher from "../../components/YearSwitcher.astro";
+import Band2027 from "../../components/Band2027.astro";
+import {
+  byline,
+  coverPhoto,
+  edition,
+  eventPhotos,
+  eventStats,
+  initials,
+  introSentence,
+  isTalk,
+  metaDescription,
+  pastEvents,
+  presenters,
+  speakerImage,
+  sponsorGroups,
+  sponsorLogo,
+  timeRange,
+  timeSlots,
+  venueLine,
+  weekdayDate,
+  type EventData,
+} from "../../lib/events";
+
+/*
+  One page for every past DevFest (/2026, /2024, /2018, /2017, /2016, /2015), drawn from
+  src/content/events/<year>/event.json. Sections with no data are left out.
+*/
+export async function getStaticPaths() {
+  const events = await pastEvents();
+  return events.map((event) => ({ params: { year: String(event.year) }, props: { event, all: events } }));
+}
+
+interface Props {
+  event: EventData;
+  all: EventData[];
+}
+const { event, all } = Astro.props;
+const n = edition(event, all);
+const stats = eventStats(event);
+const people = presenters(event);
+const slots = timeSlots(event);
+const groups = sponsorGroups(event);
+const photos = event.photos.length ? eventPhotos(event) : [];
+const PHOTOS_SHOWN = 6;
+const hasDetails = event.schedule.some((row) => isTalk(row) && (row.abstract || row.summary));
+const scheduleLead = [
+  stats.tracks === 1 ? "One track." : "Two tracks, grouped by time slot.",
+  hasDetails ? `Open a talk to read its ${event.schedule.some((r) => r.abstract) ? "abstract" : "summary"}.` : "",
+]
+  .filter(Boolean)
+  .join(" ");
+
+// Share image: the cover photo cropped to 1200x630, or the generated year card for years without photos
+const cover = photos.length ? coverPhoto(event) : undefined;
+const ogImage = cover
+  ? (await getImage({ src: cover.asset, width: 1200, height: 630, fit: "cover", format: "jpg" })).src
+  : `/og/${event.year}.png`;
+
+const counts = [
+  { value: stats.talks, label: stats.talks === 1 ? "talk" : "talks" },
+  { value: stats.speakers, label: stats.speakers === 1 ? "speaker" : "speakers" },
+];
+
+const sectionClass = "w-full px-[clamp(16px,4vw,56px)] py-[clamp(24px,6vw,80px)] border-t border-[var(--bp-line-soft)] flex flex-col gap-[clamp(20px,2.4vw,32px)]";
+const h2Class = "m-0 text-[clamp(30px,3.2vw,44px)] font-extrabold leading-[1.1] tracking-[-0.01em]";
+const paragraphs = (text: string) => text.split(/\n\s*\n|\n/).map((p) => p.trim()).filter(Boolean);
+---
+
+<SiteLayout title={`Hampton Roads DevFest ${event.year} | Talks and speakers`} description={metaDescription(event, n)} ogImage={ogImage}>
+  <YearSwitcher current={event.year} years={all.map((e) => e.year)} />
+
+  <header class="px-[clamp(16px,4vw,56px)] py-[clamp(24px,4.4vw,64px)] flex flex-wrap items-center gap-x-[clamp(24px,5vw,72px)] gap-y-6">
+    <div class="flex-[1.4_1_420px] min-w-0 flex flex-col gap-3.5">
+      <h1 class="m-0 text-[clamp(36px,4.6vw,64px)] font-extrabold leading-[1.05] tracking-[-0.02em]">Hampton Roads DevFest {event.year}</h1>
+      <p class="m-0 flex flex-wrap gap-x-3.5 gap-y-0.5 text-[clamp(15px,1.25vw,18px)] leading-[1.4]">
+        <time datetime={event.date} class="font-bold">{weekdayDate(event)}</time> <span class="bp-muted">{venueLine(event)}</span>
+      </p>
+      <p class="m-0 max-w-[620px] text-[clamp(17px,1.4vw,20px)] leading-normal bp-muted">{introSentence(n)}</p>
+    </div>
+    <dl class="flex-[1_1_280px] max-w-[440px] min-w-0 m-0 grid grid-cols-2 gap-px bg-[var(--bp-line-soft)] border border-[var(--bp-line-soft)]" data-testid="year-counts">
+      {counts.map((c) => (
+        <div class="bg-[var(--bp-paper)] p-[clamp(14px,1.6vw,22px)] flex flex-col-reverse gap-1">
+          <dt class="text-[15px] leading-[1.4] bp-muted">{c.label}</dt>
+          <dd class="m-0 text-[clamp(32px,3vw,44px)] font-extrabold leading-none">{c.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </header>
+
+  {photos.length > 0 && (
+    <section id="photos" class={sectionClass} aria-labelledby="photos-heading" data-photos>
+      <h2 id="photos-heading" class={h2Class}>Photos</h2>
+      <div class="bp-swipe min-[860px]:grid min-[860px]:grid-cols-3 gap-5" role="region" aria-label="Event photos" tabindex="0">
+        {photos.map((photo, i) => (
+          <figure class="m-0 min-w-0 flex flex-col gap-2" data-extra-photo={i >= PHOTOS_SHOWN ? "" : undefined}>
+            <Image src={photo.asset} alt={photo.alt} widths={[360, 560, 760, 960]} sizes="(min-width: 860px) 30vw, 80vw" class="bp-photo block w-full aspect-[4/3] object-cover h-auto" />
+            <figcaption class="flex flex-col gap-0.5 text-[15px] leading-[1.4]">
+              <span>{photo.caption}</span>
+              {photo.credit && <span class="text-[13px] bp-muted">Photo: {photo.credit}</span>}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      {photos.length > PHOTOS_SHOWN && (
+        <button type="button" class="self-start btn-secondary px-5 py-[13px] text-sm leading-[18px] tracking-[0.06em] max-[560px]:w-full" aria-expanded="false" data-photos-toggle hidden>
+          <span data-photos-more>See all {photos.length} photos</span><span data-photos-less hidden>Show fewer photos</span>
+        </button>
+      )}
+    </section>
+  )}
+
+  {slots.length > 0 && (
+    <section id="schedule" class={sectionClass} aria-labelledby="schedule-heading">
+      <div class="flex flex-col gap-2.5">
+        <h2 id="schedule-heading" class={h2Class}>Schedule</h2>
+        <p class="m-0 text-lg leading-normal bp-muted">{scheduleLead}</p>
+      </div>
+      <ol class="m-0 p-0 list-none max-w-[980px] flex flex-col border-t border-[var(--bp-line-faint)]" data-testid="schedule">
+        {slots.map((slot) => (
+          <li class="grid grid-cols-[170px_minmax(0,1fr)] max-[620px]:grid-cols-1 gap-x-5 gap-y-1 py-3.5 border-b border-[var(--bp-line-faint)]" data-testid="schedule-slot">
+            <span class="bp-mono text-sm leading-normal pt-0.5 bp-muted" data-testid="slot-time">{timeRange(slot)}</span>
+            <div class="min-w-0 flex flex-col gap-3">
+              {slot.rows.map((row) =>
+                !isTalk(row) ? (
+                  <p class="m-0 text-base leading-normal bp-muted" data-testid="schedule-break">{row.title}</p>
+                ) : (
+                  <div class="min-w-0" data-testid="schedule-talk">
+                    {row.abstract || row.summary ? (
+                      <details class="group">
+                        <summary class="bp-plain-summary flex items-start gap-2 min-h-11">
+                          <svg class="flex-none w-4 h-4 mt-1.5 transition-transform group-open:rotate-90 motion-reduce:transition-none" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+                          <span class="flex flex-col gap-1">
+                            <span class="text-[17px] font-bold leading-[1.4]">{row.title}</span>
+                            <span class="text-[15px] leading-normal bp-muted">{row.room && <>{row.room} · </>}{byline(row)}</span>
+                          </span>
+                        </summary>
+                        <div class="pl-6 pt-2 max-w-[760px] text-[15px] leading-[1.55] flex flex-col gap-3">
+                          {paragraphs(row.abstract ?? row.summary!).map((p) => <p class="m-0">{p}</p>)}
+                        </div>
+                      </details>
+                    ) : (
+                      <div class:list={["flex flex-col gap-1", { "pl-6": hasDetails }]}>
+                        <span class="text-[17px] font-bold leading-[1.4]">{row.title}</span>
+                        <span class="text-[15px] leading-normal bp-muted">{row.room && <>{row.room} · </>}{byline(row)}</span>
+                      </div>
+                    )}
+                  </div>
+                )
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  {people.length > 0 && (
+    <section id="speakers" class={sectionClass} aria-labelledby="speakers-heading">
+      <h2 id="speakers-heading" class={h2Class}>Speakers</h2>
+      <ul class="m-0 p-0 list-none grid grid-cols-3 max-[860px]:grid-cols-1 gap-5" data-testid="speaker-cards">
+        {people.map((person) => {
+          const image = speakerImage(person.image);
+          return (
+            <li class="min-w-0 p-[clamp(14px,1.6vw,22px)] flex flex-col items-start gap-2.5 border border-[var(--bp-line-soft)] bg-[var(--bp-paper)]" data-testid="speaker-card">
+              <div class="flex items-center gap-3.5">
+                {image ? (
+                  typeof image === "string" ? (
+                    <img src={image} alt="" width="64" height="64" loading="lazy" decoding="async" class="bp-photo flex-none w-16 h-16 object-cover" />
+                  ) : (
+                    <Image src={image} alt="" width={64} height={64} densities={[1, 2]} class="bp-photo flex-none w-16 h-16 object-cover" />
+                  )
+                ) : (
+                  <span aria-hidden="true" class="flex-none w-16 h-16 flex items-center justify-center bg-[var(--bp-row-alt)] border border-[var(--bp-line-soft)] text-lg font-bold">{initials(person.name)}</span>
+                )}
+                <div class="min-w-0 flex flex-col gap-1">
+                  <h3 class="m-0 text-[19px] font-bold leading-[1.25]">{person.name}</h3>
+                  {person.role && <p class="m-0 text-sm leading-[1.4] bp-muted">{person.role}</p>}
+                </div>
+              </div>
+              {person.talks.map((talk) => <p class="m-0 text-[15px] leading-normal">{talk}</p>)}
+              {(person.bio || person.links.length > 0) && (
+                <div class="mt-auto w-full flex flex-wrap gap-x-[18px] text-sm font-semibold leading-5">
+                  {person.bio && (
+                    <details class="group [&[open]]:basis-full">
+                      <summary class="bp-plain-summary bp-link inline-flex items-center gap-1 py-3">
+                        Bio<svg class="w-3.5 h-3.5 transition-transform group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6l5 5 5-5" /></svg>
+                      </summary>
+                      <div class="pb-2 font-normal text-[15px] leading-[1.55] flex flex-col gap-3">
+                        {paragraphs(person.bio).map((p) => <p class="m-0">{p}</p>)}
+                      </div>
+                    </details>
+                  )}
+                  {person.links.map((link) => (
+                    <a href={link.url} target="_blank" rel="noopener noreferrer" class="bp-link py-3" aria-label={`${person.name} on ${link.label}`}>{link.label}</a>
+                  ))}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )}
+
+  {groups.length > 0 && (
+    <section id="sponsors" class={sectionClass} aria-labelledby="sponsors-heading">
+      <h2 id="sponsors-heading" class={h2Class}>Sponsors</h2>
+      {groups.map((group) => (
+        <div class="flex flex-col gap-3">
+          {group.label && <h3 class="m-0 text-[17px] font-bold leading-[1.3]">{group.label}</h3>}
+          <ul class="m-0 p-0 list-none grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] max-[560px]:grid-cols-2 gap-3" data-testid="sponsor-tiles">
+            {group.sponsors.map((sponsor) => {
+              const logo = sponsorLogo(sponsor.logo);
+              const inner = logo ? (
+                <Image src={logo} alt={sponsor.name} width={fitWidth(logo, 220, 110)} densities={[1, 2]} class="block w-full h-full object-contain" />
+              ) : (
+                <span class="text-center text-base font-bold leading-snug text-[var(--bp-paper)]">{sponsor.name}</span>
+              );
+              const tile = "bp-tile flex items-center justify-center aspect-[3/2] p-4 min-h-11";
+              return (
+                <li class="min-w-0" data-testid="sponsor-tile">
+                  {sponsor.url ? (
+                    <a href={sponsor.url} target="_blank" rel="noopener noreferrer" class={`${tile} focus-visible:outline-offset-2`} aria-label={logo ? undefined : `${sponsor.name} (opens in a new tab)`}>{inner}</a>
+                  ) : (
+                    <div class={tile}>{inner}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </section>
+  )}
+
+  <Band2027 />
+</SiteLayout>
+
+<style>
+  /* Collapsed gallery: only the first photos show until "See all" is pressed. Without JavaScript every photo shows. */
+  [data-photos].is-collapsed [data-extra-photo] {
+    display: none;
+  }
+</style>
+
+<script>
+  // Photos: show the first six with a button that reveals the rest
+  document.querySelectorAll<HTMLElement>("[data-photos]").forEach((section) => {
+    const toggle = section.querySelector<HTMLButtonElement>("[data-photos-toggle]");
+    if (!toggle) return;
+    const more = toggle.querySelector<HTMLElement>("[data-photos-more]")!;
+    const less = toggle.querySelector<HTMLElement>("[data-photos-less]")!;
+    section.classList.add("is-collapsed");
+    toggle.hidden = false;
+    toggle.addEventListener("click", () => {
+      const expand = section.classList.contains("is-collapsed");
+      section.classList.toggle("is-collapsed", !expand);
+      toggle.setAttribute("aria-expanded", String(expand));
+      more.hidden = expand;
+      less.hidden = !expand;
+    });
+  });
+</script>
