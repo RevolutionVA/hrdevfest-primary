@@ -237,7 +237,7 @@ Square corners (0 radius) on every box, button, input, table, and plate. The cal
 ### Landmark Line Art (signature)
 
 - Norfolk and Hampton Roads landmarks drawn in ink line work, the local proof that this is "Built in the 757."
-- In the homepage hero the art dissolves from King Neptune (Fig. 01) to the Chesapeake Bay Bridge-Tunnel (Fig. 02) to the USS Wisconsin (Fig. 03) and back. Each holds for 6 seconds and fades over 1.5 seconds, with a mono Fig. caption above it. The wide drawings bleed left behind the text column, and the bridge fades in from its left edge from 1010px up.
+- In the homepage hero the art dissolves from King Neptune (Fig. 01) to the Chesapeake Bay Bridge-Tunnel (Fig. 02) to the USS Wisconsin (Fig. 03) and back. Each holds for 6 seconds and fades over 1.5 seconds, with a mono Fig. caption above it. From 1010px up the Bridge-Tunnel bleeds left behind the text column and fades in from its left edge. The USS Wisconsin is a long, low drawing, so it sits in the middle of the art column, clear of the offer box.
 - The dissolve has a Pause button under the caption. Without JavaScript, or with reduced motion, it stays on Neptune and the button is hidden. It waits for the next drawing to load before showing it.
 
 ## Do's and Don'ts

@@ -125,13 +125,14 @@ const offer = offerOn(new Date());
             class="block w-full min-[1010px]:w-[150%] max-w-none h-auto mb-[clamp(16px,3vw,44px)] opacity-[0.92] pointer-events-none select-none min-[1010px]:[mask-image:linear-gradient(90deg,transparent,#000_26%)]"
           />
         </div>
-        <div class="hh-art [grid-area:1/1] min-w-0 flex flex-col items-end justify-end" data-art-slide="uss-wisconsin">
+        <!-- The ship is a long, low drawing, so it sits mid-column and stays clear of the offer box -->
+        <div class="hh-art [grid-area:1/1] min-w-0 flex flex-col items-end justify-center" data-art-slide="uss-wisconsin">
           <Image
             src={battleship}
             alt=""
             widths={[480, 900, 1428]}
-            sizes="(min-width: 1010px) 54vw, 100vw"
-            class="block w-full min-[1010px]:w-[124%] max-w-none h-auto mb-[clamp(16px,3vw,44px)] opacity-[0.92] pointer-events-none select-none"
+            sizes="(min-width: 1010px) 44vw, 100vw"
+            class="block w-full h-auto opacity-[0.92] pointer-events-none select-none"
           />
         </div>
       </div>
