@@ -237,8 +237,8 @@ Square corners (0 radius) on every box, button, input, table, and plate. The cal
 ### Landmark Line Art (signature)
 
 - Norfolk and Hampton Roads landmarks drawn in ink line work, the local proof that this is "Built in the 757."
-- In the homepage hero the art dissolves from King Neptune (Fig. 01) to the Chesapeake Bay Bridge-Tunnel (Fig. 02) to the USS Wisconsin (Fig. 03) and back. Each holds for 6 seconds and fades over 1.5 seconds, with a mono Fig. caption above it. From 1010px up the Bridge-Tunnel bleeds left behind the text column and fades in from its left edge. The USS Wisconsin sits in the middle of the art column and, from 1010px up, runs left behind the offer box, fading in from its left end. Where it passes behind text, its lines are at most about 20% ink, so text keeps at least 5.5:1 contrast.
-- The dissolve has a Pause button under the caption. Without JavaScript, or with reduced motion, it stays on Neptune and the button is hidden. It waits for the next drawing to load before showing it.
+- In the homepage hero the art dissolves from King Neptune (Fig. 01) to the Chesapeake Bay Bridge-Tunnel (Fig. 02) to the USS Wisconsin (Fig. 03) and back. Each holds for 6 seconds and fades over 1.5 seconds, with a mono Fig. caption above it. From 1010px up the Bridge-Tunnel bleeds left behind the text column and fades in from its left edge. The USS Wisconsin sits in the middle of the art column and, from 1010px up, runs left behind the offer box, fading in from its left end. While it shows, it drifts right, bow first, and sails out past the frame edge as it fades. Through the whole drift, its lines behind text are at most about 20% ink, so text keeps at least 5.5:1 contrast. The hero clips at the frame so the bow never crosses it.
+- The dissolve has a Pause button under the caption. Pause freezes the drawing and the ship, and Play picks up where they stopped. Without JavaScript, or with reduced motion, it stays on Neptune and the button is hidden. It waits for the next drawing to load before showing it.
 
 ## Do's and Don'ts
 

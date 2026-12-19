@@ -61,7 +61,7 @@ const offer = offerOn(new Date());
     <a href={TICKETS_URL} class="btn-primary px-5 py-3 text-sm leading-[18px]">Tickets</a>
   </nav>
 
-  <div class="grid grid-cols-1 min-[1010px]:grid-cols-[1.3fr_1fr]">
+  <div class="grid grid-cols-1 min-[1010px]:grid-cols-[1.3fr_1fr] overflow-x-clip">
     <div class="relative z-[1] min-w-0 flex flex-col items-start gap-[clamp(12px,1.4vw,20px)] px-[clamp(16px,4vw,56px)] pt-[clamp(20px,3vw,44px)] pb-[clamp(24px,3vw,40px)]">
       <h1 class="m-0 flex flex-col items-start font-extrabold">
         <span class="text-[clamp(40px,5vw,66px)] leading-none tracking-[-0.02em]">Built in the</span> <span class="hh-outline text-[clamp(104px,13vw,168px)] leading-[0.9] tracking-[-0.02em]">757</span>
@@ -125,13 +125,14 @@ const offer = offerOn(new Date());
             class="block w-full min-[1010px]:w-[150%] max-w-none h-auto mb-[clamp(16px,3vw,44px)] opacity-[0.92] pointer-events-none select-none min-[1010px]:[mask-image:linear-gradient(90deg,transparent,#000_26%)]"
           />
         </div>
-        <!-- The ship sits mid-column and, from 1010px, sails out from behind the offer box -->
+        <!-- The ship sits mid-column and, from 1010px, sails out from behind the offer box. The script moves it. -->
         <div class="hh-art [grid-area:1/1] min-w-0 flex flex-col items-end justify-center" data-art-slide="uss-wisconsin">
           <Image
             src={battleship}
             alt=""
             widths={[480, 900, 1428]}
             sizes="(min-width: 1010px) 78vw, 100vw"
+            data-art-sail
             class="block w-full min-[1010px]:w-[180%] max-w-none h-auto opacity-[0.92] pointer-events-none select-none min-[1010px]:[mask-image:linear-gradient(90deg,transparent,#000_40%)]"
           />
         </div>
@@ -215,20 +216,27 @@ const offer = offerOn(new Date());
     });
   }
 
-  // Landmark art: hold each drawing, then dissolve to the next. Pause stops it on the current one.
+  // Landmark art: hold each drawing, then dissolve to the next. The ship drifts right, bow first, while it shows.
+  // Pause freezes the countdown and the ship, and Play picks up where they stopped.
   const HOLD_MS = 6000;
+  const FADE_MS = 1500; // the .hh-art opacity transition
   const rotator = document.querySelector<HTMLElement>("[data-art-rotator]");
   const slides = [...(rotator?.querySelectorAll<HTMLElement>("[data-art-slide]") ?? [])];
   const figs = [...(rotator?.querySelectorAll<HTMLElement>("[data-art-fig]") ?? [])];
   const toggle = rotator?.querySelector<HTMLButtonElement>("[data-art-toggle]");
   if (rotator && toggle && slides.length > 1) {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sailer = rotator.querySelector<HTMLElement>("[data-art-sail]");
     let current = 0;
     let paused = false;
     let timer: number | undefined;
+    let holdLeft = HOLD_MS;
+    let holdStart = 0;
+    let sail: Animation | undefined;
 
     const show = (index: number) => {
       current = index;
+      holdLeft = HOLD_MS;
       slides.forEach((slide, i) => slide.classList.toggle("is-active", i === index));
       figs.forEach((fig, i) => {
         fig.classList.toggle("is-active", i === index);
@@ -236,20 +244,44 @@ const offer = offerOn(new Date());
         else fig.setAttribute("aria-hidden", "true");
       });
       rotator.dataset.artActive = slides[index].dataset.artSlide;
+      // Keep sailing through the fade in and the fade out, so start over only when the ship comes back
+      if (sailer && slides[index].contains(sailer)) {
+        sail?.cancel();
+        sail = sailer.animate([{ transform: "translateX(-3%)" }, { transform: "translateX(6%)" }], {
+          duration: HOLD_MS + FADE_MS,
+          easing: "linear",
+          fill: "both",
+        });
+      }
     };
 
-    const schedule = () => {
+    // Stop the countdown and keep the time left on it
+    const halt = () => {
+      if (timer === undefined) return;
       window.clearTimeout(timer);
-      if (paused || reducedMotion.matches || document.hidden) return;
-      timer = window.setTimeout(advance, HOLD_MS);
+      timer = undefined;
+      holdLeft = Math.max(0, holdLeft - (Date.now() - holdStart));
+    };
+
+    // Run or freeze the countdown and the ship to match the Pause button, the tab and the motion setting
+    const sync = () => {
+      halt();
+      const still = paused || reducedMotion.matches || document.hidden;
+      if (still && sail?.playState === "running") sail.pause();
+      if (!still && sail?.playState === "paused") sail.play();
+      if (still) return;
+      holdStart = Date.now();
+      timer = window.setTimeout(advance, holdLeft);
     };
 
     // Wait for the next drawing to load (it may be lazy and off screen) so it never pops in half drawn
     const advance = () => {
+      timer = undefined;
       const next = (current + 1) % slides.length;
       const img = slides[next].querySelector("img");
       if (!img || (img.complete && img.naturalWidth > 0)) show(next);
-      schedule();
+      else holdLeft = HOLD_MS;
+      sync();
     };
 
     const setPaused = (value: boolean) => {
@@ -258,19 +290,23 @@ const offer = offerOn(new Date());
       toggle.querySelector("[data-art-toggle-label]")!.textContent = value ? "Play" : "Pause";
       toggle.querySelector<HTMLElement>("[data-art-icon=pause]")!.hidden = value;
       toggle.querySelector<HTMLElement>("[data-art-icon=play]")!.hidden = !value;
-      schedule();
+      sync();
     };
 
     const applyMotionPreference = () => {
       toggle.hidden = reducedMotion.matches;
-      if (reducedMotion.matches) show(0);
-      schedule();
+      if (reducedMotion.matches) {
+        sail?.cancel();
+        sail = undefined;
+        show(0);
+      }
+      sync();
     };
 
     rotator.dataset.artActive = slides[0].dataset.artSlide;
     toggle.addEventListener("click", () => setPaused(!paused));
     reducedMotion.addEventListener("change", applyMotionPreference);
-    document.addEventListener("visibilitychange", schedule);
+    document.addEventListener("visibilitychange", sync);
     applyMotionPreference();
   }
 </script>

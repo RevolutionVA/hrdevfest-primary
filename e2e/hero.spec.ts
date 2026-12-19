@@ -218,12 +218,49 @@ test.describe("Homepage landmark art", () => {
     await expectShowing(art, "uss-wisconsin");
   });
 
+  test("Play picks up the countdown where Pause stopped it", async ({ page }) => {
+    const art = await open(page);
+    await page.clock.runFor(6000);
+    await expectShowing(art, "bridge-tunnel");
+    await page.clock.runFor(4000);
+    await art.getByRole("button", { name: "Pause landmark art" }).click();
+    await page.clock.runFor(30000);
+    await art.getByRole("button", { name: "Play landmark art" }).click();
+    await page.clock.runFor(1900);
+    await expectShowing(art, "bridge-tunnel");
+    await page.clock.runFor(100);
+    await expectShowing(art, "uss-wisconsin");
+  });
+
+  test("the ship sails right, bow first, and Pause stops it", async ({ page }) => {
+    const art = await open(page);
+    const ship = art.locator("[data-art-sail]");
+    const sail = () =>
+      ship.evaluate((el) => {
+        const [animation] = el.getAnimations();
+        if (!animation) return null;
+        const frames = (animation.effect as KeyframeEffect).getKeyframes().map((k) => k.transform);
+        return { state: animation.playState, frames };
+      });
+    expect(await sail()).toBeNull();
+
+    await page.clock.runFor(12000);
+    await expectShowing(art, "uss-wisconsin");
+    expect(await sail()).toEqual({ state: "running", frames: ["translateX(-3%)", "translateX(6%)"] });
+
+    await art.getByRole("button", { name: "Pause landmark art" }).click();
+    expect((await sail())!.state).toBe("paused");
+    await art.getByRole("button", { name: "Play landmark art" }).click();
+    expect((await sail())!.state).toBe("running");
+  });
+
   test("with reduced motion it stays on Neptune and hides the Pause button", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     const art = await open(page);
     await expect(art.getByRole("button")).toBeHidden();
     await page.clock.runFor(30000);
     await expectShowing(art, "neptune");
+    expect(await art.locator("[data-art-sail]").evaluate((el) => el.getAnimations().length)).toBe(0);
   });
 
   test("turning on reduced motion mid-cycle goes back to Neptune and stops", async ({ page }) => {
