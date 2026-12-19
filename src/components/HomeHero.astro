@@ -2,26 +2,53 @@
 import { Image } from "astro:assets";
 import { getEntry } from "astro:content";
 import PastYearsNav from "./PastYearsNav.astro";
+import RotatorToggle from "./RotatorToggle.astro";
 import emblem from "../assets/logo-emblem-white.png";
 import neptune from "../assets/landmark-neptune.webp";
 import bridgeTunnel from "../assets/landmark-cbbt.webp";
 import battleship from "../assets/landmark-battleship.webp";
-import proofImage from "../assets/2026-photos/2026-hrdevfest-linda-nichols-130.jpg";
 import { SPEAKER_NOMINATION_URL, TICKETS_URL } from "../data/links";
 import { OFFER_INCLUDES, offerOn } from "../data/ticketPhases";
+import { testimonials } from "../data/testimonials";
 
 /*
   Homepage nav, hero and proof band (the Neptune design).
   Columns stack under 1010px. The nav drops Testimonials under 1200px and About under 1010px so it stays one row.
   Under 860px the nav is the emblem and Tickets on one row,
   then Speakers, Venue, FAQ and Sponsor. Under 560px the ticket and updates buttons go full width.
+  The landmark art and the proof band each crossfade on a timer, with their own Pause button.
 */
 
-// Proof band photo: a full house at DevFest 2026. Its alt text and credit come from the 2026 gallery.
-const PROOF_FILE = "2026-hrdevfest-linda-nichols-130.jpg";
-const proofEntry = (await getEntry("events", "2026/event"))?.data.photos.find((photo) => photo.src === PROOF_FILE);
-if (!proofEntry?.alt || !proofEntry.credit) throw new Error(`The 2026 gallery needs alt text and a credit for ${PROOF_FILE}`);
-const proofPhoto = { alt: proofEntry.alt, credit: proofEntry.credit, year: 2026 };
+// Proof band photos from the 2026 gallery, in the order they play. Alt text and credits come from the gallery.
+// The order keeps each photographer's shots away from their own quote.
+const PROOF_YEAR = 2026;
+const PROOF_PHOTOS = [
+  "2026-hrdevfest-linda-nichols-130.jpg", // full auditorium
+  "2026-hrdevfest-travis-webb-090.jpg", // "There Are No Shortcuts" on stage
+  "2026-hrdevfest-paul-chin-jr-209.jpg", // audience laughing
+  "2026-hrdevfest-travis-webb-015.jpg", // volunteers at the swag table
+  "2026-hrdevfest-linda-nichols-148.jpg", // speaker to a full house
+  "2026-hrdevfest-jay-woodcook-156.jpg", // award on stage
+  "2026-hrdevfest-paul-chin-jr-182.jpg", // custom keyboards
+  "2026-hrdevfest-travis-webb-002.jpg", // lobby networking
+];
+const galleryAssets = import.meta.glob<{ default: ImageMetadata }>("/src/assets/*-photos/*.{jpg,jpeg,png,webp}", { eager: true });
+const gallery = (await getEntry("events", `${PROOF_YEAR}/event`))?.data.photos ?? [];
+const proofPhotos = PROOF_PHOTOS.map((file) => {
+  const entry = gallery.find((photo) => photo.src === file);
+  const asset = galleryAssets[`/src/assets/${PROOF_YEAR}-photos/${file}`]?.default;
+  if (!asset || !entry?.alt || !entry.credit) throw new Error(`The ${PROOF_YEAR} gallery needs ${file} with alt text and a credit`);
+  return { asset, alt: entry.alt, credit: entry.credit };
+});
+
+// Proof band quotes: each testimonial's pull quote. Travis Webb's leads, as in the design, and the rest follow in testimonial order.
+const PROOF_LEAD = "Travis Webb";
+const pulled = testimonials.filter((t) => t.pullQuote);
+for (const t of pulled) {
+  if (!t.quote.includes(t.pullQuote!)) throw new Error(`${t.name}'s pull quote must be word for word from their quote`);
+}
+const lead = Math.max(0, pulled.findIndex((t) => t.name === PROOF_LEAD));
+const proofQuotes = [...pulled.slice(lead), ...pulled.slice(0, lead)];
 
 // Captions for the landmark art, in the order it plays
 const artFigures = [
@@ -91,19 +118,15 @@ const offer = offerOn(new Date());
       <div class="relative z-[1] self-end mr-[clamp(0px,2vw,32px)]">
         <div class="grid justify-items-end text-right bp-mono uppercase text-[11px] tracking-[0.18em] leading-[1.7] bp-muted">
           {artFigures.map((fig, i) => (
-            <p class:list={["hh-fig [grid-area:1/1] m-0", { "is-active": i === 0 }]} data-art-fig={fig.id} aria-hidden={i === 0 ? undefined : "true"}>
+            <p class:list={["hh-fade [grid-area:1/1] m-0", { "is-active": i === 0 }]} data-art-fig={fig.id} aria-hidden={i === 0 ? undefined : "true"}>
               {fig.lines.map((line, n) => (n === 0 ? line : <><br />{line}</>))}
             </p>
           ))}
         </div>
-        <button type="button" class="hh-toggle absolute right-0 top-full -mr-2 inline-flex items-center justify-end gap-2 min-h-11 min-w-11 px-2 bp-mono uppercase text-[11px] tracking-[0.18em] leading-none bp-muted bg-transparent border-0 cursor-pointer" aria-label="Pause landmark art" data-art-toggle hidden>
-          <span class="flex" data-art-icon="pause"><svg class="w-2.5 h-2.5" viewBox="0 0 10 10" aria-hidden="true"><path fill="currentColor" d="M1 0h3v10H1zM6 0h3v10H6z" /></svg></span>
-          <span class="flex" data-art-icon="play" hidden><svg class="w-2.5 h-2.5" viewBox="0 0 10 10" aria-hidden="true"><path fill="currentColor" d="M1 0l9 5-9 5z" /></svg></span>
-          <span data-art-toggle-label>Pause</span>
-        </button>
+        <RotatorToggle name="landmark art" class="absolute right-0 top-full -mr-2 justify-end" />
       </div>
       <div class="flex-1 grid grid-cols-[minmax(0,1fr)] -mt-6">
-        <div class="hh-art is-active [grid-area:1/1] min-w-0 flex flex-col items-center justify-end" data-art-slide="neptune">
+        <div class="hh-fade is-active [grid-area:1/1] min-w-0 flex flex-col items-center justify-end" data-art-slide="neptune">
           <Image
             src={neptune}
             alt=""
@@ -112,7 +135,7 @@ const offer = offerOn(new Date());
             class="block w-[clamp(240px,34vw,460px)] max-w-full h-auto opacity-[0.92] pointer-events-none select-none"
           />
         </div>
-        <div class="hh-art [grid-area:1/1] min-w-0 flex flex-col items-end justify-end" data-art-slide="bridge-tunnel">
+        <div class="hh-fade [grid-area:1/1] min-w-0 flex flex-col items-end justify-end" data-art-slide="bridge-tunnel" aria-hidden="true">
           <Image
             src={bridgeTunnel}
             alt=""
@@ -122,7 +145,7 @@ const offer = offerOn(new Date());
           />
         </div>
         <!-- The ship sits mid-column and, from 1010px, sails out from behind the offer box. The script moves it. -->
-        <div class="hh-art [grid-area:1/1] min-w-0 flex flex-col items-end justify-center" data-art-slide="uss-wisconsin">
+        <div class="hh-fade [grid-area:1/1] min-w-0 flex flex-col items-end justify-center" data-art-slide="uss-wisconsin" aria-hidden="true">
           <Image
             src={battleship}
             alt=""
@@ -137,23 +160,36 @@ const offer = offerOn(new Date());
   </div>
 </section>
 
-<!-- Proof band -->
-<div class="flex flex-wrap items-center gap-x-[clamp(20px,3vw,44px)] gap-y-5 px-[clamp(16px,4vw,56px)] py-[clamp(16px,2.2vw,28px)] bg-[var(--bp-paper-deep)] border-t border-[var(--bp-line)]" data-testid="proof-band">
-  <figure class="m-0 flex-[1_1_260px] max-w-[320px] min-w-0 flex flex-col gap-2">
-    <Image src={proofImage} alt={proofPhoto.alt} widths={[320, 640]} sizes="(min-width: 400px) 320px, 100vw" class="bp-photo block w-full aspect-video object-cover" data-testid="proof-photo" />
-    <figcaption class="bp-mono uppercase text-[11px] tracking-[0.14em] leading-normal bp-muted">
-      DevFest {proofPhoto.year} · Photo: {proofPhoto.credit}
-    </figcaption>
-  </figure>
-  <figure class="m-0 flex-[1_1_300px] min-w-0 flex flex-col gap-2.5">
-    <p class="m-0 bp-mono uppercase text-[11px] tracking-[0.2em] leading-[1.4] bp-muted">From a past attendee</p>
-    <blockquote class="m-0 max-w-[760px] text-[clamp(18px,1.7vw,24px)] font-semibold leading-[1.4]">
-      <p class="m-0">“Hampton Roads DevFest is the center of the tech universe for this area.”</p>
-    </blockquote>
-    <figcaption class="bp-mono uppercase flex flex-wrap gap-x-3.5 text-xs tracking-[0.12em] leading-normal bp-muted">
-      <span class="text-[var(--bp-ink)]">Travis Webb</span> <span>Director of Applied AI, Vista</span>
-    </figcaption>
-  </figure>
+<!-- Proof band: a 2026 photo and a past attendee's quote, which change together. Later photos load a step before they show. -->
+<div class="flex flex-wrap items-center gap-x-[clamp(20px,3vw,44px)] gap-y-5 px-[clamp(16px,4vw,56px)] py-[clamp(16px,2.2vw,28px)] bg-[var(--bp-paper-deep)] border-t border-[var(--bp-line)]" data-proof-rotator data-testid="proof-band">
+  <div class="flex-[1_1_260px] max-w-[320px] min-w-0 grid grid-cols-[minmax(0,1fr)]">
+    {proofPhotos.map((photo, i) => (
+      <figure class:list={["hh-fade [grid-area:1/1] m-0 min-w-0 flex flex-col gap-2", { "is-active": i === 0 }]} data-proof-photo hidden={i > 0} aria-hidden={i === 0 ? undefined : "true"}>
+        <Image src={photo.asset} alt={photo.alt} widths={[320, 640]} sizes="(min-width: 400px) 320px, 100vw" class="bp-photo block w-full aspect-video object-cover" />
+        <figcaption class="bp-mono uppercase text-[11px] tracking-[0.14em] leading-normal bp-muted">
+          DevFest {PROOF_YEAR} · Photo: {photo.credit}
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+  <div class="flex-[1_1_300px] min-w-0 flex flex-col gap-2.5">
+    <div class="flex items-center justify-between gap-4">
+      <p class="m-0 bp-mono uppercase text-[11px] tracking-[0.2em] leading-[1.4] bp-muted">From a past attendee</p>
+      <RotatorToggle name="photos and quotes" class="-my-3.5 -mr-2" />
+    </div>
+    <div class="grid grid-cols-[minmax(0,1fr)]">
+      {proofQuotes.map((t, i) => (
+        <figure class:list={["hh-fade [grid-area:1/1] m-0 min-w-0 flex flex-col gap-2.5", { "is-active": i === 0 }]} data-proof-quote aria-hidden={i === 0 ? undefined : "true"}>
+          <blockquote class="m-0 max-w-[760px] text-[clamp(18px,1.7vw,24px)] font-semibold leading-[1.4]">
+            <p class="m-0">“{t.pullQuote}”</p>
+          </blockquote>
+          <figcaption class="bp-mono uppercase flex flex-wrap gap-x-3.5 text-xs tracking-[0.12em] leading-normal bp-muted">
+            <span class="text-[var(--bp-ink)]">{t.name}</span> {t.role && <span>{t.role}</span>}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
 </div>
 
 <style>
@@ -174,28 +210,27 @@ const offer = offerOn(new Date());
     }
   }
 
-  /* Landmark art dissolve. The script moves .is-active. */
-  .hh-art,
-  .hh-fig {
-    transition: opacity 1.5s ease-in-out;
+  /* Crossfade for the landmark art and the proof band. The script moves .is-active.
+     Visibility flips at the end of a fade out, so faded items can't be found, selected or read. */
+  .hh-fade {
+    transition:
+      opacity 1.5s ease-in-out,
+      visibility 1.5s;
   }
-  .hh-art:not(.is-active),
-  .hh-fig:not(.is-active) {
+  .hh-fade:not(.is-active) {
     opacity: 0;
+    visibility: hidden;
   }
   @media (prefers-reduced-motion: reduce) {
-    .hh-art,
-    .hh-fig {
+    .hh-fade {
       transition: none;
     }
-  }
-  .hh-toggle:hover {
-    color: var(--bp-ink);
   }
 </style>
 
 <script>
   import { offerOn } from "../data/ticketPhases";
+  import { startRotator } from "../scripts/rotator";
 
   // The site is built ahead of time, so pick the sale phase again for today's date
   const box = document.querySelector<HTMLElement>("[data-offer-box]");
@@ -208,97 +243,52 @@ const offer = offerOn(new Date());
     });
   }
 
-  // Landmark art: hold each drawing, then dissolve to the next. The ship drifts right, bow first, while it shows.
-  // Pause freezes the countdown and the ship, and Play picks up where they stopped.
-  const HOLD_MS = 6000;
-  const FADE_MS = 1500; // the .hh-art opacity transition
-  const rotator = document.querySelector<HTMLElement>("[data-art-rotator]");
-  const slides = [...(rotator?.querySelectorAll<HTMLElement>("[data-art-slide]") ?? [])];
-  const figs = [...(rotator?.querySelectorAll<HTMLElement>("[data-art-fig]") ?? [])];
-  const toggle = rotator?.querySelector<HTMLButtonElement>("[data-art-toggle]");
-  if (rotator && toggle && slides.length > 1) {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sailer = rotator.querySelector<HTMLElement>("[data-art-sail]");
-    let current = 0;
-    let paused = false;
-    let timer: number | undefined;
-    let holdLeft = HOLD_MS;
-    let holdStart = 0;
+  // Landmark art: hold each drawing for 6 seconds, then dissolve to the next.
+  // The ship drifts right, bow first, while it shows, and Pause freezes it too.
+  const ART_HOLD_MS = 6000;
+  const FADE_MS = 1500; // the .hh-fade opacity transition
+  const art = document.querySelector<HTMLElement>("[data-art-rotator]");
+  const artToggle = art?.querySelector<HTMLButtonElement>("[data-rotator-toggle]");
+  if (art && artToggle) {
+    const slides = [...art.querySelectorAll<HTMLElement>("[data-art-slide]")];
+    const sailer = art.querySelector<HTMLElement>("[data-art-sail]");
     let sail: Animation | undefined;
+    startRotator({
+      groups: [slides, [...art.querySelectorAll<HTMLElement>("[data-art-fig]")]],
+      toggle: artToggle,
+      name: "landmark art",
+      holdMs: ART_HOLD_MS,
+      onShow: (step) => {
+        art.dataset.artActive = slides[step].dataset.artSlide;
+        // Keep sailing through the fade in and the fade out, so start over only when the ship comes back
+        if (sailer && slides[step].contains(sailer)) {
+          sail?.cancel();
+          sail = sailer.animate([{ transform: "translateX(-3%)" }, { transform: "translateX(6%)" }], {
+            duration: ART_HOLD_MS + FADE_MS,
+            easing: "linear",
+            fill: "both",
+          });
+        }
+      },
+      onMotion: (motion) => {
+        if (motion === "off") {
+          sail?.cancel();
+          sail = undefined;
+        } else if (motion === "paused" && sail?.playState === "running") sail.pause();
+        else if (motion === "running" && sail?.playState === "paused") sail.play();
+      },
+    });
+  }
 
-    const show = (index: number) => {
-      current = index;
-      holdLeft = HOLD_MS;
-      slides.forEach((slide, i) => slide.classList.toggle("is-active", i === index));
-      figs.forEach((fig, i) => {
-        fig.classList.toggle("is-active", i === index);
-        if (i === index) fig.removeAttribute("aria-hidden");
-        else fig.setAttribute("aria-hidden", "true");
-      });
-      rotator.dataset.artActive = slides[index].dataset.artSlide;
-      // Keep sailing through the fade in and the fade out, so start over only when the ship comes back
-      if (sailer && slides[index].contains(sailer)) {
-        sail?.cancel();
-        sail = sailer.animate([{ transform: "translateX(-3%)" }, { transform: "translateX(6%)" }], {
-          duration: HOLD_MS + FADE_MS,
-          easing: "linear",
-          fill: "both",
-        });
-      }
-    };
-
-    // Stop the countdown and keep the time left on it
-    const halt = () => {
-      if (timer === undefined) return;
-      window.clearTimeout(timer);
-      timer = undefined;
-      holdLeft = Math.max(0, holdLeft - (Date.now() - holdStart));
-    };
-
-    // Run or freeze the countdown and the ship to match the Pause button, the tab and the motion setting
-    const sync = () => {
-      halt();
-      const still = paused || reducedMotion.matches || document.hidden;
-      if (still && sail?.playState === "running") sail.pause();
-      if (!still && sail?.playState === "paused") sail.play();
-      if (still) return;
-      holdStart = Date.now();
-      timer = window.setTimeout(advance, holdLeft);
-    };
-
-    // Wait for the next drawing to load (it may be lazy and off screen) so it never pops in half drawn
-    const advance = () => {
-      timer = undefined;
-      const next = (current + 1) % slides.length;
-      const img = slides[next].querySelector("img");
-      if (!img || (img.complete && img.naturalWidth > 0)) show(next);
-      else holdLeft = HOLD_MS;
-      sync();
-    };
-
-    const setPaused = (value: boolean) => {
-      paused = value;
-      toggle.setAttribute("aria-label", value ? "Play landmark art" : "Pause landmark art");
-      toggle.querySelector("[data-art-toggle-label]")!.textContent = value ? "Play" : "Pause";
-      toggle.querySelector<HTMLElement>("[data-art-icon=pause]")!.hidden = value;
-      toggle.querySelector<HTMLElement>("[data-art-icon=play]")!.hidden = !value;
-      sync();
-    };
-
-    const applyMotionPreference = () => {
-      toggle.hidden = reducedMotion.matches;
-      if (reducedMotion.matches) {
-        sail?.cancel();
-        sail = undefined;
-        show(0);
-      }
-      sync();
-    };
-
-    rotator.dataset.artActive = slides[0].dataset.artSlide;
-    toggle.addEventListener("click", () => setPaused(!paused));
-    reducedMotion.addEventListener("change", applyMotionPreference);
-    document.addEventListener("visibilitychange", sync);
-    applyMotionPreference();
+  // Proof band: a photo and a quote together, held longer than the art so the quote can be read
+  const proof = document.querySelector<HTMLElement>("[data-proof-rotator]");
+  const proofToggle = proof?.querySelector<HTMLButtonElement>("[data-rotator-toggle]");
+  if (proof && proofToggle) {
+    startRotator({
+      groups: [[...proof.querySelectorAll<HTMLElement>("[data-proof-photo]")], [...proof.querySelectorAll<HTMLElement>("[data-proof-quote]")]],
+      toggle: proofToggle,
+      name: "photos and quotes",
+      holdMs: 8000,
+    });
   }
 </script>
