@@ -1,4 +1,5 @@
 ---
+import { fitWidth } from "../../lib/images";
 import { Image, getImage } from "astro:assets";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import YearSwitcher from "../../components/YearSwitcher.astro";
@@ -97,7 +98,7 @@ const paragraphs = (text: string) => text.split(/\n\s*\n|\n/).map((p) => p.trim(
       <div class="bp-swipe min-[860px]:grid min-[860px]:grid-cols-3 gap-5" role="region" aria-label="Event photos" tabindex="0">
         {photos.map((photo, i) => (
           <figure class="m-0 min-w-0 flex flex-col gap-2" data-extra-photo={i >= PHOTOS_SHOWN ? "" : undefined}>
-            <Image src={photo.asset} alt={photo.alt} widths={[360, 560, 760]} sizes="(min-width: 860px) 30vw, 80vw" class="bp-photo block w-full aspect-[4/3] object-cover h-auto" />
+            <Image src={photo.asset} alt={photo.alt} widths={[360, 560, 760, 960]} sizes="(min-width: 860px) 30vw, 80vw" class="bp-photo block w-full aspect-[4/3] object-cover h-auto" />
             <figcaption class="flex flex-col gap-0.5 text-[15px] leading-[1.4]">
               <span>{photo.caption}</span>
               {photo.credit && <span class="text-[13px] bp-muted">Photo: {photo.credit}</span>}
@@ -216,7 +217,7 @@ const paragraphs = (text: string) => text.split(/\n\s*\n|\n/).map((p) => p.trim(
             {group.sponsors.map((sponsor) => {
               const logo = sponsorLogo(sponsor.logo);
               const inner = logo ? (
-                <Image src={logo} alt={sponsor.name} width={320} class="block w-full h-full object-contain" />
+                <Image src={logo} alt={sponsor.name} width={fitWidth(logo, 220, 110)} densities={[1, 2]} class="block w-full h-full object-contain" />
               ) : (
                 <span class="text-center text-base font-bold leading-snug text-[var(--bp-paper)]">{sponsor.name}</span>
               );

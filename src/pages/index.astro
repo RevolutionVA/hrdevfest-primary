@@ -1,4 +1,5 @@
 ---
+import { fitWidth } from "../lib/images";
 import { Image } from "astro:assets";
 import { getEntry } from "astro:content";
 import SiteLayout from "../layouts/SiteLayout.astro";
@@ -245,6 +246,8 @@ const leadClass = "m-0 max-w-[720px] text-lg leading-normal bp-muted";
                 {logo && (
                   <Image
                     src={logo}
+                    width={sponsor.showName ? (r === 0 ? fitWidth(logo, 56, 56) : fitWidth(logo, 40, 40)) : r === 0 ? fitWidth(logo, 300, 72) : fitWidth(logo, 220, 48)}
+                    densities={[1, 2]}
                     alt={sponsor.showName ? "" : sponsor.name}
                     class:list={[sponsor.showName ? (r === 0 ? "h-14 w-14" : "h-10 w-10") : r === 0 ? "max-h-[72px]" : "max-h-12", "h-full w-auto max-w-full object-contain"]}
                   />
