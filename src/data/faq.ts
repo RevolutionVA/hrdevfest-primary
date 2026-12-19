@@ -1,3 +1,5 @@
+import { REFUND_POLICY } from "./ticketPhases";
+
 export interface FaqItem {
   question: string;
   answer: string;
@@ -30,5 +32,22 @@ export const ticketFaqItems: FaqItem[] = [
   },
 ];
 
+// Eligibility and how to apply come with the scholarship form. Note: the Humanitix event page still says
+// "free tickets for students and veterans", applied for at hrdevfest.org.
+export const scholarshipFaq: FaqItem = {
+  question: "Are scholarships available?",
+  answer: "Yes. TECHEAD is our 2027 Scholarship Partner. The scholarship form is coming soon.",
+};
+
+export const refundFaq: FaqItem = {
+  question: "Can I get a refund?",
+  answer: REFUND_POLICY,
+};
+
 // Homepage FAQ
-export const faqItems: FaqItem[] = [...generalFaqItems, ...ticketFaqItems];
+export const faqItems: FaqItem[] = [
+  scholarshipFaq,
+  { question: "What does my ticket include?", answer: "Full-day admission, lunch, concession tickets and the post-event reception presented by Stigian Consulting." },
+  { question: "Is there a group discount?", answer: "Groups of 5 or more get 25% off General Admission ($37.50 a ticket), starting January 1." },
+  refundFaq,
+];

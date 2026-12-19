@@ -9,14 +9,14 @@ import bridgeTunnel from "../assets/landmark-cbbt.webp";
 import battleship from "../assets/landmark-battleship.webp";
 import { SPEAKER_NOMINATION_URL, TICKETS_URL } from "../data/links";
 import { OFFER_INCLUDES, offerOn } from "../data/ticketPhases";
-import { testimonials } from "../data/testimonials";
+import { PROOF_QUOTE_NAME, testimonials } from "../data/testimonials";
 
 /*
   Homepage nav, hero and proof band (the Neptune design).
   Columns stack under 1010px. The nav drops Testimonials under 1200px and About under 1010px so it stays one row.
   Under 860px the nav is the emblem and Tickets on one row,
   then Speakers, Venue, FAQ and Sponsor. Under 560px the ticket and updates buttons go full width.
-  The landmark art and the proof band each crossfade on a timer, with their own Pause button.
+  The landmark art and the proof band photos each crossfade on a timer, with their own Pause button.
 */
 
 // Proof band photos from the 2026 gallery, in the order they play. Alt text and credits come from the gallery.
@@ -41,14 +41,11 @@ const proofPhotos = PROOF_PHOTOS.map((file) => {
   return { asset, alt: entry.alt, credit: entry.credit };
 });
 
-// Proof band quotes: each testimonial's pull quote. Travis Webb's leads, as in the design, and the rest follow in testimonial order.
-const PROOF_LEAD = "Travis Webb";
-const pulled = testimonials.filter((t) => t.pullQuote);
-for (const t of pulled) {
-  if (!t.quote.includes(t.pullQuote!)) throw new Error(`${t.name}'s pull quote must be word for word from their quote`);
+// Proof band quote: Travis Webb's pull quote, the only place his testimonial shows. The other testimonials have cards further down.
+const proofQuote = testimonials.find((t) => t.name === PROOF_QUOTE_NAME);
+if (!proofQuote?.pullQuote || !proofQuote.quote.includes(proofQuote.pullQuote)) {
+  throw new Error(`${PROOF_QUOTE_NAME}'s pull quote must be word for word from their quote`);
 }
-const lead = Math.max(0, pulled.findIndex((t) => t.name === PROOF_LEAD));
-const proofQuotes = [...pulled.slice(lead), ...pulled.slice(0, lead)];
 
 // Captions for the landmark art, in the order it plays
 const artFigures = [
@@ -71,7 +68,6 @@ const offer = offerOn(new Date());
       </span>
     </a>
     <div class="flex flex-wrap items-center gap-x-5 max-[1010px]:gap-x-4 min-[1200px]:gap-x-7 max-[860px]:order-3 max-[860px]:basis-full max-[860px]:justify-between max-[860px]:gap-x-2" data-testid="hero-nav-links">
-      <a href="#about" class="bp-nav-link min-w-11 text-center py-[13px] text-[15px] font-semibold leading-[18px] max-[1010px]:hidden">About</a>
       <a href="#speakers" class="bp-nav-link min-w-11 text-center py-[13px] text-[15px] font-semibold leading-[18px]">Speakers</a>
       <a href="#venue" class="bp-nav-link min-w-11 text-center py-[13px] text-[15px] font-semibold leading-[18px]">Venue</a>
       <a href="#testimonials" class="bp-nav-link min-w-11 text-center py-[13px] text-[15px] font-semibold leading-[18px] max-[1200px]:hidden">Testimonials</a>
@@ -160,7 +156,7 @@ const offer = offerOn(new Date());
   </div>
 </section>
 
-<!-- Proof band: a 2026 photo and a past attendee's quote, which change together. Later photos load a step before they show. -->
+<!-- Proof band: rotating 2026 photos beside Travis Webb's quote. Later photos load a step before they show. -->
 <div class="flex flex-wrap items-center gap-x-[clamp(20px,3vw,44px)] gap-y-5 px-[clamp(16px,4vw,56px)] py-[clamp(16px,2.2vw,28px)] bg-[var(--bp-paper-deep)] border-t border-[var(--bp-line)]" data-proof-rotator data-testid="proof-band">
   <div class="flex-[1_1_260px] max-w-[320px] min-w-0 grid grid-cols-[minmax(0,1fr)]">
     {proofPhotos.map((photo, i) => (
@@ -175,20 +171,16 @@ const offer = offerOn(new Date());
   <div class="flex-[1_1_300px] min-w-0 flex flex-col gap-2.5">
     <div class="flex items-center justify-between gap-4">
       <p class="m-0 bp-mono uppercase text-[11px] tracking-[0.2em] leading-[1.4] bp-muted">From a past attendee</p>
-      <RotatorToggle name="photos and quotes" class="-my-3.5 -mr-2" />
+      <RotatorToggle name="photos" class="-my-3.5 -mr-2" />
     </div>
-    <div class="grid grid-cols-[minmax(0,1fr)]">
-      {proofQuotes.map((t, i) => (
-        <figure class:list={["hh-fade [grid-area:1/1] m-0 min-w-0 flex flex-col gap-2.5", { "is-active": i === 0 }]} data-proof-quote aria-hidden={i === 0 ? undefined : "true"}>
-          <blockquote class="m-0 max-w-[760px] text-[clamp(18px,1.7vw,24px)] font-semibold leading-[1.4]">
-            <p class="m-0">“{t.pullQuote}”</p>
-          </blockquote>
-          <figcaption class="bp-mono uppercase flex flex-wrap gap-x-3.5 text-xs tracking-[0.12em] leading-normal bp-muted">
-            <span class="text-[var(--bp-ink)]">{t.name}</span> {t.role && <span>{t.role}</span>}
-          </figcaption>
-        </figure>
-      ))}
-    </div>
+    <figure class="m-0 min-w-0 flex flex-col gap-2.5" data-proof-quote>
+      <blockquote class="m-0 max-w-[760px] text-[clamp(18px,1.7vw,24px)] font-semibold leading-[1.4]">
+        <p class="m-0">“{proofQuote.pullQuote}”</p>
+      </blockquote>
+      <figcaption class="bp-mono uppercase flex flex-wrap gap-x-3.5 text-xs tracking-[0.12em] leading-normal bp-muted">
+        <span class="text-[var(--bp-ink)]">{proofQuote.name}</span> {proofQuote.role && <span>{proofQuote.role}</span>}
+      </figcaption>
+    </figure>
   </div>
 </div>
 
@@ -232,16 +224,17 @@ const offer = offerOn(new Date());
   import { offerOn } from "../data/ticketPhases";
   import { startRotator } from "../scripts/rotator";
 
-  // The site is built ahead of time, so pick the sale phase again for today's date
-  const box = document.querySelector<HTMLElement>("[data-offer-box]");
-  if (box) {
-    const offer = offerOn(new Date());
-    box.dataset.phase = offer.phase;
-    box.querySelectorAll<HTMLElement>("[data-offer]").forEach((el) => {
-      const value = offer[el.dataset.offer as keyof typeof offer];
-      if (el.textContent !== value) el.textContent = value;
-    });
-  }
+  // The site is built ahead of time, so pick the sale phase again for today's date:
+  // the hero offer box, the closing ticket box and which set of ticket cards shows
+  const offer = offerOn(new Date());
+  document.querySelector<HTMLElement>("[data-offer-box]")?.setAttribute("data-phase", offer.phase);
+  document.querySelectorAll<HTMLElement>("[data-offer]").forEach((el) => {
+    const value = offer[el.dataset.offer as keyof typeof offer];
+    if (el.textContent !== value) el.textContent = value;
+  });
+  document.querySelectorAll<HTMLElement>("[data-ticket-phase]").forEach((el) => {
+    el.hidden = el.dataset.ticketPhase !== offer.phase;
+  });
 
   // Landmark art: hold each drawing for 6 seconds, then dissolve to the next.
   // The ship drifts right, bow first, while it shows, and Pause freezes it too.
@@ -280,14 +273,14 @@ const offer = offerOn(new Date());
     });
   }
 
-  // Proof band: a photo and a quote together, held longer than the art so the quote can be read
+  // Proof band photos, held longer than the art. Travis Webb's quote stays put beside them.
   const proof = document.querySelector<HTMLElement>("[data-proof-rotator]");
   const proofToggle = proof?.querySelector<HTMLButtonElement>("[data-rotator-toggle]");
   if (proof && proofToggle) {
     startRotator({
-      groups: [[...proof.querySelectorAll<HTMLElement>("[data-proof-photo]")], [...proof.querySelectorAll<HTMLElement>("[data-proof-quote]")]],
+      groups: [[...proof.querySelectorAll<HTMLElement>("[data-proof-photo]")]],
       toggle: proofToggle,
-      name: "photos and quotes",
+      name: "photos",
       holdMs: 8000,
     });
   }

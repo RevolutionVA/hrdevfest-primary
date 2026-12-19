@@ -70,9 +70,7 @@ test.describe("Site Navigation", () => {
   test("FAQ page names TECHEAD for scholarships and keeps Send a friend separate", async ({ page }) => {
     await page.goto("/faq");
     const scholarship = page.locator("dt", { hasText: "Are scholarships available?" }).locator("xpath=following-sibling::dd[1]");
-    await expect(scholarship).toContainText("TECHEAD, our 2027 Scholarship Partner, funds scholarships for students and veterans.");
-    await expect(scholarship).toContainText("Student and veteran tickets are $30 with a code.");
-    await expect(scholarship.getByRole("link", { name: "team@revolutionva.org" })).toHaveAttribute("href", "mailto:team@revolutionva.org");
+    await expect(scholarship).toContainText("TECHEAD is our 2027 Scholarship Partner. The scholarship form is coming soon.");
     await expect(scholarship).not.toContainText("Send a friend");
     const sendAFriend = page.locator("dt", { hasText: "What are Send a friend seats?" }).locator("xpath=following-sibling::dd[1]");
     await expect(sendAFriend).toContainText("separate from scholarships");
@@ -82,7 +80,7 @@ test.describe("Site Navigation", () => {
   test("FAQ page refund answer matches the homepage wording", async ({ page }) => {
     await page.goto("/faq");
     const refunds = page.locator("dt", { hasText: "Are tickets refundable or transferable?" }).locator("xpath=following-sibling::dd[1]");
-    await expect(refunds).toContainText("Ticket refunds are available through March 24, 2027. Humanitix booking fees are nonrefundable.");
+    await expect(refunds).toContainText("Ticket refunds are available through March 24, 2027. Humanitix adds a booking fee at checkout, and that fee is nonrefundable.");
     await expect(page.locator("body")).not.toContainText(/full refunds|can't be refunded/i);
   });
 

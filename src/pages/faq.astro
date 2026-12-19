@@ -10,7 +10,8 @@ import { Image } from "astro:assets";
 import logoWhite from "../assets/logo-white.png";
 import FooterBridge from "../components/FooterBridge.astro";
 import { SPEAKER_NOMINATION_URL, TICKETS_URL } from "../data/links";
-import { generalFaqItems, ticketFaqItems, type FaqItem } from "../data/faq";
+import { generalFaqItems, scholarshipFaq, ticketFaqItems, type FaqItem } from "../data/faq";
+import { REFUND_POLICY } from "../data/ticketPhases";
 import MenuBarBackdrop from "../components/MenuBarBackdrop.astro";
 
 interface FAQCategory {
@@ -29,16 +30,13 @@ const faqData: FAQCategory[] = [
       ...ticketFaqItems,
       {
         question: "Are tickets refundable or transferable?",
-        answer: "Ticket refunds are available through March 24, 2027. Humanitix booking fees are nonrefundable. After March 24, you can still transfer your ticket to someone else from your Humanitix confirmation email."
+        answer: `${REFUND_POLICY} After March 24, you can still transfer your ticket to someone else from your Humanitix confirmation email.`
       },
       {
         question: "Can my employer pay by invoice?",
         answer: "Yes, for 10 or more tickets. Email team@revolutionva.org to set it up."
       },
-      {
-        question: "Are scholarships available?",
-        answer: "Yes. TECHEAD, our 2027 Scholarship Partner, funds scholarships for students and veterans. Student and veteran tickets are $30 with a code. To ask for a scholarship or a code, email <a href='mailto:team@revolutionva.org' class='bp-link'>team@revolutionva.org</a>."
-      },
+      scholarshipFaq,
       {
         question: "What are Send a friend seats?",
         answer: "We give away Send a friend seats by lottery when space allows. The lottery is separate from scholarships. The entry form opens in early 2027 and closes the week before the event. We draw winners the week of the event. Seats depend on space, so buy a ticket if you can."

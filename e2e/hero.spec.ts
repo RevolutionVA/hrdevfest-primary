@@ -76,8 +76,8 @@ test.describe("Homepage hero layout", () => {
 
   for (const { width, links } of [
     { width: 900, links: ["Speakers", "Venue", "Past years", "FAQ", "Sponsor"] },
-    { width: 1100, links: ["About", "Speakers", "Venue", "Past years", "FAQ", "Sponsor"] },
-    { width: 1280, links: ["About", "Speakers", "Venue", "Testimonials", "Past years", "FAQ", "Sponsor"] },
+    { width: 1100, links: ["Speakers", "Venue", "Past years", "FAQ", "Sponsor"] },
+    { width: 1280, links: ["Speakers", "Venue", "Testimonials", "Past years", "FAQ", "Sponsor"] },
   ]) {
     test(`at ${width}px the nav is one row`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -104,8 +104,8 @@ test.describe("Homepage hero layout", () => {
       hero.getByRole("heading", { level: 1 }),
       hero.locator("time"),
       hero.getByText("Zeiders American Dream Theater, Virginia Beach"),
-      hero.locator('[data-offer="price"]'),
-      hero.locator('[data-offer="cta"]'),
+      page.getByTestId("offer-box").locator('[data-offer="price"]'),
+      page.getByTestId("offer-box").locator('[data-offer="cta"]'),
     ]) {
       await expect(locator).toBeInViewport({ ratio: 1 });
     }
@@ -116,7 +116,7 @@ test.describe("Homepage hero layout", () => {
     await page.setViewportSize({ width: 390, height: 664 });
     await page.goto("/");
     const box = (await page.getByTestId("offer-box").boundingBox())!;
-    const cta = (await page.locator('[data-offer="cta"]').boundingBox())!;
+    const cta = (await page.getByTestId("offer-box").locator('[data-offer="cta"]').boundingBox())!;
     expect(cta.width).toBeGreaterThan(box.width * 0.85);
     const updates = (await page.locator(".hero-section").getByRole("link", { name: "Get event updates" }).boundingBox())!;
     expect(Math.round(updates.width)).toBe(Math.round(box.width));
@@ -194,13 +194,12 @@ test.describe("Homepage landmark art", () => {
     const art = await open(page);
     const toggle = art.getByRole("button", { name: "Pause landmark art" });
     await expect(toggle).toBeVisible();
-    await expect(toggle).toHaveText("Pause");
 
     await page.clock.runFor(6000);
     await expectShowing(art, "bridge-tunnel");
     await toggle.click();
     const play = art.getByRole("button", { name: "Play landmark art" });
-    await expect(play).toHaveText("Play");
+    await expect(play).toBeVisible();
     await page.clock.runFor(30000);
     await expectShowing(art, "bridge-tunnel");
 
@@ -291,13 +290,13 @@ test.describe("Homepage proof band", () => {
       })
     );
 
-  const expectStep = async (band: ReturnType<Page["getByTestId"]>, photo: number, quote: number) => {
+  const expectStep = async (band: ReturnType<Page["getByTestId"]>, photo: number) => {
     await expect(band.locator("[data-proof-photo]").nth(photo)).toHaveClass(/is-active/);
     await expect(band.locator(".is-active[data-proof-photo]")).toHaveCount(1);
-    await expect(band.locator("[data-proof-quote]").nth(quote)).toHaveClass(/is-active/);
-    await expect(band.locator(".is-active[data-proof-quote]")).toHaveCount(1);
     await expect(band.locator("[data-proof-photo]:not([aria-hidden])")).toHaveCount(1);
-    await expect(band.locator("[data-proof-quote]:not([aria-hidden])")).toHaveCount(1);
+    // Travis Webb's quote never changes
+    await expect(band.locator("[data-proof-quote]")).toHaveCount(1);
+    await expect(band.locator("[data-proof-quote]")).toContainText("Travis Webb");
   };
 
   test("starts on a full-house photo and Travis Webb's quote", async ({ page }) => {
@@ -307,7 +306,7 @@ test.describe("Homepage proof band", () => {
     await expect(photo).toBeVisible();
     await expect(photo).toHaveAttribute("alt", /auditorium/);
     expect(await photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-    const quote = band.locator(".is-active[data-proof-quote]");
+    const quote = band.locator("[data-proof-quote]");
     await expect(band.locator(".is-active[data-proof-photo]")).toContainText("DevFest 2026 · Photo: Linda Nichols");
     await expect(quote).toContainText("“Hampton Roads DevFest is the center of the tech universe for this area.”");
     await expect(quote).toContainText("Travis Webb");
@@ -315,7 +314,7 @@ test.describe("Homepage proof band", () => {
     await expect(band).not.toContainText(/placeholder|\[year\]|\[credit\]/i);
   });
 
-  test("every photo has alt text and a credit, and every quote is word for word from its testimonial", async ({ page }) => {
+  test("every photo has alt text and a credit, and the quote is Travis Webb's, word for word", async ({ page }) => {
     await page.goto("/");
     const band = page.getByTestId("proof-band");
     const photos = band.locator("[data-proof-photo]");
@@ -325,58 +324,51 @@ test.describe("Homepage proof band", () => {
       await expect(figure.locator("figcaption")).toHaveText(/^DevFest 2026 · Photo: \S/);
     }
 
-    const quotes = band.locator("[data-proof-quote]");
-    const pulled = testimonials.filter((t) => t.pullQuote);
-    await expect(quotes).toHaveCount(pulled.length);
-    const names = await quotes.locator("figcaption span:first-child").allTextContents();
-    expect(names[0]).toBe("Travis Webb");
-    expect([...names].sort()).toEqual(pulled.map((t) => t.name).sort());
-    for (const [i, name] of names.entries()) {
-      const t = testimonials.find((t) => t.name === name)!;
-      expect(t.quote).toContain(t.pullQuote!);
-      await expect(quotes.nth(i).locator("blockquote")).toHaveText(`“${t.pullQuote}”`);
-    }
+    const quote = band.locator("[data-proof-quote]");
+    await expect(quote).toHaveCount(1);
+    const travis = testimonials.find((t) => t.name === "Travis Webb")!;
+    expect(travis.quote).toContain(travis.pullQuote!);
+    await expect(quote.locator("blockquote")).toHaveText(`“${travis.pullQuote}”`);
   });
 
-  test("changes the photo and the quote together every 8 seconds", async ({ page }) => {
+  test("changes the photo every 8 seconds and keeps Travis Webb's quote", async ({ page }) => {
     const band = await open(page);
-    await expectStep(band, 0, 0);
+    await expectStep(band, 0);
     await nextPhotoLoaded(page);
     await page.clock.runFor(7900);
-    await expectStep(band, 0, 0);
+    await expectStep(band, 0);
     await page.clock.runFor(100);
-    await expectStep(band, 1, 1);
+    await expectStep(band, 1);
     for (let step = 2; step <= 8; step++) {
       await nextPhotoLoaded(page);
       await page.clock.runFor(8000);
-      await expectStep(band, step % 8, step % 4);
+      await expectStep(band, step % 8);
     }
   });
 
-  test("Pause holds the photo and the quote, and Play resumes", async ({ page }) => {
+  test("Pause holds the photo, and Play resumes", async ({ page }) => {
     const band = await open(page);
-    const pause = band.getByRole("button", { name: "Pause photos and quotes" });
+    const pause = band.getByRole("button", { name: "Pause photos" });
     await expect(pause).toBeVisible();
-    await expect(pause).toHaveText("Pause");
     await nextPhotoLoaded(page);
     await page.clock.runFor(4000);
     await pause.click();
-    await expect(band.getByRole("button", { name: "Play photos and quotes" })).toHaveText("Play");
+    await expect(band.getByRole("button", { name: "Play photos" })).toBeVisible();
     await page.clock.runFor(30000);
-    await expectStep(band, 0, 0);
-    await band.getByRole("button", { name: "Play photos and quotes" }).click();
+    await expectStep(band, 0);
+    await band.getByRole("button", { name: "Play photos" }).click();
     await page.clock.runFor(3900);
-    await expectStep(band, 0, 0);
+    await expectStep(band, 0);
     await page.clock.runFor(100);
-    await expectStep(band, 1, 1);
+    await expectStep(band, 1);
   });
 
-  test("with reduced motion it stays on the first photo and quote and loads no others", async ({ page }) => {
+  test("with reduced motion it stays on the first photo and loads no others", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     const band = await open(page);
     await expect(band.getByRole("button")).toBeHidden();
     await page.clock.runFor(30000);
-    await expectStep(band, 0, 0);
+    await expectStep(band, 0);
     await expect(band.locator("[data-proof-photo][hidden]")).toHaveCount(7);
   });
 
@@ -384,7 +376,7 @@ test.describe("Homepage proof band", () => {
     test(`keeps its height as it changes at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       const band = await open(page);
-      const toggle = band.getByRole("button", { name: "Pause photos and quotes" });
+      const toggle = band.getByRole("button", { name: "Pause photos" });
       const box = (await toggle.boundingBox())!;
       expect(box.width).toBeGreaterThanOrEqual(44);
       expect(box.height).toBeGreaterThanOrEqual(44);
@@ -393,7 +385,7 @@ test.describe("Homepage proof band", () => {
       for (let step = 1; step < 8; step++) {
         await nextPhotoLoaded(page);
         await page.clock.runFor(8000);
-        await expectStep(band, step, step % 4);
+        await expectStep(band, step);
         expect((await band.boundingBox())!.height, `step ${step}`).toBe(height);
       }
     });

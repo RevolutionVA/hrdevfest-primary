@@ -1,6 +1,6 @@
-// 2027 ticket sale phases for the homepage hero offer box. One record per phase, chosen by today's
-// date in Eastern time. The hero renders the build-day phase, then the browser re-picks it on load,
-// because the site only rebuilds when code changes.
+// 2027 ticket sale phases. One record per phase, chosen by today's date in Eastern time, drives the hero
+// offer box, the ticket cards and the closing ticket box. The page renders the build-day phase, then the
+// browser re-picks it on load, because the site only rebuilds when code changes.
 // Dates match the Humanitix setup (checked Dec 19, 2026): Early Bird ends Dec 31 11:59pm ET,
 // General Admission runs Jan 1 to Apr 16, Last Minute starts Apr 17 12:00am ET.
 
@@ -98,6 +98,8 @@ export interface Offer {
   terms: string;
   cta: string;
   note: string;
+  /** The closing ticket box's line under the price, as in "Early Bird, through Dec 31, 2026, plus booking fee" */
+  line: string;
 }
 
 /** Everything the offer box shows on a given day. */
@@ -111,5 +113,40 @@ export function offerOn(now: Date): Offer {
     terms: phase.terms,
     cta: phase.cta,
     note: phase.note,
+    line: `${phase.name}, ${phase.terms}`,
   };
 }
+
+// Ticket cards. Each phase shows the tiers that matter then; only tiers on sale get a button.
+export type TicketTierId = TicketPhaseId | "vip";
+
+export interface TicketCard {
+  tier: TicketTierId;
+  name: string;
+  price: string;
+  blurb: string;
+  tag: string;
+  /** Button label. Empty when the tier is not on sale yet. */
+  cta: string;
+}
+
+const tiers: Record<TicketTierId, Pick<TicketCard, "tier" | "name" | "price" | "blurb">> = {
+  "early-bird": { tier: "early-bird", name: "Early Bird", price: "$35", blurb: "Our lowest price. Includes two concession tickets." },
+  "general-admission": { tier: "general-admission", name: "General Admission", price: "$50", blurb: "The standard ticket. Includes two concession tickets." },
+  vip: { tier: "vip", name: "VIP", price: "$100", blurb: "Adds reserved seating, a VIP badge, five concession tickets and a thank-you gift." },
+  "last-minute": { tier: "last-minute", name: "Last Minute", price: "$100", blurb: "Final-week pricing. Includes two concession tickets." },
+};
+
+const onSale = (tier: TicketTierId, tag: string, cta: string): TicketCard => ({ ...tiers[tier], tag, cta });
+const notYet = (tier: TicketTierId, tag: string): TicketCard => ({ ...tiers[tier], tag, cta: "" });
+
+export const ticketCardsByPhase: Record<TicketPhaseId, TicketCard[]> = {
+  "early-bird": [onSale("early-bird", "On sale through Dec 31", "Get Early Bird"), notYet("general-admission", "On sale Jan 1"), onSale("vip", "On sale now", "Get VIP")],
+  "general-admission": [onSale("general-admission", "On sale now", "Get tickets"), onSale("vip", "On sale now", "Get VIP"), notYet("last-minute", "From Apr 17")],
+  "last-minute": [onSale("last-minute", "On sale now", "Get tickets"), onSale("vip", "On sale now", "Get VIP")],
+};
+
+export const GROUP_DISCOUNT = "Bringing your team? Groups of 5 or more get 25% off General Admission ($37.50 a ticket), starting January 1.";
+
+// The one refund sentence, used everywhere refunds come up
+export const REFUND_POLICY = "Ticket refunds are available through March 24, 2027. Humanitix adds a booking fee at checkout, and that fee is nonrefundable.";

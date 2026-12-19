@@ -1,6 +1,10 @@
 import { test, expect, HUMANITIX_URL, HUMANITIX_POPUP_SCRIPT_URL } from "./test";
 
-const INCLUDES = "full-day admission, lunch, concession tickets, and the post-event reception presented by Stigian Consulting";
+const INCLUDES = "full-day admission, lunch, concession tickets and the post-event reception presented by Stigian Consulting";
+const REFUND = "Ticket refunds are available through March 24, 2027. Humanitix adds a booking fee at checkout, and that fee is nonrefundable.";
+
+// Freeze the visitor's date so the sale-phase script shows a known phase
+const at = (iso: string) => new Date(iso).getTime();
 
 test.describe("Homepage", () => {
   test.beforeEach(async ({ page }) => {
@@ -20,12 +24,17 @@ test.describe("Homepage", () => {
     await expect(hero.getByText("Zeiders American Dream Theater, Virginia Beach")).toBeVisible();
   });
 
-  test("shows the confirmed 2027 venue", async ({ page }) => {
+  test("Plan your day has venue, parking, food and tentative times beside the map", async ({ page }) => {
     const venue = page.locator("#venue");
-    await expect(venue.getByText("Zeiders American Dream Theater")).toBeVisible();
-    await expect(
-      venue.getByText("Our confirmed venue for Hampton Roads DevFest 2027.")
-    ).toBeVisible();
+    await expect(venue.getByRole("heading", { level: 2, name: "Plan your day" })).toBeVisible();
+    const grid = venue.getByTestId("plan-your-day");
+    await expect(grid.getByRole("heading", { level: 3 })).toHaveText(["Venue", "Parking", "Food and reception", "Times"]);
+    await expect(grid).toContainText("Zeiders American Dream Theater");
+    await expect(grid).toContainText("4509 Commerce Street");
+    await expect(grid.getByRole("link", { name: "parking guide" })).toHaveAttribute("href", "/parking");
+    await expect(grid).toContainText("Tentative until the schedule is published.");
+    await expect(venue.locator('iframe[title="Map of Zeiders American Dream Theater"]')).toHaveCount(1);
+    await expect(venue.getByRole("link", { name: "More in the full FAQ" })).toHaveAttribute("href", "/faq");
   });
 
   test("hero ticket button points to the Humanitix popup URL", async ({ page }) => {
@@ -61,50 +70,75 @@ test.describe("Homepage", () => {
     }
   });
 
-  test("tickets section shows three tiers with prices and what is included", async ({ page }) => {
-    const section = page.locator("#tickets");
-    await expect(section.getByRole("heading", { level: 2, name: "Tickets" })).toBeVisible();
-    await expect(section).toContainText(INCLUDES);
+  for (const { phase, now, cards } of [
+    {
+      phase: "Early Bird",
+      now: "2026-12-19T12:00:00-05:00",
+      cards: [
+        { id: "early-bird", tag: "On sale through Dec 31", price: "$35", cta: "Get Early Bird" },
+        { id: "general-admission", tag: "On sale Jan 1", price: "$50", cta: "" },
+        { id: "vip", tag: "On sale now", price: "$100", cta: "Get VIP" },
+      ],
+    },
+    {
+      phase: "General Admission",
+      now: "2027-02-01T12:00:00-05:00",
+      cards: [
+        { id: "general-admission", tag: "On sale now", price: "$50", cta: "Get tickets" },
+        { id: "vip", tag: "On sale now", price: "$100", cta: "Get VIP" },
+        { id: "last-minute", tag: "From Apr 17", price: "$100", cta: "" },
+      ],
+    },
+    {
+      phase: "Last Minute",
+      now: "2027-04-18T12:00:00-04:00",
+      cards: [
+        { id: "last-minute", tag: "On sale now", price: "$100", cta: "Get tickets" },
+        { id: "vip", tag: "On sale now", price: "$100", cta: "Get VIP" },
+      ],
+    },
+  ]) {
+    test(`in the ${phase} phase the ticket cards show the tiers that matter, with buttons only on sale`, async ({ page }) => {
+      await page.clock.setFixedTime(at(now));
+      await page.goto("/");
+      const section = page.locator("#tickets");
+      await expect(section.getByRole("heading", { level: 2, name: "Tickets" })).toBeVisible();
+      await expect(section).toContainText(INCLUDES);
+      const list = section.locator("[data-ticket-phase]:visible");
+      await expect(list).toHaveCount(1);
+      await expect(list.getByRole("listitem")).toHaveCount(cards.length);
+      for (const [i, card] of cards.entries()) {
+        const item = list.getByRole("listitem").nth(i);
+        await expect(item).toHaveAttribute("data-testid", `ticket-${card.id}`);
+        await expect(item).toContainText(card.tag);
+        await expect(item).toContainText(card.price);
+        if (card.cta) {
+          await expect(item.getByRole("link", { name: card.cta, exact: true })).toHaveAttribute("href", HUMANITIX_URL);
+          await expect(item).toHaveAttribute("data-on-sale", "");
+        } else {
+          await expect(item.getByRole("link")).toHaveCount(0);
+          await expect(item).not.toHaveAttribute("data-on-sale");
+        }
+      }
+    });
+  }
 
-    const early = section.getByTestId("ticket-early-bird");
-    await expect(early).toContainText("$35");
-    await expect(early).toContainText("December 31");
-    await expect(early).toContainText("two concession tickets");
-    await expect(early.getByRole("link", { name: "Get Early Bird" })).toHaveAttribute("href", HUMANITIX_URL);
-
-    const general = section.getByTestId("ticket-general-admission");
-    await expect(general).toContainText("$50");
-    await expect(general).toContainText("January 1");
-    await expect(general).toContainText("two concession tickets");
-    await expect(general.getByRole("link")).toHaveCount(0);
-
-    const vip = section.getByTestId("ticket-vip");
-    await expect(vip).toContainText("$100");
-    await expect(vip).toContainText("reserved seating");
-    await expect(vip).toContainText("VIP badge");
-    await expect(vip).toContainText("five concession tickets");
-    await expect(vip).toContainText("a thank-you gift");
-    await expect(vip.getByRole("link", { name: "Get VIP" })).toHaveAttribute("href", HUMANITIX_URL);
-
-    await expect(section.getByTestId("ticket-tiers").getByRole("listitem")).toHaveCount(3);
+  test("Early Bird ticket cards show concession counts and leave out caps, Last Minute and dashes", async ({ page }) => {
+    await page.clock.setFixedTime(at("2026-12-19T12:00:00-05:00"));
+    await page.goto("/");
+    const list = page.locator("#tickets [data-ticket-phase]:visible");
+    await expect(list.getByTestId("ticket-early-bird")).toContainText("two concession tickets");
+    await expect(list.getByTestId("ticket-general-admission")).toContainText("two concession tickets");
+    await expect(list.getByTestId("ticket-vip")).toContainText("five concession tickets");
+    await expect(list).not.toContainText(/last minute/i);
+    await expect(list).not.toContainText(/remaining|sold out|limited|only \d+/i);
+    await expect(page.locator("#tickets")).not.toContainText("—");
   });
 
-  test("tickets section shows concession counts and leaves out caps, Last Minute and dashes", async ({ page }) => {
-    const section = page.locator("#tickets");
-    await expect(section.getByTestId("ticket-early-bird")).toContainText("two concession tickets");
-    await expect(section.getByTestId("ticket-general-admission")).toContainText("two concession tickets");
-    await expect(section.getByTestId("ticket-vip")).toContainText("five concession tickets");
-    await expect(section).not.toContainText(/last minute/i);
-    await expect(section).not.toContainText(/remaining|sold out|limited|only \d+/i);
-    await expect(section).not.toContainText("—");
-  });
-
-  test("tickets section states the refund deadline and that booking fees are nonrefundable", async ({ page }) => {
-    const section = page.locator("#tickets");
-    await expect(section).toContainText(
-      "Ticket refunds are available through March 24, 2027. Humanitix booking fees are nonrefundable."
-    );
-    await expect(page.locator("body")).not.toContainText(/full refunds/i);
+  test("the refund sentence is the same everywhere it appears", async ({ page }) => {
+    await expect(page.locator("#tickets")).toContainText(REFUND);
+    await expect(page.locator("#faq")).toContainText(REFUND);
+    await expect(page.locator("body")).not.toContainText(/full refunds|booking fees are nonrefundable/i);
   });
 
   test("tickets section shows the group discount", async ({ page }) => {
@@ -127,43 +161,55 @@ test.describe("Homepage", () => {
     );
   });
 
-  test("homepage FAQ says the ticket includes the reception and lists the ticket types", async ({ page }) => {
+  test("homepage FAQ is an accordion of scholarship, ticket, group and refund answers", async ({ page }) => {
     const faq = page.locator("#faq");
-    await expect(faq).toContainText(
-      "Your ticket includes full-day conference admission, lunch, concession tickets, and the post-event reception presented by Stigian Consulting."
-    );
-    await expect(faq).toContainText("VIP is $100");
-    await expect(faq).toContainText("two concession tickets");
-    await expect(faq).toContainText("five concession tickets");
-    await expect(faq).toContainText("Is there a group discount?");
-    await expect(faq).toContainText("Groups of 5 or more get 25% off General Admission, $37.50 a ticket, starting January 1.");
+    const items = faq.locator("details");
+    await expect(items.locator("summary")).toHaveText([
+      "Are scholarships available?",
+      "What does my ticket include?",
+      "Is there a group discount?",
+      "Can I get a refund?",
+    ]);
+    await expect(items.first()).toHaveAttribute("open", "");
+    await expect(items.first()).toContainText("TECHEAD is our 2027 Scholarship Partner.");
+    await expect(items.first()).toContainText("The scholarship form is coming soon.");
+    await items.nth(1).locator("summary").click();
+    await expect(items.nth(1)).toContainText("post-event reception presented by Stigian Consulting");
+    await expect(faq.getByRole("link", { name: "More FAQ" })).toHaveAttribute("href", "/faq");
   });
 
-  test("updates signup is demoted but keeps its Bento endpoint and fields", async ({ page }) => {
+  test("closing band signup keeps its Bento endpoint, with labels above the inputs", async ({ page }) => {
     const signup = page.locator("#signup");
-    await expect(signup.getByRole("heading", { name: "Get speaker and event updates" })).toBeVisible();
-    await expect(signup).not.toContainText(/tickets go on sale/i);
-    await expect(signup).not.toContainText("Be first to know");
+    await expect(signup.getByRole("heading", { name: "Not ready yet? Get event updates" })).toBeVisible();
     const form = signup.locator("form");
     await expect(form).toHaveAttribute(
       "action",
       "https://track.bentonow.com/forms/57d9b8196b2b704a30da5ac245bf2cfe/$subscribeHRDevFest?hardened=true"
     );
-    await expect(form.locator('input[name="email"]')).toHaveCount(1);
-    await expect(form.locator('input[name="fields_first_name"]')).toHaveCount(1);
-    await expect(form.locator('input[name="fields_last_name"]')).toHaveCount(1);
+    for (const [label, name] of [["First name (optional)", "fields_first_name"], ["Last name (optional)", "fields_last_name"], ["Email", "email"]]) {
+      const input = signup.getByLabel(label, { exact: true });
+      await expect(input).toHaveAttribute("name", name);
+      const labelBox = (await signup.getByText(label, { exact: true }).boundingBox())!;
+      expect(labelBox.y).toBeLessThan((await input.boundingBox())!.y);
+    }
+    await expect(form.getByRole("button", { name: "Join the list" })).toBeVisible();
     // The tickets section comes before the signup form
     const tickets = (await page.locator("#tickets").boundingBox())!;
-    const box = (await signup.boundingBox())!;
-    expect(tickets.y).toBeLessThan(box.y);
+    expect(tickets.y).toBeLessThan((await signup.boundingBox())!.y);
   });
 
-  test("closing CTA is Get Tickets and the About copy no longer asks for sign-ups", async ({ page }) => {
-    await expect(page.locator("#event-date").getByRole("link", { name: "Get Tickets" })).toHaveAttribute("href", HUMANITIX_URL);
-    await expect(page.locator("#about")).not.toContainText("Sign up");
-    await expect(page.locator("#about")).toContainText("Tickets are on sale now.");
-    const description = await page.locator('meta[name="description"]').getAttribute("content");
-    expect(description).not.toMatch(/sign up/i);
+  test("Ready now box shows the current price and ticket button, with one Add to calendar line on the page", async ({ page }) => {
+    await page.clock.setFixedTime(at("2027-02-01T12:00:00-05:00"));
+    await page.goto("/");
+    const ready = page.getByTestId("ready-now");
+    await expect(ready.getByRole("heading", { name: "Ready now?" })).toBeVisible();
+    await expect(ready).toContainText("Fri, April 23, 2027 at Zeiders American Dream Theater, Virginia Beach.");
+    await expect(ready.locator('[data-offer="price"]')).toHaveText("$50");
+    await expect(ready.locator('[data-offer="line"]')).toHaveText("General Admission, plus booking fee");
+    await expect(ready.getByRole("link", { name: "Get tickets" })).toHaveAttribute("href", HUMANITIX_URL);
+    await expect(page.getByText("Add to calendar:")).toHaveCount(1);
+    await expect(page.locator("#about")).toHaveCount(0);
+    await expect(page.locator("#event-date")).toHaveCount(0);
   });
 
   test("2027 sponsors heading sits over the logos", async ({ page }) => {
@@ -173,16 +219,16 @@ test.describe("Homepage", () => {
     await expect(page.getByRole("heading", { name: "Sponsor DevFest 2027" })).toHaveCount(0);
   });
 
-  test("Become a sponsor band has the primary prospectus button, a reach line and the 2026 link", async ({ page }) => {
+  test("Become a sponsor box has an outlined prospectus button, a reach line and the 2026 link", async ({ page }) => {
     const band = page.getByTestId("become-a-sponsor");
     await expect(band.getByRole("heading", { name: "Become a sponsor" })).toBeVisible();
     const button = band.getByRole("link", { name: "View the prospectus" });
     await expect(button).toHaveAttribute("href", "/sponsor");
-    await expect(button).toHaveClass(/btn-primary/);
+    await expect(button).toHaveClass(/btn-secondary/);
     await expect(band).toContainText(
       "Put your company in front of the developers and tech professionals building in Hampton Roads."
     );
-    await expect(band.getByRole("link", { name: /See our 2026 sponsors/ })).toHaveAttribute("href", "/2026#sponsors");
+    await expect(band.getByRole("link", { name: "See our 2026 sponsors" })).toHaveAttribute("href", "/2026#sponsors");
     await expect(band.getByRole("link")).toHaveCount(2);
     await expect(band).not.toContainText("—");
   });
@@ -191,99 +237,45 @@ test.describe("Homepage", () => {
     await expect(page.locator("#sponsors")).not.toContainText("Sponsors make DevFest possible");
   });
 
-  test("sponsor tiles are capped cards, not full-width slabs", async ({ page }) => {
-    await page.setViewportSize({ width: 700, height: 900 });
-    const section = await page.locator("#sponsors > div").boundingBox();
-    const cards = page.getByTestId("sponsor-card");
-    await expect(cards.first()).toBeVisible();
-    for (const card of await cards.all()) {
-      const box = (await card.boundingBox())!;
-      expect(box.width).toBeLessThanOrEqual(320);
-    }
-    // Two cards and the gap fit across the section, so a shared tier with more sponsors wraps into a row.
-    // Presenting and Main Stage are single exclusive slots, so they never need a second card.
-    const sharedCards = page.locator('#sponsors [data-tier]:not([data-tier="presenting"]):not([data-tier="main-stage"])').getByTestId("sponsor-card");
-    for (const card of await sharedCards.all()) {
-      const box = (await card.boundingBox())!;
-      expect(box.width * 2 + 16).toBeLessThanOrEqual(section!.width);
-    }
+  test("sponsors are two large tiles, then one row of five", async ({ page, isMobile }) => {
+    test.skip(isMobile, "desktop layout only");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const tops = async (selector: string) =>
+      Promise.all((await page.locator(selector).all()).map(async (l) => Math.round((await l.boundingBox())!.y)));
+    const lead = await tops('#sponsors [data-tier="main-stage"], #sponsors [data-tier="reception-partner"]');
+    expect(lead).toHaveLength(2);
+    expect(new Set(lead).size).toBe(1);
+    const rest = await tops('#sponsors [data-tier]:not([data-tier="main-stage"]):not([data-tier="reception-partner"])');
+    expect(rest).toHaveLength(5);
+    expect(new Set(rest).size).toBe(1);
+    expect(rest[0]).toBeGreaterThan(lead[0]);
   });
 
   test("lists the 2027 sponsors by tier", async ({ page }) => {
     const sponsors = page.locator("#sponsors");
-    const mainStage = sponsors.locator('[data-tier="main-stage"]');
-    await expect(mainStage.getByRole("heading", { level: 3, name: "Main Stage Sponsor" })).toBeVisible();
-    const issuetrak = mainStage.getByRole("link", { name: "Issuetrak", exact: true });
-    await expect(issuetrak).toHaveAttribute("href", "https://www.issuetrak.com/");
-    await expect(issuetrak.locator("img")).toBeVisible();
-
-    const reception = sponsors.locator('[data-tier="reception-partner"]');
-    const receptionLabel = reception.getByRole("heading", { level: 3, name: "Post-Event Reception Partner" });
-    await expect(receptionLabel).toBeVisible();
-    await expect(receptionLabel).toHaveClass(/bp-tier-label/);
-    await expect(reception.getByRole("link", { name: "Stigian Consulting", exact: true })).toHaveAttribute(
-      "href",
-      "https://stigian.com/"
-    );
-    await expect(reception.getByText("DevFest Reception presented by Stigian Consulting")).toBeVisible();
-
-    const featured = sponsors.locator('[data-tier="featured"]');
-    await expect(featured.getByRole("heading", { level: 3, name: "Featured Sponsor" })).toBeVisible();
-    const landstats = featured.getByRole("link", { name: "Landstats", exact: true });
-    await expect(landstats).toHaveAttribute("href", "https://www.landstats.com/");
-    await expect(landstats.locator("img")).toBeVisible();
-    const marathon = featured.getByRole("link", { name: "Marathon Consulting", exact: true });
-    await expect(marathon).toHaveAttribute("href", "https://marathonus.com/");
-    await expect(marathon.locator("img")).toBeVisible();
-
-    const scholarship = sponsors.locator('[data-tier="scholarship-partner"]');
-    await expect(scholarship.getByRole("heading", { level: 3, name: "Scholarship Partner" })).toBeVisible();
-    await expect(scholarship.getByRole("link", { name: "TECHEAD", exact: true })).toHaveAttribute(
-      "href",
-      "https://www.techead.com"
-    );
-    await expect(scholarship.locator("img")).toBeVisible();
-
-    const community = sponsors.locator('[data-tier="community"]');
-    await expect(community.getByRole("heading", { level: 3, name: "Community Sponsor" })).toBeVisible();
-    await expect(community.getByRole("link", { name: "Swift Kick", exact: true })).toHaveAttribute(
-      "href",
-      "https://consultwithgriff.com"
-    );
-    await expect(community.locator("img")).toBeVisible();
-
-    const media = sponsors.locator('[data-tier="media-sponsor"]');
-    await expect(media.getByRole("heading", { level: 3, name: "Media Sponsor" })).toBeVisible();
-    await expect(media.getByRole("link", { name: "Hampton Roads VEIN Magazine", exact: true })).toHaveAttribute(
-      "href",
-      "https://veinmag.wixsite.com/hrvein"
-    );
-    await expect(media.locator("img")).toBeVisible();
-
-    await expect(sponsors.locator("[data-tier]")).toHaveCount(6);
-  });
-
-  test("tier labels are larger and in full ink, not the small muted label", async ({ page }) => {
-    const label = page.locator("#sponsors .bp-tier-label").first();
-    const style = await label.evaluate((el) => {
-      const cs = getComputedStyle(el);
-      return { size: parseFloat(cs.fontSize), weight: Number(cs.fontWeight), color: cs.color };
-    });
-    expect(style.size).toBeGreaterThan(12);
-    expect(style.weight).toBeGreaterThanOrEqual(700);
-    expect(style.color).toBe("rgb(244, 248, 252)");
-  });
-
-  test("Reception and Featured sit side by side on desktop and stack on phones", async ({ page, isMobile }) => {
-    const reception = await page.locator('#sponsors [data-tier="reception-partner"]').boundingBox();
-    const featured = await page.locator('#sponsors [data-tier="featured"]').boundingBox();
-    if (isMobile) {
-      expect(featured!.y).toBeGreaterThan(reception!.y + reception!.height - 1);
-    } else {
-      expect(Math.abs(featured!.y - reception!.y)).toBeLessThan(2);
-      expect(featured!.x).toBeGreaterThan(reception!.x + reception!.width - 1);
+    for (const [tier, label, name, href] of [
+      ["main-stage", "Main Stage Sponsor", "Issuetrak", "https://www.issuetrak.com/"],
+      ["reception-partner", "Post-Event Reception Partner", "Stigian Consulting", "https://stigian.com/"],
+      ["scholarship-partner", "Scholarship Partner", "TECHEAD", "https://www.techead.com"],
+      ["community", "Community Sponsor", "Swift Kick", "https://consultwithgriff.com"],
+      ["media-sponsor", "Media Sponsor", "Hampton Roads VEIN Magazine", "https://veinmag.wixsite.com/hrvein"],
+    ]) {
+      const card = sponsors.locator(`[data-tier="${tier}"]`);
+      await expect(card).toContainText(label);
+      await expect(card.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
+      await expect(card.locator("img")).toBeVisible();
     }
+    await expect(sponsors.locator('[data-tier="reception-partner"]')).toContainText("DevFest Reception presented by Stigian Consulting");
+    const featured = sponsors.locator('[data-tier="featured"]');
+    await expect(featured).toHaveCount(2);
+    await expect(featured.getByRole("link", { name: "Landstats", exact: true })).toHaveAttribute("href", "https://www.landstats.com/");
+    await expect(featured.getByRole("link", { name: "Marathon Consulting", exact: true })).toHaveAttribute("href", "https://marathonus.com/");
+    await expect(sponsors.getByTestId("sponsor-card")).toHaveCount(7);
   });
+
+
+
+
 
   test("signup section has no 2026 sponsor logo row", async ({ page }) => {
     const signup = page.locator("#signup");
@@ -298,48 +290,68 @@ test.describe("Homepage", () => {
     await expect(footer.locator("a[href*='x.com/hrdevfest']")).toBeVisible();
   });
 
-  test("testimonials show Paul, Kristina, Michael, then Travis, each with a photo", async ({ page }) => {
-    await page.goto("/");
-    const names = await page.locator("#testimonials .bp-label").allTextContents();
-    expect(names).toEqual(["Paul Chin Jr.", "Kristina Krasnolobova", "Michael Buckbee", "Travis Webb"]);
-    await expect(page.locator("#testimonials img")).toHaveCount(4);
-    await expect(page.locator('#testimonials img[alt="Kristina Krasnolobova"]')).toBeVisible();
+  test("What attendees say shows Paul, Kristina and Michael; Travis is only in the proof band", async ({ page }) => {
+    const section = page.locator("#testimonials");
+    await expect(section.getByRole("heading", { level: 2, name: "What attendees say" })).toBeVisible();
+    const cards = section.locator("figure");
+    await expect(cards).toHaveCount(3);
+    await expect(cards.locator("figcaption span span:first-child")).toHaveText(["Paul Chin Jr.", "Kristina Krasnolobova", "Michael Buckbee"]);
+    await expect(section).not.toContainText("Travis Webb");
+    await expect(page.getByTestId("proof-band")).toContainText("Travis Webb");
   });
 
-  test("announces Kevin Curry with a short intro and the full bio behind Read more", async ({ page }) => {
-    const speakers = page.locator("#speakers");
-    await expect(speakers.getByRole("heading", { name: "Speakers" })).toBeVisible();
-    await expect(speakers.getByText("Our first announced speaker for 2027.")).toBeVisible();
-    await expect(speakers.getByRole("heading", { name: "Kevin Curry" })).toBeVisible();
-    await expect(speakers.getByText("Staff Technical Program Manager, Intangible")).toBeVisible();
-    await expect(speakers.locator('img[alt="Kevin Curry"]')).toBeVisible();
-    await expect(speakers.getByText(/more than 25 years in 3D and the real-time web/)).toBeVisible();
+  test("testimonial cards are equal height on desktop and a swipe row on phones", async ({ page, isMobile }) => {
+    const cards = page.locator("#testimonials figure");
+    const boxes = await Promise.all((await cards.all()).map(async (c) => (await c.boundingBox())!));
+    if (isMobile) {
+      // Side by side in a row that scrolls, not stacked
+      expect(Math.round(boxes[1].y)).toBe(Math.round(boxes[0].y));
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width);
+    } else {
+      expect(new Set(boxes.map((b) => Math.round(b.height))).size).toBe(1);
+    }
+  });
 
-    // The full bio is collapsed until Read more is opened
-    const fullBio = speakers.getByText(/Born at Portsmouth Naval Hospital/);
-    await expect(fullBio).toBeHidden();
-    await speakers.getByText("Read more", { exact: true }).click();
-    await expect(fullBio).toBeVisible();
-    await expect(speakers).toContainText("Intangible.ai");
-    await expect(speakers).toContainText("Kevin currently resides with his family in Port Royal, SC.");
-    await speakers.getByText("Show less", { exact: true }).click();
-    await expect(fullBio).toBeHidden();
+  test("announces Kevin Curry with a short intro and the full bio in a modal", async ({ page }) => {
+    const speakers = page.locator("#speakers");
+    await expect(speakers.getByRole("heading", { name: "Speakers", exact: true })).toBeVisible();
+    await expect(speakers.getByText("Our first announced speaker for 2027.")).toBeVisible();
+    const card = speakers.getByTestId("speaker-card");
+    await expect(card.getByRole("heading", { name: "Kevin Curry" })).toBeVisible();
+    await expect(card.getByText("Staff Technical Program Manager, Intangible").first()).toBeVisible();
+    await expect(card.locator('img[alt="Kevin Curry"]')).toBeVisible();
+    await expect(card).toContainText("He now works on generative and agentic tools at Intangible.ai");
+    await expect(card).toContainText("Session details coming soon.");
+
+    // The full bio opens in a modal dialog and closes with Escape
+    const dialog = page.getByRole("dialog", { name: "Kevin Curry" });
+    await expect(dialog).toBeHidden();
+    await card.getByRole("button", { name: "Read Kevin's full bio" }).click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("Born at Portsmouth Naval Hospital");
+    await expect(dialog).toContainText("Kevin currently resides with his family in Port Royal, SC.");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await card.getByRole("button", { name: "Read Kevin's full bio" }).click();
+    await dialog.getByRole("button", { name: "Close Kevin's bio" }).click();
+    await expect(dialog).toBeHidden();
 
     await expect(page.locator('a[href="/2027"]')).toHaveCount(0);
   });
 
-  test("one line replaces the Coming soon cards and links to the updates signup", async ({ page }) => {
+  test("one panel replaces the Coming soon cards", async ({ page }) => {
     const speakers = page.locator("#speakers");
     await expect(speakers.getByRole("heading", { name: "Coming soon" })).toHaveCount(0);
     const more = speakers.getByTestId("more-speakers");
-    await expect(more).toHaveText(/^More speakers coming soon\./);
+    await expect(more.getByRole("heading", { name: "More speakers on the way" })).toBeVisible();
+    await expect(more).toContainText("We're building the 2027 lineup now.");
     await expect(more.getByRole("link", { name: "Get speaker updates" })).toHaveAttribute("href", "#signup");
-    await expect(page.locator("#signup form")).toHaveCount(1);
+    await expect(more.getByRole("link", { name: "Nominate a speaker" })).toHaveAttribute("target", "_blank");
   });
 
-  test("speakers section fits on about one phone screen with the bio collapsed", async ({ page, isMobile }) => {
+  test("Kevin Curry's card fits on one phone screen with the bio in its modal", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phone layout only");
-    const box = await page.locator("#speakers").boundingBox();
+    const box = await page.getByTestId("speaker-card").boundingBox();
     const viewport = page.viewportSize();
     expect(box!.height).toBeLessThanOrEqual(viewport!.height);
   });

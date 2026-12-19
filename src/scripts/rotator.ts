@@ -78,7 +78,6 @@ export function startRotator({ groups, toggle, name, holdMs, onShow, onMotion }:
   const setPaused = (value: boolean) => {
     paused = value;
     toggle.setAttribute("aria-label", `${value ? "Play" : "Pause"} ${name}`);
-    toggle.querySelector("[data-rotator-label]")!.textContent = value ? "Play" : "Pause";
     toggle.querySelector<HTMLElement>("[data-rotator-icon=pause]")!.hidden = value;
     toggle.querySelector<HTMLElement>("[data-rotator-icon=play]")!.hidden = !value;
     sync();

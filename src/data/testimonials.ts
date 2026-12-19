@@ -10,6 +10,9 @@ export interface Testimonial {
   bluesky?: string;
 }
 
+// Shows only in the homepage proof band, not with the other testimonial cards
+export const PROOF_QUOTE_NAME = "Travis Webb";
+
 export const testimonials: Testimonial[] = [
   {
     name: "Paul Chin Jr.",

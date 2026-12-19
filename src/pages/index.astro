@@ -9,11 +9,10 @@ import CanonicalLink from "../components/CanonicalLink.astro";
 import TitleBlock from "../components/TitleBlock.astro";
 import FooterBridge from "../components/FooterBridge.astro";
 import HomeHero from "../components/HomeHero.astro";
-import NorfolkLineArt from "../components/NorfolkLineArt.astro";
-import logoWhite from "../assets/logo-white.png";
-import { testimonials } from "../data/testimonials";
+import { PROOF_QUOTE_NAME, testimonials } from "../data/testimonials";
 import { faqItems } from "../data/faq";
-import { TICKETS_URL } from "../data/links";
+import { SPEAKER_NOMINATION_URL, TICKETS_URL } from "../data/links";
+import { GROUP_DISCOUNT, REFUND_POLICY, offerOn, ticketCardsByPhase, ticketPhases } from "../data/ticketPhases";
 import { sponsor2027TierLabels, sponsor2027TierOrder, sponsorCredit, sponsorsInTier, type Sponsor2027Tier } from "../data/sponsors2027";
 import paulChinJrImage from "../assets/testimonials/paul-chin-jr.jpeg";
 import michaelBuckbeeImage from "../assets/testimonials/michael-buckbee.jpg";
@@ -21,12 +20,15 @@ import travisWebbImage from "../assets/testimonials/travis-webb.png";
 import kristinaKrasnolobovaImage from "../assets/testimonials/kristina-krasnolobova.webp";
 import kevinCurryImage from "../assets/speakers/kevin-curry.jpg";
 
-const testimonialImages: Record<string, any> = {
+const testimonialImages: Record<string, ImageMetadata> = {
   "paul-chin-jr.jpeg": paulChinJrImage,
   "michael-buckbee.jpg": michaelBuckbeeImage,
   "travis-webb.png": travisWebbImage,
   "kristina-krasnolobova.webp": kristinaKrasnolobovaImage,
 };
+
+// Testimonial cards: everyone but the proof band's quote, which shows only there
+const attendeeCards = testimonials.filter((t) => t.name !== PROOF_QUOTE_NAME);
 
 const events = await getCollection('events');
 const pastYears = events.filter(e => e.data.isArchive).map(e => e.data.year).sort((a, b) => b - a);
@@ -55,34 +57,31 @@ const sponsorLogos: Record<string, ImageMetadata> = Object.fromEntries(
   Object.entries(sponsorLogoFiles).map(([path, mod]) => [path.split("/").pop()!, mod.default])
 );
 
-// Tile size per tier: higher tiers get bigger tiles. Each tile has a capped width, so a tier with many
-// sponsors wraps into a row of cards. "wide" tiers take a full row; the others share rows with each other.
-interface TierSize { wide: boolean; card: string; tile: string; logo: string; icon: string; name: string }
-const largeTier: TierSize = { wide: true, card: "w-[320px]", tile: "h-40", logo: "max-h-28", icon: "h-20 w-20", name: "text-3xl" };
-const mediumTier: TierSize = { wide: false, card: "w-[300px]", tile: "h-32", logo: "max-h-20", icon: "h-14 w-14", name: "text-2xl" };
-const smallTier: TierSize = { wide: false, card: "w-[240px]", tile: "h-24", logo: "max-h-14", icon: "h-10 w-10", name: "text-xl" };
-const tierSizes: Record<Sponsor2027Tier, TierSize> = {
-  presenting: largeTier,
-  "main-stage": { ...largeTier, tile: "h-36", logo: "max-h-24" },
-  "reception-partner": mediumTier,
-  featured: mediumTier,
-  "lunch-partner": smallTier,
-  "scholarship-partner": smallTier,
-  "popup-series-partner": smallTier,
-  "coffee-partner": smallTier,
-  "lanyard-partner": smallTier,
-  community: { ...smallTier, wide: true },
-  "media-sponsor": { ...smallTier, wide: true },
-};
-
-const sponsorGroups2027 = sponsor2027TierOrder
-  .map((tier) => ({
+// Sponsors in two rows: the lead tiers as two large tiles, then everyone else in one row of smaller tiles
+const leadTiers: Sponsor2027Tier[] = ["presenting", "main-stage", "reception-partner"];
+const sponsorTiles = sponsor2027TierOrder.flatMap((tier) =>
+  sponsorsInTier(tier).map((sponsor) => ({
     tier,
     label: sponsor2027TierLabels[tier],
-    size: tierSizes[tier],
-    sponsors: sponsorsInTier(tier),
+    credit: sponsorCredit(sponsor),
+    logo: sponsorLogos[sponsor.logo],
+    sponsor,
   }))
-  .filter((group) => group.sponsors.length > 0);
+);
+const leadSponsors = sponsorTiles.filter((tile) => leadTiers.includes(tile.tier));
+const otherSponsors = sponsorTiles.filter((tile) => !leadTiers.includes(tile.tier));
+
+// The build-day sale phase. The hero script picks it again for the visitor's date.
+const offer = offerOn(new Date());
+
+const GOOGLE_CALENDAR_URL =
+  "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Hampton+Roads+DevFest+2027&dates=20270423/20270424&location=Zeiders+American+Dream+Theater,+4509+Commerce+Street,+Virginia+Beach,+VA+23462&details=Hampton+Roads+DevFest+2027.+Details+at+https://hrdevfest.org";
+const MAPS_URL = "https://www.google.com/maps/search/?api=1&query=Zeiders+American+Dream+Theater+4509+Commerce+Street+Virginia+Beach+VA+23462";
+
+// Shared section and heading styles
+const sectionClass = "w-full px-[clamp(16px,4vw,56px)] py-[clamp(32px,6vw,80px)] border-t border-[var(--bp-line)] scroll-mt-4 flex flex-col gap-[clamp(20px,2.4vw,32px)]";
+const h2Class = "m-0 text-[clamp(30px,3.2vw,44px)] font-extrabold leading-[1.1] tracking-[-0.01em]";
+const leadClass = "m-0 max-w-[720px] text-lg leading-normal bp-muted";
 ---
 
 <html lang="en">
@@ -113,21 +112,6 @@ const sponsorGroups2027 = sponsor2027TierOrder
     <meta name="twitter:description" content="Hampton Roads DevFest 2027 is Apr 23, 2027, at Zeiders American Dream Theater in Virginia Beach, VA." />
     <meta name="twitter:image" content="https://hrdevfest.org/2027/og_promo_2027.jpg" />
 
-    <style>
-      /* FAQ Accordion */
-      .faq-item .faq-answer {
-        max-height: 0;
-        overflow: hidden;
-        transition: max-height 0.3s ease-out;
-      }
-      .faq-item.active .faq-answer {
-        max-height: 500px;
-      }
-      .faq-item.active .faq-icon {
-        transform: rotate(180deg);
-      }
-    </style>
-
     <GoogleAnalytics />
     <BentoTracking />
     <HumanitixPopup />
@@ -137,357 +121,279 @@ const sponsorGroups2027 = sponsor2027TierOrder
 
     <HomeHero />
 
-    <!-- Tickets -->
-    <section id="tickets" class="w-full py-12 md:py-16 px-4 md:px-8 border-t border-[var(--bp-line)] scroll-mt-4">
-      <div class="max-w-5xl mx-auto flex flex-col gap-8">
-        <div class="flex flex-col gap-3 text-center items-center">
-          <h2 class="text-[32px] md:text-[40px] font-bold leading-tight">Tickets</h2>
-          <p class="text-lg md:text-xl leading-relaxed max-w-[60ch]">Every ticket includes full-day admission, lunch, concession tickets, and the post-event reception presented by Stigian Consulting.</p>
-        </div>
-        <ul class="grid grid-cols-1 md:grid-cols-3 gap-6" data-testid="ticket-tiers">
-          <li class="bp-box p-6 md:p-8 flex flex-col gap-4" data-testid="ticket-early-bird">
-            <h3 class="bp-tier-label">Early Bird</h3>
-            <p class="text-5xl font-bold leading-none">$35</p>
-            <p class="text-base md:text-lg leading-relaxed">Our lowest price, on sale through December 31. Includes two concession tickets.</p>
-            <a href={TICKETS_URL} class="mt-auto px-6 py-3 btn-primary text-base">Get Early Bird</a>
-          </li>
-          <li class="bp-box p-6 md:p-8 flex flex-col gap-4" data-testid="ticket-general-admission">
-            <h3 class="bp-tier-label">General Admission</h3>
-            <p class="text-5xl font-bold leading-none">$50</p>
-            <p class="text-base md:text-lg leading-relaxed">Goes on sale January 1, after Early Bird ends. Includes two concession tickets.</p>
-          </li>
-          <li class="bp-box p-6 md:p-8 flex flex-col gap-4" data-testid="ticket-vip">
-            <h3 class="bp-tier-label">VIP</h3>
-            <p class="text-5xl font-bold leading-none">$100</p>
-            <p class="text-base md:text-lg leading-relaxed">Everything in a regular ticket, plus reserved seating, a VIP badge, five concession tickets, and a thank-you gift.</p>
-            <a href={TICKETS_URL} class="mt-auto px-6 py-3 btn-secondary text-base">Get VIP</a>
-          </li>
-        </ul>
-        <p class="text-center text-base md:text-lg leading-relaxed max-w-[60ch] mx-auto">Bringing your team? Groups of 5 or more get 25% off General Admission ($37.50 a ticket), starting January 1.</p>
-        <p class="text-center text-sm md:text-base bp-muted">Humanitix adds a small booking fee at checkout. Ticket refunds are available through March 24, 2027. Humanitix booking fees are nonrefundable.</p>
+    <!-- Speakers: announced speakers, then one panel for the rest of the lineup -->
+    <section id="speakers" class={sectionClass}>
+      <div class="flex flex-col gap-2.5">
+        <h2 class={h2Class}>Speakers</h2>
+        <p class={leadClass}>Our first announced speaker for 2027.</p>
       </div>
-    </section>
-
-    <!-- About Section -->
-    <section id="about" class="w-full py-10 lg:py-20 px-4 md:px-8 border-t border-[var(--bp-line)]">
-      <div class="max-w-[1040px] mx-auto p-6 lg:p-8 bp-surface flex flex-col gap-2">
-        <h2 class="text-[24px] lg:text-[32px] font-semibold leading-8 lg:leading-10 text-center lg:text-left">About</h2>
-        <div class="flex flex-col gap-4 text-base font-normal leading-relaxed max-w-[68ch]">
-          <p>DevFest returns in 2027 to spotlight local speakers and our developer community.</p>
-          <p>RevolutionVA, a 501(c)(3) nonprofit, runs DevFest. Our mission is to advance software development education across Virginia.</p>
-          <p>Come to network, learn from local pros and meet the tech talent in Hampton Roads. Tickets are on sale now.</p>
-        </div>
-        <NorfolkLineArt class="mt-6 w-full max-w-[880px] mx-auto" />
-      </div>
-    </section>
-
-    <!-- 2027 speakers: first announced speaker is Kevin Curry -->
-    <section id="speakers" class="w-full py-10 lg:py-16 px-4 md:px-8 border-t border-[var(--bp-line)] scroll-mt-4">
-      <div class="max-w-6xl mx-auto">
-        <h2 class="text-[24px] md:text-[32px] font-bold text-center mb-3">Speakers</h2>
-        <p class="text-center text-sm md:text-base bp-muted mb-8">Our first announced speaker for 2027.</p>
-        <div class="flex flex-wrap justify-center items-start gap-6">
-          {eventData.speakers.map((speaker) => {
-            const speakerImg = speaker.image ? getSpeakerImage(speaker.image) : null;
-            return (
-              <div class="bp-box p-6 md:p-8 w-full md:w-[calc(50%-0.75rem)]" data-testid="speaker-card">
-                <div class="flex items-center gap-5 md:gap-6">
-                  {speakerImg ? (
-                    <div class="shrink-0 outline outline-1 outline-[var(--bp-line)] outline-offset-4">
-                      <Image
-                        src={speakerImg}
-                        alt={speaker.name}
-                        class="bp-photo w-24 h-24 md:w-32 md:h-32 object-cover block"
-                        width={256}
-                        height={256}
-                      />
-                    </div>
-                  ) : (
-                    <div class="w-24 h-24 md:w-32 md:h-32 shrink-0 border border-[var(--bp-line)] outline outline-1 outline-[var(--bp-line)] outline-offset-4 flex items-center justify-center bp-mono text-2xl" aria-hidden="true">
-                      {speaker.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
-                    </div>
-                  )}
-                  <div class="min-w-0">
-                    <h3 class="text-lg md:text-xl font-semibold">{speaker.name}</h3>
-                    {speaker.role && (
-                      <p class="text-sm bp-muted mt-1">{speaker.role}</p>
-                    )}
-                    {speaker.sessionTitle && (
-                      <p class="text-sm bp-muted italic mt-1">{speaker.sessionTitle}</p>
-                    )}
+      <div class="flex flex-wrap items-stretch gap-5">
+        {eventData.speakers.map((speaker) => {
+          const speakerImg = speaker.image ? getSpeakerImage(speaker.image) : null;
+          const firstName = speaker.name.split(" ")[0];
+          const slug = speaker.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+          return (
+            <article class="bp-box flex-[1.5_1_420px] min-w-0 p-[clamp(16px,2vw,28px)] flex flex-col items-start gap-3" data-testid="speaker-card">
+              <div class="flex items-center gap-4">
+                {speakerImg && (
+                  <div class="shrink-0 outline outline-1 outline-[var(--bp-line)] outline-offset-4">
+                    <Image src={speakerImg} alt={speaker.name} class="bp-photo block w-24 h-24 object-cover" width={192} height={192} />
                   </div>
-                </div>
-                {speaker.summary ? (
-                  <>
-                    <p class="text-sm leading-relaxed mt-5">{speaker.summary}</p>
-                    {speaker.bio && (
-                      <details class="group mt-3">
-                        <summary class="inline-flex items-center gap-1 cursor-pointer list-none [&::-webkit-details-marker]:hidden bp-link text-sm font-bold">
-                          <span class="group-open:hidden">Read more</span>
-                          <span class="hidden group-open:inline">Show less</span>
-                          <svg class="w-4 h-4 transition-transform group-open:rotate-180" viewBox="0 0 25 25" fill="none" aria-hidden="true">
-                            <path d="M6 9L12.5 16L19 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
-                          </svg>
-                        </summary>
-                        <p class="text-sm leading-relaxed whitespace-pre-line mt-3">{speaker.bio}</p>
-                      </details>
-                    )}
-                  </>
-                ) : speaker.bio && (
-                  <p class="text-sm leading-relaxed whitespace-pre-line mt-6">{speaker.bio}</p>
                 )}
+                <div class="min-w-0 flex flex-col gap-1.5">
+                  <h3 class="m-0 text-2xl font-bold leading-tight">{speaker.name}</h3>
+                  {speaker.role && <p class="m-0 text-[15px] leading-snug bp-muted">{speaker.role}</p>}
+                </div>
               </div>
-            );
-          })}
-        </div>
+              {speaker.summary && <p class="m-0 mt-1 max-w-[640px] text-base leading-normal">{speaker.summary}</p>}
+              <p class="m-0 text-[15px] leading-normal bp-muted">{speaker.sessionTitle ?? "Session details coming soon."}</p>
+              {speaker.bio && (
+                <button type="button" class="mt-auto inline-flex items-center gap-1.5 min-h-11 p-0 bg-transparent border-0 cursor-pointer bp-link text-[15px] font-semibold" data-bio-open={`bio-${slug}`} aria-haspopup="dialog">
+                  Read {firstName}'s full bio
+                  <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" /></svg>
+                </button>
+              )}
+              {speaker.bio && (
+                <dialog id={`bio-${slug}`} class="speaker-bio m-auto p-0 w-[min(720px,calc(100vw-24px))] max-h-[min(86dvh,820px)] overflow-hidden text-[var(--bp-ink)] bg-[var(--bp-paper)] border border-[var(--bp-line)] outline outline-1 outline-[var(--bp-line)] outline-offset-[5px]" aria-labelledby={`bio-${slug}-title`}>
+                  <div class="flex flex-col max-h-[calc(min(86dvh,820px)-2px)]">
+                    <header class="flex items-start gap-4 p-[clamp(16px,3vw,28px)] pb-4 border-b border-[var(--bp-line-soft)]">
+                      {speakerImg && <Image src={speakerImg} alt="" class="bp-photo block w-16 h-16 sm:w-20 sm:h-20 object-cover shrink-0" width={160} height={160} />}
+                      <div class="min-w-0 flex-1 flex flex-col gap-1 pt-1">
+                        <h3 id={`bio-${slug}-title`} class="m-0 text-[clamp(22px,2.4vw,28px)] font-extrabold leading-tight">{speaker.name}</h3>
+                        {speaker.role && <p class="m-0 text-[15px] leading-snug bp-muted">{speaker.role}</p>}
+                      </div>
+                      <form method="dialog" class="shrink-0 -mt-1.5 -mr-2">
+                        <button type="submit" class="flex items-center justify-center w-11 h-11 bg-transparent border border-transparent hover:border-[var(--bp-line-soft)] text-[var(--bp-ink)] cursor-pointer" aria-label={`Close ${firstName}'s bio`}>
+                          <svg class="w-5 h-5" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" /></svg>
+                        </button>
+                      </form>
+                    </header>
+                    <div class="overflow-y-auto overscroll-contain p-[clamp(16px,3vw,28px)] pt-5 flex flex-col gap-4 text-base leading-relaxed">
+                      {speaker.bio.split(/\n\n+/).map((para) => <p class="m-0 max-w-[64ch]">{para}</p>)}
+                    </div>
+                  </div>
+                </dialog>
+              )}
+            </article>
+          );
+        })}
         {moreSpeakersComing && (
-          <p class="mt-6 text-center text-base leading-relaxed" data-testid="more-speakers">
-            More speakers coming soon. <a href="#signup" class="bp-link font-bold whitespace-nowrap">Get speaker updates</a>
-          </p>
+          <div class="flex-[1_1_320px] min-w-0 p-[clamp(16px,2vw,28px)] flex flex-col items-start gap-3 bg-[var(--bp-paper-deep)] border border-[var(--bp-line-soft)]" data-testid="more-speakers">
+            <h3 class="m-0 text-[22px] font-bold leading-tight">More speakers on the way</h3>
+            <p class="m-0 text-base leading-normal bp-muted">We're building the 2027 lineup now. Join the list to hear each announcement first, or tell us who belongs on stage.</p>
+            <div class="mt-auto pt-2 self-stretch flex flex-wrap items-center gap-x-5 gap-y-1.5">
+              <a href="#signup" class="btn-secondary px-5 py-[13px] text-sm leading-[18px] max-[560px]:w-full">Get speaker updates</a>
+              <a href={SPEAKER_NOMINATION_URL} target="_blank" rel="noopener noreferrer" class="bp-link px-1 py-3 text-[15px] font-semibold leading-5">Nominate a speaker</a>
+            </div>
+          </div>
         )}
       </div>
     </section>
 
-    <!-- 2027 sponsors and sponsor CTA -->
-    <section id="sponsors" class="w-full py-10 md:py-20 px-4 md:px-8 border-t border-[var(--bp-line)]">
-      <div class="max-w-5xl mx-auto flex flex-col gap-10">
-        <h2 class="text-center text-[32px] font-bold leading-10">2027 Sponsors</h2>
-        <div class="flex flex-wrap justify-center gap-x-8 gap-y-10">
-          {sponsorGroups2027.map((group) => (
-            <div class:list={["flex flex-col gap-4 min-w-0", { "basis-full": group.size.wide }]} data-tier={group.tier}>
-              <h3 class="bp-tier-label text-center">{group.label}</h3>
-              <ul class="flex flex-wrap justify-center gap-4">
-                {group.sponsors.map((sponsor) => {
-                  const logo = sponsorLogos[sponsor.logo];
-                  const credit = sponsorCredit(sponsor);
-                  return (
-                    <li class={`${group.size.card} max-w-full flex flex-col gap-2`} data-testid="sponsor-card">
-                      <a
-                        href={sponsor.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class={`bp-tile ${group.size.tile} p-5 flex items-center justify-center gap-3`}
-                        title={sponsor.name}
-                      >
-                        {logo && (
-                          <Image
-                            src={logo}
-                            alt={sponsor.showName ? "" : sponsor.name}
-                            class={sponsor.showName ? `${group.size.icon} object-contain` : `${group.size.logo} h-full w-auto max-w-full object-contain`}
-                          />
-                        )}
-                        {(sponsor.showName || !logo) && (
-                          <span class={`font-bold ${group.size.name} text-[var(--bp-paper-deep)]`}>{sponsor.name}</span>
-                        )}
-                      </a>
-                      {credit && <p class="text-center text-base font-bold leading-snug">{credit}</p>}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <div class="bp-box px-6 py-6 flex flex-col md:flex-row items-center justify-between gap-5 text-center md:text-left" data-testid="become-a-sponsor">
-          <div class="flex flex-col gap-2">
-            <h3 class="text-xl font-bold leading-tight">Become a sponsor</h3>
-            <p class="text-base leading-relaxed">Put your company in front of the developers and tech professionals building in Hampton Roads.</p>
-            <a href="/2026#sponsors" class="bp-link text-base font-bold self-center md:self-start">See our 2026 sponsors →</a>
-          </div>
-          <a href="/sponsor" class="shrink-0 px-8 py-3 btn-primary text-base">View the prospectus</a>
-        </div>
+    <!-- Tickets: one set of cards per sale phase. The build-day set shows; the hero script picks again for today. -->
+    <section id="tickets" class={sectionClass}>
+      <div class="flex flex-col gap-2.5">
+        <h2 class={h2Class}>Tickets</h2>
+        <p class={leadClass}>Every ticket includes full-day admission, lunch, concession tickets and the post-event reception presented by Stigian Consulting.</p>
       </div>
-    </section>
-
-    <!-- FAQ Section -->
-    <section id="faq" class="w-full py-10 lg:py-20 px-4 md:px-8 border-t border-[var(--bp-line)]">
-      <div class="max-w-[1040px] mx-auto flex flex-col items-center gap-4">
-        <h2 class="text-[24px] lg:text-[32px] font-bold leading-8 lg:leading-10 mb-2">FAQ</h2>
-
-        {faqItems.map((item, index) => (
-          <div class="faq-item w-full p-6 md:p-8 bp-box flex flex-col gap-4" data-index={index}>
-            <button class="faq-question w-full flex justify-between items-center gap-4 cursor-pointer">
-              <span class="flex-1 text-base font-bold leading-relaxed text-left">{item.question}</span>
-              <svg class="faq-icon w-[25px] h-[25px] transition-transform" viewBox="0 0 25 25" fill="none" aria-hidden="true">
-                <path d="M6 9L12.5 16L19 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
-              </svg>
-            </button>
-            <div class="faq-answer text-base font-normal leading-relaxed bp-prose">
-              {item.answer}
-            </div>
-          </div>
-        ))}
-
-        <a href="/faq" class="mt-2 px-6 py-2 btn-secondary text-sm">More FAQ</a>
-      </div>
-    </section>
-
-    <!-- Venue Section -->
-    <section id="venue" class="w-full flex flex-col lg:flex-row border-t border-[var(--bp-line)]">
-      <!-- Venue info -->
-      <div class="w-full lg:flex-1 py-10 lg:py-0 flex flex-col justify-center">
-        <div class="w-full px-8 md:px-10">
-          <h2 class="text-[32px] md:text-[40px] font-bold mb-4">Venue</h2>
-          <p class="text-base md:text-2xl font-normal leading-relaxed md:leading-[30px]">
-            Zeiders American Dream Theater<br/>
-            4509 Commerce Street,<br/>
-            Virginia Beach, VA 23462
-          </p>
-          <p class="bp-muted text-sm md:text-base font-normal italic mt-3">
-            Our confirmed venue for Hampton Roads DevFest 2027.
-          </p>
-        </div>
-      </div>
-
-      <!-- Map -->
-      <div class="w-full lg:flex-1 border-t lg:border-t-0 lg:border-l border-[var(--bp-line)]">
-        <iframe
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d798.259579003214!2d-76.13574812406885!3d36.84155839379043!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89ba959f7490b19d%3A0x2946d6df48a4c3ba!2sZeiders%20American%20Dream%20Theater!5e0!3m2!1sen!2sus!4v1708011885150!5m2!1sen!2sus"
-          width="100%"
-          height="530"
-          style="border:0;"
-          allowfullscreen=""
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          class="block h-[283px] md:h-[530px]"></iframe>
-      </div>
-    </section>
-
-    <!-- Testimonials Section -->
-    <section id="testimonials" class="w-full py-10 lg:py-20 px-4 md:px-8 border-t border-[var(--bp-line)]">
-      <div class="max-w-7xl mx-auto flex flex-col gap-6">
-        <!-- Header -->
-        <h2 class="text-[24px] lg:text-[32px] font-bold leading-8 lg:leading-10 text-center md:text-left">Testimonials</h2>
-
-        <!-- Cards: one column on phones and tablets, 2x2 grid on desktop -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {testimonials.filter((t) => t.image).map((testimonial) => (
-            <div class="w-full p-6 bp-box flex flex-col md:flex-row items-center md:items-start gap-4">
-              {testimonial.image!.startsWith('http') ? (
-                <img
-                  src={testimonial.image!}
-                  alt={testimonial.name}
-                  class="bp-photo w-[100px] h-[100px] rounded-full object-cover shrink-0"
-                  width="100"
-                  height="100"
-                />
-              ) : (
-                <Image
-                  src={testimonialImages[testimonial.image!]}
-                  alt={testimonial.name}
-                  class="bp-photo w-[100px] h-[100px] rounded-full object-cover shrink-0"
-                  width={100}
-                  height={100}
-                />
-              )}
-              <div class="w-full flex flex-col gap-4">
-                <div class="pb-4 flex flex-col justify-center items-center md:items-start gap-2.5">
-                  <p class="text-base font-normal leading-relaxed">
-                    "{testimonial.quote}"
-                  </p>
-                  <div class="w-full flex flex-col gap-1">
-                    <p class="bp-label">{testimonial.name}</p>
-                    {testimonial.role && <p class="text-sm bp-muted">{testimonial.role}</p>}
-                  </div>
-                </div>
-                <div class="flex items-center gap-4">
-                  {testimonial.linkedin && (
-                    <a href={testimonial.linkedin} target="_blank" rel="noopener noreferrer" class="bp-link flex items-center gap-1">
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-                      </svg>
-                      <span class="text-sm font-medium">LinkedIn</span>
-                    </a>
-                  )}
-                  {testimonial.twitter && (
-                    <a href={testimonial.twitter} target="_blank" rel="noopener noreferrer" class="bp-link flex items-center gap-1">
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-                      </svg>
-                      <span class="text-sm font-medium">Twitter</span>
-                    </a>
-                  )}
-                  {testimonial.bluesky && (
-                    <a href={testimonial.bluesky} target="_blank" rel="noopener noreferrer" class="bp-link flex items-center gap-1">
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.815 2.736 3.713 3.66 6.383 3.364.136-.02.275-.038.415-.055-.265.2-.532.34-.796.531-2.32 1.673-2.788 2.927-1.706 4.649 1.082 1.723 4.883 1.08 5.67-.542.364-.75.28-1.68.28-2.722 0 1.042-.084 1.972.28 2.722.787 1.622 4.588 2.265 5.67.542 1.082-1.722.614-2.976-1.706-4.649-.264-.191-.531-.331-.796-.531.14.017.279.035.415.055 2.67.296 5.568-.628 6.383-3.364.246-.829.624-5.79.624-6.478 0-.69-.139-1.861-.902-2.206-.659-.298-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8z"/>
-                      </svg>
-                      <span class="text-sm font-medium">Bluesky</span>
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- Mailing list signup: speaker and event updates (secondary to tickets) -->
-    <section id="signup" class="w-full py-10 md:py-12 px-4 md:px-8 border-t border-[var(--bp-line)] scroll-mt-4">
-      <div class="max-w-xl mx-auto p-8 md:p-10 bp-box text-center">
-        <h2 class="text-xl md:text-2xl font-bold mb-2">Get speaker and event updates</h2>
-        <p class="bp-muted mb-6">We'll email you when we announce speakers and share event news.</p>
-        <form action="https://track.bentonow.com/forms/57d9b8196b2b704a30da5ac245bf2cfe/$subscribeHRDevFest?hardened=true" method="POST" enctype="multipart/form-data" class="max-w-md mx-auto">
-          <input type="hidden" name="redirect" value="https://hrdevfest.org/thank-you">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-            <input type="text" name="fields_first_name" aria-label="First name" placeholder="First name (optional)" autocomplete="given-name" class="bp-input px-4 py-3 text-base" />
-            <input type="text" name="fields_last_name" aria-label="Last name" placeholder="Last name (optional)" autocomplete="family-name" class="bp-input px-4 py-3 text-base" />
-          </div>
-          <input type="email" name="email" aria-label="Email address" placeholder="Email" required autocomplete="email" class="bp-input mb-4 px-4 py-3 text-base" />
-          <button type="submit" class="px-8 py-3 btn-primary text-base">Join the list</button>
-          <p class="text-xs bp-muted mt-4">By signing up, you agree to our <a href="https://revolutionva.org/privacy" target="_blank" rel="noopener" class="bp-link">Privacy Policy</a>.</p>
-        </form>
-        <p class="text-sm bp-muted mt-6">Add to calendar: <a href="/2027/hrdevfest-2027.ics" download class="bp-link font-bold">Apple / Outlook (.ics)</a> · <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Hampton+Roads+DevFest+2027&amp;dates=20270423/20270424&amp;location=Zeiders+American+Dream+Theater,+4509+Commerce+Street,+Virginia+Beach,+VA+23462&amp;details=Hampton+Roads+DevFest+2027.+Details+at+https://hrdevfest.org" target="_blank" rel="noopener" class="bp-link font-bold">Google Calendar</a></p>
-      </div>
-    </section>
-
-    <!-- Final tickets prompt -->
-    <section id="event-date" class="w-full py-12 md:py-16 px-4 md:px-8 border-t border-[var(--bp-line)]">
-      <div class="max-w-3xl mx-auto flex flex-col items-center gap-4 text-center">
-        <Image src={logoWhite} alt="Hampton Roads DevFest" class="w-[140px] md:w-[180px] h-auto" width={180} height={135} />
-        <p class="text-base md:text-lg font-semibold leading-relaxed">Apr 23, 2027 · Zeiders American Dream Theater, Virginia Beach</p>
-        <a href={TICKETS_URL} class="mt-2 px-8 py-3 btn-primary text-base">Get Tickets</a>
-        <p class="text-sm bp-muted">Add to calendar: <a href="/2027/hrdevfest-2027.ics" download class="bp-link font-bold">Apple / Outlook (.ics)</a> · <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Hampton+Roads+DevFest+2027&amp;dates=20270423/20270424&amp;location=Zeiders+American+Dream+Theater,+4509+Commerce+Street,+Virginia+Beach,+VA+23462&amp;details=Hampton+Roads+DevFest+2027.+Details+at+https://hrdevfest.org" target="_blank" rel="noopener" class="bp-link font-bold">Google Calendar</a></p>
-      </div>
-    </section>
-
-    <!-- Shop Merch Section -->
-    <section id="merch" class="py-16 md:py-24 border-t border-[var(--bp-line)]">
-      <div class="container mx-auto px-4 md:px-8">
-        <div class="flex flex-col lg:flex-row items-center gap-8 lg:gap-16">
-          <!-- Content -->
-          <div class="flex-1 text-center lg:text-left">
-            <h2 class="text-2xl md:text-3xl font-bold mb-6">Shop Merch</h2>
-            <p class="text-xl md:text-2xl mb-4">
-              Official RevolutionVA merch
-            </p>
-            <p class="bp-muted mb-8 max-w-md mx-auto lg:mx-0">
-              Every purchase supports <a href="https://revolutionva.org" target="_blank" rel="noopener noreferrer" class="bp-link font-medium">RevolutionVA</a> and future events like DevFest.
-            </p>
-            <a
-              href="https://www.bonfire.com/store/revolutionva/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="px-6 md:px-8 py-3 md:py-4 btn-secondary text-base"
+      {ticketPhases.map(({ id }) => (
+        <ul class="m-0 p-0 list-none grid grid-cols-3 max-[860px]:grid-cols-1 gap-5" data-ticket-phase={id} data-testid="ticket-tiers" hidden={id !== offer.phase}>
+          {ticketCardsByPhase[id].map((card) => (
+            <li
+              class:list={[
+                "min-w-0 p-[clamp(18px,2vw,28px)] flex flex-col items-start gap-2.5 border",
+                card.cta ? "bg-[var(--bp-paper-deep)] border-[var(--bp-line)]" : "bg-[var(--bp-paper)] border-[var(--bp-line-soft)]",
+              ]}
+              data-testid={`ticket-${card.tier}`}
+              data-on-sale={card.cta ? "" : undefined}
             >
-              Shop Now
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="square" stroke-width="1.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-              </svg>
-            </a>
+              <span
+                class:list={[
+                  "bp-mono uppercase text-[11px] font-bold tracking-[0.12em] leading-4 px-2 py-[3px] border",
+                  card.cta ? "text-white bg-[var(--bp-red)] border-[var(--bp-red)]" : "bp-muted border-[var(--bp-line-soft)]",
+                ]}
+              >{card.tag}</span>
+              <h3 class="m-0 mt-1.5 bp-mono uppercase text-sm font-bold tracking-[0.14em] leading-snug">{card.name}</h3>
+              <p class="m-0 text-[clamp(40px,4vw,52px)] font-extrabold leading-none">{card.price}</p>
+              <p class="m-0 text-base leading-normal bp-muted">{card.blurb}</p>
+              {card.cta && <a href={TICKETS_URL} class="mt-auto btn-primary px-[22px] py-[15px] text-[15px] leading-5 max-[560px]:w-full">{card.cta}</a>}
+            </li>
+          ))}
+        </ul>
+      ))}
+      <div class="max-w-[840px] flex flex-col gap-2 text-[15px] leading-normal bp-muted">
+        <p class="m-0">{GROUP_DISCOUNT}</p>
+        <p class="m-0">{REFUND_POLICY}</p>
+      </div>
+    </section>
+
+    <!-- Plan your day: venue, parking, food and times beside the map -->
+    <section id="venue" class={sectionClass}>
+      <h2 class={h2Class}>Plan your day</h2>
+      <div class="flex flex-wrap items-stretch gap-5">
+        <div class="flex-[1.2_1_420px] min-w-0 flex flex-col gap-4">
+          <div class="grid grid-cols-2 max-[620px]:grid-cols-1 gap-px bg-[var(--bp-line-soft)] border border-[var(--bp-line-soft)]" data-testid="plan-your-day">
+            <div class="bg-[var(--bp-paper)] p-[clamp(16px,1.8vw,24px)] flex flex-col gap-1.5">
+              <h3 class="m-0 text-[17px] font-bold leading-snug">Venue</h3>
+              <p class="m-0 text-[15px] leading-normal bp-muted">Zeiders American Dream Theater<br />4509 Commerce Street<br />Virginia Beach, VA 23462</p>
+            </div>
+            <div class="bg-[var(--bp-paper)] p-[clamp(16px,1.8vw,24px)] flex flex-col gap-1.5">
+              <h3 class="m-0 text-[17px] font-bold leading-snug">Parking</h3>
+              <p class="m-0 text-[15px] leading-normal bp-muted">Check the <a href="/parking" class="bp-link">parking guide</a> before you leave.</p>
+            </div>
+            <div class="bg-[var(--bp-paper)] p-[clamp(16px,1.8vw,24px)] flex flex-col gap-1.5">
+              <h3 class="m-0 text-[17px] font-bold leading-snug">Food and reception</h3>
+              <p class="m-0 text-[15px] leading-normal bp-muted">Lunch and two concession tickets are included (five with VIP). Stay for the post-event reception.</p>
+            </div>
+            <!-- TENTATIVE: 8am to 5pm comes from the Humanitix listing. Replace with confirmed times. -->
+            <div class="bg-[var(--bp-paper)] p-[clamp(16px,1.8vw,24px)] flex flex-col gap-1.5" data-tentative>
+              <h3 class="m-0 text-[17px] font-bold leading-snug">Times</h3>
+              <p class="m-0 text-[15px] leading-normal bp-muted">8am to 5pm. Tentative until the schedule is published.</p>
+            </div>
           </div>
-          <!-- Image (desktop only) -->
-          <div class="flex-1 hidden lg:block">
-            <img
-              src="https://c.bonfireassets.com/thumb/store/7c612bf7-1ff6-47c9-95d3-efd29907bed1/a91b760e/"
-              alt="RevolutionVA community event"
-              class="bp-photo w-full max-w-lg mx-auto object-cover"
-              loading="lazy"
-            />
-          </div>
+          <a href="/faq" class="bp-link self-start py-3 text-[15px] font-semibold leading-5">More in the full FAQ</a>
+        </div>
+        <div class="flex-[1_1_320px] min-w-0 flex flex-col gap-2">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d798.259579003214!2d-76.13574812406885!3d36.84155839379043!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89ba959f7490b19d%3A0x2946d6df48a4c3ba!2sZeiders%20American%20Dream%20Theater!5e0!3m2!1sen!2sus!4v1708011885150!5m2!1sen!2sus"
+            title="Map of Zeiders American Dream Theater"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            class="block w-full flex-1 min-h-[clamp(240px,24vw,320px)] border border-[var(--bp-line-soft)]"></iframe>
+          <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" class="bp-link self-start py-3 text-[15px] font-semibold leading-5">Open in Maps</a>
         </div>
       </div>
+    </section>
+
+    <!-- 2027 sponsors: lead tiers as two large tiles, then one row of smaller tiles, then the sponsor pitch -->
+    <section id="sponsors" class={sectionClass}>
+      <h2 class={h2Class}>2027 Sponsors</h2>
+      {[leadSponsors, otherSponsors].map((row, r) => row.length > 0 && (
+        <ul class="m-0 p-0 list-none flex flex-wrap gap-4">
+          {row.map(({ tier, label, credit, logo, sponsor }) => (
+            <li class:list={["min-w-0 flex flex-col gap-2", r === 0 ? "flex-[1_1_260px]" : "flex-[1_1_150px]"]} data-tier={tier} data-testid="sponsor-card">
+              <a
+                href={sponsor.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class:list={["bp-tile p-3 flex items-center justify-center gap-3", r === 0 ? "h-[clamp(84px,8vw,104px)]" : "h-[76px]"]}
+                title={sponsor.name}
+              >
+                {logo && (
+                  <Image
+                    src={logo}
+                    alt={sponsor.showName ? "" : sponsor.name}
+                    class:list={[sponsor.showName ? (r === 0 ? "h-14 w-14" : "h-10 w-10") : r === 0 ? "max-h-[72px]" : "max-h-12", "h-full w-auto max-w-full object-contain"]}
+                  />
+                )}
+                {(sponsor.showName || !logo) && <span class:list={["font-extrabold text-[var(--bp-paper-deep)]", r === 0 ? "text-[clamp(18px,2vw,24px)]" : "text-[17px]"]}>{sponsor.name}</span>}
+              </a>
+              <p class="m-0 text-sm leading-snug bp-muted">{label}</p>
+              {credit && <p class="m-0 -mt-1.5 text-sm leading-snug font-bold">{credit}</p>}
+            </li>
+          ))}
+        </ul>
+      ))}
+      <div class="bp-box p-[clamp(16px,2vw,28px)] flex flex-wrap items-center justify-between gap-x-8 gap-y-4" data-testid="become-a-sponsor">
+        <div class="flex-[1_1_320px] min-w-0 flex flex-col gap-1.5">
+          <h3 class="m-0 text-[22px] font-bold leading-tight">Become a sponsor</h3>
+          <p class="m-0 text-base leading-normal bp-muted">Put your company in front of the developers and tech professionals building in Hampton Roads.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 max-[560px]:w-full">
+          <a href="/sponsor" class="btn-secondary px-5 py-[13px] text-sm leading-[18px] max-[560px]:w-full">View the prospectus</a>
+          <a href="/2026#sponsors" class="bp-link px-1 py-3 text-[15px] font-semibold leading-5">See our 2026 sponsors</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- What attendees say: equal-height cards; stacked under 860px, a swipe row under 620px. Travis Webb's quote is in the proof band. -->
+    <section id="testimonials" class={sectionClass}>
+      <h2 class={h2Class}>What attendees say</h2>
+      <div class="max-[620px]:-mx-[clamp(16px,4vw,56px)] max-[620px]:overflow-x-auto max-[620px]:snap-x max-[620px]:snap-mandatory max-[620px]:scroll-px-[clamp(16px,4vw,56px)]" role="region" aria-label="What attendees say" tabindex="0">
+        <ul class="m-0 p-0 list-none grid grid-cols-3 max-[860px]:grid-cols-1 gap-5 max-[620px]:flex max-[620px]:w-max max-[620px]:px-[clamp(16px,4vw,56px)] max-[620px]:pb-2">
+          {attendeeCards.map((t) => (
+            <li class="min-w-0 max-[620px]:w-[min(78vw,340px)] max-[620px]:snap-start flex">
+              <figure class="bp-box m-0 w-full p-[clamp(16px,2vw,28px)] flex flex-col gap-3.5">
+                <blockquote class="m-0 text-[17px] leading-normal">
+                  <p class="m-0">“{t.quote}”</p>
+                </blockquote>
+                <figcaption class="mt-auto flex items-center gap-3">
+                  {t.image && testimonialImages[t.image] && (
+                    <Image src={testimonialImages[t.image]} alt={t.name} width={96} height={96} class="bp-photo w-12 h-12 rounded-full object-cover shrink-0" />
+                  )}
+                  <span class="flex flex-col gap-0.5 text-sm leading-snug bp-muted">
+                    <span class="text-[15px] font-bold text-[var(--bp-ink)]">{t.name}</span>
+                    {t.role && <span>{t.role}</span>}
+                  </span>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- FAQ: native disclosure accordion -->
+    <section id="faq" class={sectionClass}>
+      <h2 class={h2Class}>FAQ</h2>
+      <div class="max-w-[860px] flex flex-col gap-3">
+        {faqItems.map((item, i) => (
+          <details class="faq-item bp-box group" open={i === 0}>
+            <summary class="flex items-center justify-between gap-4 min-h-11 px-5 py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-[17px] font-bold leading-snug">
+              {item.question}
+              <svg class="w-6 h-6 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 25 25" fill="none" aria-hidden="true">
+                <path d="M6 9L12.5 16L19 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+              </svg>
+            </summary>
+            <p class="m-0 px-5 pb-[18px] text-base leading-normal bp-muted">{item.answer}</p>
+          </details>
+        ))}
+      </div>
+      <a href="/faq" class="self-start btn-secondary px-5 py-[13px] text-sm leading-[18px] max-[560px]:w-full">More FAQ</a>
+    </section>
+
+    <!-- Closing band: updates signup beside a Ready now ticket box -->
+    <section id="signup" class="w-full px-[clamp(16px,4vw,56px)] py-[clamp(32px,6vw,80px)] border-t border-[var(--bp-line)] scroll-mt-4 bg-[var(--bp-paper-deep)] flex flex-wrap items-start gap-x-[clamp(24px,5vw,72px)] gap-y-8">
+      <div class="flex-[1.2_1_360px] min-w-0 flex flex-col gap-4">
+        <h2 class="m-0 text-[clamp(28px,2.8vw,38px)] font-extrabold leading-[1.15] tracking-[-0.01em]">Not ready yet? Get event updates</h2>
+        <p class="m-0 text-[17px] leading-normal bp-muted">We'll email you when we announce speakers and share event news.</p>
+        <form action="https://track.bentonow.com/forms/57d9b8196b2b704a30da5ac245bf2cfe/$subscribeHRDevFest?hardened=true" method="POST" enctype="multipart/form-data" class="flex flex-col gap-4">
+          <input type="hidden" name="redirect" value="https://hrdevfest.org/thank-you" />
+          <div class="flex flex-wrap gap-3">
+            <label class="flex-[1_1_130px] min-w-0 flex flex-col gap-1.5 text-sm leading-snug bp-muted">
+              First name (optional)
+              <input type="text" name="fields_first_name" autocomplete="given-name" class="bp-input h-12 px-3.5 text-base bg-[var(--bp-paper)]" />
+            </label>
+            <label class="flex-[1_1_130px] min-w-0 flex flex-col gap-1.5 text-sm leading-snug bp-muted">
+              Last name (optional)
+              <input type="text" name="fields_last_name" autocomplete="family-name" class="bp-input h-12 px-3.5 text-base bg-[var(--bp-paper)]" />
+            </label>
+            <label class="basis-full min-w-0 flex flex-col gap-1.5 text-sm leading-snug bp-muted">
+              Email
+              <input type="email" name="email" required autocomplete="email" class="bp-input h-12 px-3.5 text-base bg-[var(--bp-paper)]" />
+            </label>
+          </div>
+          <button type="submit" class="self-start btn-secondary px-6 py-3.5 text-[15px] leading-5 cursor-pointer max-[560px]:w-full">Join the list</button>
+          <p class="m-0 text-sm leading-normal bp-muted">By signing up, you agree to our <a href="https://revolutionva.org/privacy" target="_blank" rel="noopener" class="bp-link">Privacy Policy</a>.</p>
+        </form>
+      </div>
+      <div class="flex-[1_1_320px] min-w-0 p-[clamp(16px,2vw,28px)] flex flex-col items-start gap-2.5 bg-[var(--bp-paper)] border border-[var(--bp-line-soft)]" data-testid="ready-now">
+        <h2 class="m-0 text-[22px] font-bold leading-tight">Ready now?</h2>
+        <p class="m-0 text-base leading-normal bp-muted">Fri, April 23, 2027 at Zeiders American Dream Theater, Virginia Beach.</p>
+        <p class="m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span class="text-[40px] font-extrabold leading-[1.05]" data-offer="price">{offer.price}</span>
+          <span class="text-[15px] leading-snug bp-muted" data-offer="line">{offer.line}</span>
+        </p>
+        <a href={TICKETS_URL} class="mt-1.5 btn-primary px-6 py-[18px] text-base leading-5 max-[560px]:w-full" data-offer="cta">{offer.cta}</a>
+        <p class="m-0 mt-1.5 text-sm leading-normal bp-muted">Add to calendar: <a href="/2027/hrdevfest-2027.ics" download class="bp-link font-bold">Apple / Outlook (.ics)</a> · <a href={GOOGLE_CALENDAR_URL} target="_blank" rel="noopener" class="bp-link font-bold">Google Calendar</a></p>
+      </div>
+    </section>
+
+    <!-- Merch strip -->
+    <section id="merch" class="w-full px-[clamp(16px,4vw,56px)] py-[clamp(20px,2.6vw,32px)] border-t border-[var(--bp-line)] flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+      <p class="flex-[1_1_320px] min-w-0 m-0 text-base leading-normal bp-muted"><span class="font-bold text-[var(--bp-ink)]">Official RevolutionVA merch.</span> Every purchase supports RevolutionVA and future events like DevFest.</p>
+      <a href="https://www.bonfire.com/store/revolutionva/" target="_blank" rel="noopener noreferrer" class="btn-secondary px-5 py-[13px] text-sm leading-[18px] max-[560px]:w-full">Shop now</a>
     </section>
 
     <!-- Footer -->
@@ -496,7 +402,7 @@ const sponsorGroups2027 = sponsor2027TierOrder
       <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center md:items-end gap-8">
         <div class="flex flex-col items-center md:items-start gap-4">
           <p class="text-base font-normal leading-relaxed text-center md:text-left">
-            Hampton Roads DevFest is presented by RevolutionVA, a 501(c)(3) nonprofit.
+            Hampton Roads DevFest is presented by RevolutionVA, a 501(c)(3) nonprofit that advances software development education across Virginia.
           </p>
           <div class="flex items-center gap-4">
             <a href="https://x.com/hrdevfest" target="_blank" rel="noopener noreferrer" aria-label="Hampton Roads DevFest on X" class="bp-nav-link">
@@ -536,25 +442,33 @@ const sponsorGroups2027 = sponsor2027TierOrder
 
     </div>
 
-    <!-- FAQ Accordion JavaScript -->
+    <style>
+      /* Speaker bio modal: blueprint sheet over a dimmed page */
+      .speaker-bio::backdrop {
+        background: rgb(8 48 90 / 0.86);
+      }
+      .speaker-bio[open] {
+        animation: bio-in 0.18s ease-out;
+      }
+      @keyframes bio-in {
+        from { opacity: 0; transform: translateY(8px); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .speaker-bio[open] { animation: none; }
+      }
+      html:has(.speaker-bio[open]) {
+        overflow: hidden;
+      }
+    </style>
+
     <script>
-      document.addEventListener('DOMContentLoaded', function() {
-        const faqItems = document.querySelectorAll('.faq-item');
-
-        faqItems.forEach(item => {
-          const question = item.querySelector('.faq-question');
-
-          question?.addEventListener('click', () => {
-            // Close other items
-            faqItems.forEach(otherItem => {
-              if (otherItem !== item) {
-                otherItem.classList.remove('active');
-              }
-            });
-
-            // Toggle current item
-            item.classList.toggle('active');
-          });
+      // Speaker bio modals: the button opens its dialog; Escape, the close button or a click outside closes it
+      document.querySelectorAll<HTMLButtonElement>("[data-bio-open]").forEach((button) => {
+        const dialog = document.getElementById(button.dataset.bioOpen!) as HTMLDialogElement | null;
+        if (!dialog) return;
+        button.addEventListener("click", () => dialog.showModal());
+        dialog.addEventListener("click", (event) => {
+          if (event.target === dialog) dialog.close();
         });
       });
     </script>
