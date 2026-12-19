@@ -42,9 +42,9 @@ const speakerImages: Record<string, ImageMetadata> = {
   "kevin-curry.jpg": kevinCurryImage,
 };
 
-// 2027 has six speaker slots; unannounced ones show a "Coming soon" card
+// 2027 has six speaker slots. Until all six are announced, one line points to the updates signup.
 const SPEAKER_SLOTS = 6;
-const comingSoonCount = Math.max(0, SPEAKER_SLOTS - eventData.speakers.length);
+const moreSpeakersComing = eventData.speakers.length < SPEAKER_SLOTS;
 
 function getSpeakerImage(imageName: string): ImageMetadata | null {
   return speakerImages[imageName] || null;
@@ -242,7 +242,7 @@ const sponsorGroups2027 = sponsor2027TierOrder
           </li>
         </ul>
         <p class="text-center text-base md:text-lg leading-relaxed max-w-[60ch] mx-auto">Bringing your team? Groups of 5 or more get 25% off General Admission ($37.50 a ticket), starting January 1.</p>
-        <p class="text-center text-sm md:text-base bp-muted">Humanitix adds a small booking fee at checkout. Full refunds are available through March 24, 2027.</p>
+        <p class="text-center text-sm md:text-base bp-muted">Humanitix adds a small booking fee at checkout. Ticket refunds are available through March 24, 2027. Humanitix booking fees are nonrefundable.</p>
       </div>
     </section>
 
@@ -264,11 +264,11 @@ const sponsorGroups2027 = sponsor2027TierOrder
       <div class="max-w-6xl mx-auto">
         <h2 class="text-[24px] md:text-[32px] font-bold text-center mb-3">Speakers</h2>
         <p class="text-center text-sm md:text-base bp-muted mb-8">Our first announced speaker for 2027.</p>
-        <div class="grid grid-cols-1 md:grid-cols-2 items-start gap-6">
+        <div class="flex flex-wrap justify-center items-start gap-6">
           {eventData.speakers.map((speaker) => {
             const speakerImg = speaker.image ? getSpeakerImage(speaker.image) : null;
             return (
-              <div class="bp-box p-6 md:p-8">
+              <div class="bp-box p-6 md:p-8 w-full md:w-[calc(50%-0.75rem)]" data-testid="speaker-card">
                 <div class="flex items-center gap-5 md:gap-6">
                   {speakerImg ? (
                     <div class="shrink-0 outline outline-1 outline-[var(--bp-line)] outline-offset-4">
@@ -295,29 +295,34 @@ const sponsorGroups2027 = sponsor2027TierOrder
                     )}
                   </div>
                 </div>
-                {speaker.bio && (
+                {speaker.summary ? (
+                  <>
+                    <p class="text-sm leading-relaxed mt-5">{speaker.summary}</p>
+                    {speaker.bio && (
+                      <details class="group mt-3">
+                        <summary class="inline-flex items-center gap-1 cursor-pointer list-none [&::-webkit-details-marker]:hidden bp-link text-sm font-bold">
+                          <span class="group-open:hidden">Read more</span>
+                          <span class="hidden group-open:inline">Show less</span>
+                          <svg class="w-4 h-4 transition-transform group-open:rotate-180" viewBox="0 0 25 25" fill="none" aria-hidden="true">
+                            <path d="M6 9L12.5 16L19 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+                          </svg>
+                        </summary>
+                        <p class="text-sm leading-relaxed whitespace-pre-line mt-3">{speaker.bio}</p>
+                      </details>
+                    )}
+                  </>
+                ) : speaker.bio && (
                   <p class="text-sm leading-relaxed whitespace-pre-line mt-6">{speaker.bio}</p>
                 )}
               </div>
             );
           })}
-          {Array.from({ length: comingSoonCount }).map(() => (
-            <div class="bp-box p-6 md:p-8">
-              <div class="flex items-center gap-5 md:gap-6">
-                <div class="w-24 h-24 md:w-32 md:h-32 shrink-0 border border-[var(--bp-line)] outline outline-1 outline-[var(--bp-line)] outline-offset-4 flex items-end justify-center overflow-hidden bp-muted" aria-hidden="true">
-                  <svg viewBox="0 0 100 80" class="w-3/4" fill="currentColor">
-                    <circle cx="50" cy="28" r="18" />
-                    <path d="M14 80c0-20 16-34 36-34s36 14 36 34z" />
-                  </svg>
-                </div>
-                <div class="min-w-0">
-                  <h3 class="text-lg md:text-xl font-semibold">Coming soon</h3>
-                  <p class="text-sm bp-muted mt-1">Speaker to be announced.</p>
-                </div>
-              </div>
-            </div>
-          ))}
         </div>
+        {moreSpeakersComing && (
+          <p class="mt-6 text-center text-base leading-relaxed" data-testid="more-speakers">
+            More speakers coming soon. <a href="#signup" class="bp-link font-bold whitespace-nowrap">Get speaker updates</a>
+          </p>
+        )}
       </div>
     </section>
 

@@ -97,6 +97,14 @@ test.describe("Homepage", () => {
     await expect(section).not.toContainText("—");
   });
 
+  test("tickets section states the refund deadline and that booking fees are nonrefundable", async ({ page }) => {
+    const section = page.locator("#tickets");
+    await expect(section).toContainText(
+      "Ticket refunds are available through March 24, 2027. Humanitix booking fees are nonrefundable."
+    );
+    await expect(page.locator("body")).not.toContainText(/full refunds/i);
+  });
+
   test("tickets section shows the group discount", async ({ page }) => {
     const section = page.locator("#tickets");
     await expect(section).toContainText("Groups of 5 or more get 25% off General Admission ($37.50 a ticket)");
@@ -301,19 +309,42 @@ test.describe("Homepage", () => {
     await expect(page.locator('#testimonials img[alt="Kristina Krasnolobova"]')).toBeVisible();
   });
 
-  test("announces Kevin Curry as the first 2027 speaker with photo and bio", async ({ page }) => {
+  test("announces Kevin Curry with a short intro and the full bio behind Read more", async ({ page }) => {
     const speakers = page.locator("#speakers");
     await expect(speakers.getByRole("heading", { name: "Speakers" })).toBeVisible();
     await expect(speakers.getByText("Our first announced speaker for 2027.")).toBeVisible();
     await expect(speakers.getByRole("heading", { name: "Kevin Curry" })).toBeVisible();
     await expect(speakers.getByText("Staff Technical Program Manager, Intangible")).toBeVisible();
     await expect(speakers.locator('img[alt="Kevin Curry"]')).toBeVisible();
+    await expect(speakers.getByText(/more than 25 years in 3D and the real-time web/)).toBeVisible();
+
+    // The full bio is collapsed until Read more is opened
+    const fullBio = speakers.getByText(/Born at Portsmouth Naval Hospital/);
+    await expect(fullBio).toBeHidden();
+    await speakers.getByText("Read more", { exact: true }).click();
+    await expect(fullBio).toBeVisible();
     await expect(speakers).toContainText("Intangible.ai");
-    await expect(speakers).toContainText("Born at Portsmouth Naval Hospital");
     await expect(speakers).toContainText("Kevin currently resides with his family in Port Royal, SC.");
-    await expect(speakers.getByText("Read more...")).toHaveCount(0);
-    await expect(speakers.getByRole("heading", { name: "Coming soon" })).toHaveCount(5);
+    await speakers.getByText("Show less", { exact: true }).click();
+    await expect(fullBio).toBeHidden();
+
     await expect(page.locator('a[href="/2027"]')).toHaveCount(0);
+  });
+
+  test("one line replaces the Coming soon cards and links to the updates signup", async ({ page }) => {
+    const speakers = page.locator("#speakers");
+    await expect(speakers.getByRole("heading", { name: "Coming soon" })).toHaveCount(0);
+    const more = speakers.getByTestId("more-speakers");
+    await expect(more).toHaveText(/^More speakers coming soon\./);
+    await expect(more.getByRole("link", { name: "Get speaker updates" })).toHaveAttribute("href", "#signup");
+    await expect(page.locator("#signup form")).toHaveCount(1);
+  });
+
+  test("speakers section fits on about one phone screen with the bio collapsed", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "phone layout only");
+    const box = await page.locator("#speakers").boundingBox();
+    const viewport = page.viewportSize();
+    expect(box!.height).toBeLessThanOrEqual(viewport!.height);
   });
 
   test("nav and footer link to the speakers section", async ({ page, isMobile }) => {

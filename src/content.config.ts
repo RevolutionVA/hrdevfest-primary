@@ -9,6 +9,8 @@ const socialLinkSchema = z.object({
 const speakerSchema = z.object({
   name: z.string(),
   bio: z.string(),
+  /** Short intro shown on the card. The full bio sits behind "Read more". */
+  summary: z.string().optional(),
   image: z.string(),
   linkedin: z.string().optional(),
   twitter: z.string().optional(),
