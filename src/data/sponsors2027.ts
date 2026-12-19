@@ -2,7 +2,7 @@
 // so adding a paid commitment here updates both. Tier names match the 2027 prospectus in sponsor.ts.
 // media-sponsor is homepage credit only (cashless community media); it is not a paid package
 // and is intentionally omitted from packageTiers / partnerships so it never marks inventory sold.
-import { glance, partnerships, schedule, type ScheduleItem } from './sponsor';
+import { glance, overviewTables, partnerships, schedule, type ScheduleItem } from './sponsor';
 
 export type Sponsor2027Tier =
   | 'presenting'
@@ -61,6 +61,8 @@ export interface Sponsor2027 {
   tier: Sponsor2027Tier;
   /** Show the name as text next to the logo, for icon-only logos. */
   showName?: boolean;
+  /** Name in running text on the sponsor page ("VEIN Mag"). */
+  shortName?: string;
 }
 
 export const sponsors2027: Sponsor2027[] = [
@@ -102,6 +104,7 @@ export const sponsors2027: Sponsor2027[] = [
   },
   {
     name: 'Hampton Roads VEIN Magazine',
+    shortName: 'VEIN Mag',
     logo: 'vein.png',
     url: 'https://veinmag.wixsite.com/hrvein',
     tier: 'media-sponsor',
@@ -179,14 +182,94 @@ export const sponsorSchedule: ScheduleItem[] = schedule.map((item) => {
   return host ? { ...item, what: `${sponsorCredit(host)}. Venue and time to be announced.` } : item;
 });
 
-/** Reservation form choices that are still open. Community is left out: it has its own checkout. */
+/** Reservation form choices that are still open, packages then partnerships. */
 export function openPackageOptions(): string[] {
   return [
     ...glance
-      .filter((row) => !row.checkoutHref && !isOfferingClaimed(tierForPackage(row.package), row.available))
+      .filter((row) => !isOfferingClaimed(tierForPackage(row.package), row.available))
       .map((row) => `${row.package} (${row.price})`),
     ...partnerships
       .filter((partner) => !isOfferingClaimed(tierForPartnership(partner.id), partner.available))
       .map((partner) => `${partner.name} (${partner.price})`),
   ];
+}
+
+// ---- Sponsor page views: the overview tables, cards and "already sponsoring" line all read the records above ----
+
+interface Offering {
+  id: string;
+  short: string;
+  name: string;
+  price: string;
+  tickets: string;
+  available: string;
+  isPackage: boolean;
+}
+
+const offerings: Offering[] = [
+  ...glance.map((row) => ({ id: row.id, short: row.short, name: row.package, price: row.price, tickets: row.tickets, available: row.available, isPackage: true })),
+  ...partnerships.map((p) => ({ id: p.id, short: p.short, name: p.name, price: p.price, tickets: p.tickets, available: p.available, isPackage: false })),
+];
+
+function offering(id: string): Offering {
+  const found = offerings.find((o) => o.id === id);
+  if (!found) throw new Error(`Unknown sponsor offering: ${id}`);
+  return found;
+}
+
+/** "1 open", "3 open", "Open" (no limit), or undefined once sold out. */
+export function openStatus(id: string): string | undefined {
+  const o = offering(id);
+  const tier = id as Sponsor2027Tier;
+  if (isOfferingClaimed(tier, o.available)) return undefined;
+  const total = capacity(o.available);
+  return Number.isFinite(total) ? `${total - sponsorsInTier(tier).length} open` : 'Open';
+}
+
+export interface OverviewRow {
+  id: string;
+  short: string;
+  price: string;
+  tickets: string;
+  /** "1 open", "Open" or "Sold" */
+  status: string;
+  sold: boolean;
+}
+
+export const overview: { title: string; rows: OverviewRow[] }[] = overviewTables.map((table) => ({
+  title: table.title,
+  rows: table.ids.map((id) => {
+    const o = offering(id);
+    const status = openStatus(id);
+    return { id, short: o.short, price: o.price, tickets: o.tickets, status: status ?? 'Sold', sold: !status };
+  }),
+}));
+
+function displayName(sponsor: Sponsor2027): string {
+  return sponsor.shortName ?? sponsor.name;
+}
+
+/** "A", "A and B", "A, B and C" */
+export function joinNames(names: string[]): string {
+  return names.length < 3 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+}
+
+const tierShort = (tier: Sponsor2027Tier) => (tier === 'media-sponsor' ? 'Media' : offering(tier).short);
+
+/**
+ * "Issuetrak (Main Stage), Stigian Consulting (Reception), …": sold-out offerings first,
+ * then shared tiers, each in overview order, then media credit.
+ */
+export function alreadySponsoringLine(): string {
+  const order = overviewTables.flatMap((t) => t.ids) as Sponsor2027Tier[];
+  const tiers = [...new Set(sponsors2027.map((s) => s.tier))];
+  const rank = (tier: Sponsor2027Tier) => {
+    if (tier === 'media-sponsor') return 2000;
+    const soldOut = !openStatus(tier);
+    return (soldOut ? 0 : 1000) + order.indexOf(tier);
+  };
+  return tiers
+    .sort((a, b) => rank(a) - rank(b))
+    .map((tier) => `${joinNames(sponsorsInTier(tier).map(displayName))} (${tierShort(tier)})`)
+    .join(', ');
 }

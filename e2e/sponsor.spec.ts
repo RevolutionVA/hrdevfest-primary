@@ -3,31 +3,191 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 
 test.describe("Sponsor Page", () => {
-  test("sponsor page loads with the heading and Community callout", async ({ page }) => {
+  test("one page, one action: Reserve your sponsorship", async ({ page }) => {
     await page.goto("/sponsor");
     await expect(page).toHaveTitle(/Sponsor.*Hampton Roads DevFest 2027/);
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Sponsor Hampton Roads DevFest 2027" })
-    ).toBeVisible();
-    await expect(page.getByText("NOT FINAL: draft prospectus, details may change.")).toHaveCount(0);
-    await expect(
-      page.getByRole("heading", { name: "Small team? Sponsor for $500." }).first()
-    ).toBeVisible();
-    // Full label on desktop, short label on narrow viewports
-    await expect(
-      page.getByRole("link", { name: /Community \(\$500\)/ }).first()
-    ).toBeVisible();
-  });
-
-  test("Become a Sponsor goes to the reservation form, which posts to Bento", async ({ page }) => {
-    await page.goto("/sponsor");
-    await page.getByRole("link", { name: "Become a Sponsor" }).first().click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sponsor Hampton Roads DevFest 2027");
+    const header = page.locator("header").first();
+    await expect(header.locator("time")).toHaveText("Fri, April 23, 2027");
+    await expect(header).toContainText("Zeiders American Dream Theater, Virginia Beach");
+    await expect(header).toContainText("Nothing is charged when you reserve.");
+    const body = page.locator("body");
+    for (const gone of ["Become a Sponsor", "Inquire about", "Commit now", "Pay in 2027", "Sponsorship prospectus", "On this page", "Why sponsor DevFest", "Who was at DevFest 2026", "How to sponsor", "Small team?"]) {
+      await expect(body, gone).not.toContainText(gone, { ignoreCase: true });
+    }
+    await header.getByRole("link", { name: "Reserve your sponsorship" }).click();
     await expect(page).toHaveURL(/#reserve$/);
     const form = page.locator("#reserve form");
     await expect(form).toHaveAttribute("action", /track\.bentonow\.com\/forms\/.+\/\$sponsorHoldHRDevFest/);
     const origin = new URL(page.url()).origin;
     await expect(form.locator('input[name="redirect"]')).toHaveValue(`${origin}/sponsor/thank-you`);
-    await expect(page.getByRole("button", { name: "Inquire about Sponsorship" })).toBeVisible();
+    await expect(form.getByRole("button", { name: "Reserve your sponsorship" })).toBeVisible();
+  });
+
+  test("sections run in the agreed order with plain h2s", async ({ page }) => {
+    await page.goto("/sponsor");
+    await expect(page.locator("main h2, body > * h2").filter({ visible: true })).toContainText([
+      "Packages at a glance",
+      "Who you'll reach",
+      "Sponsorship packages",
+      "Event and community partnerships",
+      "Your time with attendees",
+      "Reserve your sponsorship",
+      "Sponsor FAQ",
+    ]);
+  });
+
+  test("the overview tables list every offering, sold ones dimmed and marked Sold", async ({ page }) => {
+    await page.goto("/sponsor");
+    const [packages, partnerships] = [0, 1].map((i) => page.getByTestId("glance-table").nth(i));
+    await expect(packages.locator("thead th")).toHaveText(["Package", "Price", "Tickets", "Status"]);
+    const rows = (table: typeof packages) => table.locator("tbody tr").evaluateAll((trs) => trs.map((tr) => [...tr.children].map((c) => c.textContent!.trim())));
+    expect(await rows(packages)).toEqual([
+      ["Presenting", "$10,000", "12", "1 open"],
+      ["Main Stage", "—", "—", "Sold"],
+      ["Featured", "$2,500", "4", "3 open"],
+      ["Reception", "—", "—", "Sold"],
+      ["Scholarship", "—", "—", "Sold"],
+      ["Community", "$500", "1", "Open"],
+    ]);
+    expect(await rows(partnerships)).toEqual([
+      ["Lunch", "$2,000", "2", "1 open"],
+      ["Pop-up Series", "$1,500", "1", "1 open"],
+      ["Coffee", "$1,000", "1", "1 open"],
+      ["Lanyard", "$1,000", "1", "1 open"],
+    ]);
+    await expect(packages.locator("tbody tr[data-sold] a")).toHaveCount(0);
+    await expect(page.locator("#at-a-glance")).not.toContainText("Issuetrak");
+    for (const [name, target] of [["Presenting", "#presenting"], ["Featured", "#featured"], ["Community", "#community"], ["Lunch", "#lunch-partner"]]) {
+      const href = await page.locator("#at-a-glance").getByRole("link", { name, exact: true }).getAttribute("href");
+      expect(href).toBe(target);
+      await expect(page.locator(target)).toHaveCount(1);
+    }
+    await expect(page.locator("#at-a-glance")).toContainText("We hold your sponsorship for 30 days, or longer if you need time for approvals.");
+  });
+
+  test("who you'll reach: counts, employers, photos, reasons", async ({ page }) => {
+    await page.goto("/sponsor");
+    const counts = page.getByTestId("reach-counts");
+    await expect(counts.locator("dd")).toHaveText(["250+", "23+"]);
+    await expect(counts.locator("dt")).toHaveText(["attendees at DevFest 2026", "employers represented in 2026"]);
+    const collapsed = page.viewportSize()!.width < 560 ? 6 : 12;
+    await expect(page.getByTestId("employers").locator("li:not([data-employers-toggle-item]):visible")).toHaveCount(collapsed);
+    await expect(page.getByTestId("employers").locator("li").first()).toHaveText("HII (Newport News Shipbuilding)");
+    const more = page.getByRole("button", { name: "and more" });
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await more.click();
+    await expect(page.getByTestId("employers").locator("li:not([data-employers-toggle-item]):visible")).toHaveCount(23);
+    await expect(page.getByTestId("employers").locator("[data-employers-toggle]")).toHaveAttribute("aria-expanded", "true");
+    const figures = page.locator("#who figure:has(img)");
+    await expect(figures.locator("figcaption > span:first-child")).toHaveText([
+      "A full main stage, 2026",
+      "The lobby between sessions, 2026",
+      "Hallway traffic past sponsor tables, 2026",
+    ]);
+    await expect(figures.first()).toContainText("Photo: Linda Nichols");
+    await expect(page.getByTestId("reasons").getByRole("heading", { level: 3 })).toHaveText(["Real time with attendees", "One room, one track", "It funds the community"]);
+    await expect(page.locator("#who blockquote")).toHaveCount(0);
+  });
+
+  test("package cards: open packages, their tickets and one action each", async ({ page }) => {
+    await page.goto("/sponsor");
+    const cards = page.getByTestId("package-card");
+    await expect(cards.getByRole("heading", { level: 3 })).toHaveText(["Presenting Sponsor", "Featured Sponsor", "Community Sponsor"]);
+    await expect(cards.nth(0)).toContainText("1 open");
+    await expect(cards.nth(0)).toContainText("12 team tickets");
+    await expect(cards.nth(1)).toContainText("3 open");
+    await expect(cards.nth(2)).toContainText("1 team ticket");
+    await expect(cards.nth(2).locator("li")).toHaveText(["Everything in “Every package includes”", "Pay online by credit card or ACH"]);
+    await expect(cards.nth(0).locator("li").filter({ hasText: /^Newsletter feature$/ })).toHaveCount(1);
+    await expect(cards.nth(2).getByRole("link", { name: "Sponsor for $500" })).toHaveAttribute("href", "https://buy.stripe.com/cNi3cv4eG6CpcnP1b44AU06");
+    await expect(page.getByTestId("already-sponsoring")).toHaveText(
+      "Already sponsoring 2027: Issuetrak (Main Stage), Stigian Consulting (Reception), TECHEAD (Scholarship), Landstats and Marathon Consulting (Featured), Swift Kick (Community), VEIN Mag (Media)."
+    );
+  });
+
+  test("Reserve Featured jumps to the form with Featured picked", async ({ page }) => {
+    await page.goto("/sponsor");
+    await page.getByRole("link", { name: "Reserve Featured" }).click();
+    await expect(page).toHaveURL(/#reserve$/);
+    await expect(page.locator('#reserve select[name="fields_package"]')).toHaveValue("Featured Sponsor ($2,500)");
+    await page.goto("/sponsor");
+    await page.getByRole("link", { name: "Reserve Presenting" }).click();
+    await expect(page.locator('#reserve select[name="fields_package"]')).toHaveValue("Presenting Sponsor ($10,000)");
+  });
+
+  test("partnership cards and Good to know", async ({ page }) => {
+    await page.goto("/sponsor");
+    const cards = page.getByTestId("partnership-card");
+    await expect(cards.getByRole("heading", { level: 3 })).toHaveText(["Lunch Partner", "Pop-up Series Partner", "Coffee Partner", "Lanyard Partner"]);
+    await expect(cards.nth(0)).toContainText("$2,000");
+    await expect(cards.nth(0)).toContainText("2 tickets · 1 exclusive");
+    await expect(cards.nth(1)).toContainText("1 ticket · 1 exclusive");
+    await expect(cards.nth(0)).toContainText("Lunch area branding and a thank-you before lunch.");
+    const notes = page.getByTestId("good-to-know");
+    await expect(notes).not.toHaveAttribute("open");
+    await notes.locator("summary").click();
+    await expect(notes.locator("li")).toHaveText([
+      "Partnership tickets come on top of any package tickets.",
+      "Standalone partnerships don't include a table.",
+      "Only the Pop-up Series Partner names the Pop-up Meetups.",
+    ]);
+  });
+
+  test("your time with attendees lists only the sponsor moments", async ({ page }) => {
+    await page.goto("/sponsor");
+    await expect(page.locator("#the-day")).toContainText("Six talks run between them. Tentative and subject to change.");
+    const rows = page.getByTestId("sponsor-moments").locator("li");
+    await expect(rows.locator("span:first-child")).toHaveText(["7:30 AM", "8:00 AM", "9:00 AM", "11:00 AM", "12:15 PM", "1:30 PM", "2:30 PM", "4:30 PM", "After"]);
+    await expect(rows.nth(2)).toContainText("Opening, with the Presenting sponsor's 15 minutes on stage");
+    await expect(rows.nth(4)).toContainText("Lunch in the Studio (75 min)");
+    await expect(rows.nth(7)).toContainText("Closing, then networking and teardown. Building closes at 6:00 PM.");
+    await expect(rows.last()).toContainText("DevFest Reception presented by Stigian Consulting. Venue and time to be announced.");
+    await expect(page.locator("#the-day")).not.toContainText("Talk");
+  });
+
+  test("the form offers every open package, Community included", async ({ page }) => {
+    await page.goto("/sponsor");
+    const options = await page.locator('#reserve select[name="fields_package"] option').allTextContents();
+    expect(options).toEqual([
+      "Choose one",
+      "Presenting Sponsor ($10,000)",
+      "Featured Sponsor ($2,500)",
+      "Community Sponsor ($500)",
+      "Lunch Partner ($2,000)",
+      "Pop-up Series Partner ($1,500)",
+      "Coffee Partner ($1,000)",
+      "Lanyard Partner ($1,000)",
+      "Not sure yet",
+    ]);
+    for (const label of ["First name", "Last name", "Work email", "Company", "Package or partnership"]) {
+      await expect(page.locator("#reserve").getByLabel(label).first()).toBeVisible();
+    }
+    await expect(page.locator("#reserve [data-honeypot]").locator("xpath=ancestor::*[@aria-hidden='true']")).toHaveCount(1);
+    await expect(page.getByTestId("next-steps").locator("li")).toHaveCount(3);
+    await expect(page.locator("#reserve")).toContainText("Nothing is charged when you submit");
+    await expect(page.locator("#reserve")).toContainText("Pay later by credit card, check or ACH.");
+  });
+
+  test("FAQ: attendee privacy first and open, the rest closed, payment carries the hold", async ({ page }) => {
+    await page.goto("/sponsor");
+    const items = page.getByTestId("sponsor-faq").locator("details");
+    await expect(items.first().locator("summary")).toHaveText("Attendee privacy");
+    await expect(items.first()).toHaveAttribute("open");
+    await expect(page.getByTestId("sponsor-faq").locator("details[open]")).toHaveCount(1);
+    const payment = items.filter({ hasText: "Payment" });
+    await payment.locator("summary").click();
+    await expect(payment).toContainText("We hold your sponsorship for 30 days unless we agree on a future payment date.");
+    await expect(payment).toContainText("Paying by check or ACH has no fee.");
+    await expect(page.locator("#sponsor-faq")).toContainText("More questions? Email team@revolutionva.org and we'll talk through which package fits your team.");
+  });
+
+  test("print sheet keeps its own copy", async ({ page }) => {
+    await page.goto("/sponsor/print");
+    const body = page.locator("body");
+    await expect(body).toContainText("Commit now. Pay in 2027 if needed.");
+    await expect(body).toContainText("Pay online by credit card or ACH.");
+    await expect(page.locator("table.schedule tbody tr").last()).toContainText("DevFest Reception presented by Stigian Consulting. Venue and time to be announced.");
   });
 
   test("a real submit posts the form fields to Bento with a same-host redirect", async ({ page }) => {
@@ -45,7 +205,7 @@ test.describe("Sponsor Page", () => {
     await form.locator('[name="email"]').fill("test@example.com");
     await form.locator('[name="fields_company"]').fill("Example");
     await form.locator('[name="fields_package"]').selectOption({ index: 1 });
-    await page.getByRole("button", { name: "Inquire about Sponsorship" }).click();
+    await page.getByRole("button", { name: "Reserve your sponsorship" }).click();
     await expect.poll(() => posted).toBeDefined();
     expect(posted!.method).toBe("POST");
     expect(posted!.url).toContain("/forms/57d9b8196b2b704a30da5ac245bf2cfe/$sponsorHoldHRDevFest?hardened=true");
@@ -79,62 +239,11 @@ test.describe("Sponsor Page", () => {
     await form.locator('[name="fields_company"]').fill("Example");
     await form.locator('[name="fields_package"]').selectOption({ index: 1 });
     await optIn.check();
-    await page.getByRole("button", { name: "Inquire about Sponsorship" }).click();
+    await page.getByRole("button", { name: "Reserve your sponsorship" }).click();
     await expect.poll(() => body).not.toBe("");
     expect(body.match(/name="fields_newsletter_opt_in"\r\n\r\n(\w+)/g)).toEqual([
       'name="fields_newsletter_opt_in"\r\n\r\nyes',
     ]);
-  });
-
-  test("the $1,500 Exhibitor package is gone and tables start at $2,500", async ({ page }) => {
-    await page.goto("/sponsor");
-    await expect(page.locator("body")).not.toContainText("Exhibitor");
-    const featured = page.locator("#at-a-glance tr").filter({ hasText: "Featured Sponsor" });
-    await expect(featured.locator("li").filter({ hasText: /^A sponsor table$/ })).toHaveCount(1);
-    const options = await page.locator('#reserve select[name="fields_package"] option').allTextContents();
-    expect(options).toContain("Featured Sponsor ($2,500)");
-    expect(options.some((o) => o.includes("Exhibitor"))).toBe(false);
-  });
-
-  test("the Pop-up Series Partner is $1,500 on the page, the form and the print sheet", async ({ page }) => {
-    await page.goto("/sponsor");
-    const options = await page.locator('#reserve select[name="fields_package"] option').allTextContents();
-    expect(options).toContain("Pop-up Series Partner ($1,500)");
-    expect(options.filter((o) => o.includes("1,500"))).toEqual(["Pop-up Series Partner ($1,500)"]);
-    const row = page.locator("#partnerships tr").filter({ hasText: "Pop-up Series Partner" });
-    await expect(row).toContainText("$1,500");
-    await page.goto("/sponsor/print");
-    await expect(page.locator("table:not(.layout) tr").filter({ hasText: "Pop-up Series" })).toContainText("$1,500");
-  });
-
-  test("additional benefits are a bulleted list, one benefit per bullet", async ({ page }) => {
-    await page.goto("/sponsor");
-    const lists = page.locator("#at-a-glance ul.list-disc:visible").filter({ hasText: "Newsletter feature" });
-    const list = lists.first();
-    await expect(list).toHaveCSS("list-style-type", "disc");
-    await expect(list.locator("> li").filter({ hasText: /^Newsletter feature$/ })).toHaveCount(1);
-    await expect(list.locator("> li").filter({ hasText: /^4 dedicated social posts$/ })).toHaveCount(1);
-  });
-
-  test("package and partnership notes are bulleted lists under their tables", async ({ page }) => {
-    await page.goto("/sponsor");
-    for (const [section, heading, item] of [
-      ["#at-a-glance", "Every package includes:", "The post-event report"],
-      ["#partnerships", "Every partnership includes:", "The tickets shown"],
-    ]) {
-      const h = page.locator(section).getByRole("heading", { name: heading });
-      await expect(h).toBeVisible();
-      const list = h.locator("xpath=following-sibling::ul[1]");
-      await expect(list).toHaveCSS("list-style-type", "disc");
-      await expect(list.locator("li").filter({ hasText: new RegExp(`^${item}$`) })).toHaveCount(1);
-      // notes sit below the table, not above it
-      const table = page.locator(`${section} table`);
-      const tableBox = await table.boundingBox();
-      const hBox = await h.boundingBox();
-      if (tableBox) expect(hBox!.y).toBeGreaterThan(tableBox.y);
-    }
-    const partnerList = page.locator("#partnerships ul:visible").filter({ hasText: "Lunch area branding" }).first();
-    await expect(partnerList).toHaveCSS("list-style-type", "disc");
   });
 
   test("one Download PDF link, pointing at the printer-friendly sheet", async ({ page, request }) => {
@@ -188,146 +297,12 @@ test.describe("Sponsor Page", () => {
     await expect(body).not.toContainText("Who the Reception Partner hosts");
   });
 
-  test("session recordings are a web-only For 2027 item", async ({ page }) => {
-    await page.goto("/sponsor");
-    await expect(page.locator("#why-sponsor")).toContainText("Session recordings.");
-    await expect(page.locator("#why-sponsor")).toContainText("share the recordings with registered attendees");
-    await page.goto("/sponsor/print");
-    await expect(page.locator("body")).not.toContainText("Session recordings.");
-  });
-
-  test("the 2026 sponsors list ends with And more so it doesn't read as complete", async ({ page }) => {
-    await page.goto("/sponsor");
-    const list = page.getByText("Our 2026 sponsors included:").locator("xpath=following-sibling::ul[1]");
-    await expect(list.locator("li").last()).toHaveText("And more…");
-  });
-
-  test("the 2026 sponsors link lives on the prospectus", async ({ page }) => {
-    await page.goto("/sponsor");
-    await expect(
-      page.locator("#who-was-at-devfest-2026").getByRole("link", { name: /See our 2026 sponsors/ })
-    ).toHaveAttribute("href", "/2026#sponsors");
-  });
-
-  test("claimed exclusive partnerships are left off the prospectus", async ({ page }) => {
-    await page.goto("/sponsor");
-    const partnerships = page.locator("#partnerships");
-    await expect(partnerships).not.toContainText("Post-Event Reception Partner");
-    await expect(partnerships).not.toContainText("Scholarship Partner");
-    await expect(partnerships).not.toContainText("Claimed by");
-    await expect(partnerships.locator("tr").filter({ hasText: "Lunch Partner" })).toContainText("1 exclusive");
-    await page.goto("/sponsor/print");
-    const printRows = page.locator("table:not(.layout) tr");
-    await expect(printRows.filter({ hasText: "Post-Event Reception Partner" })).toHaveCount(0);
-    await expect(printRows.filter({ hasText: "Scholarship Partner" })).toHaveCount(0);
-    await expect(printRows.filter({ hasText: "Claimed by" })).toHaveCount(0);
-    await expect(printRows.filter({ hasText: "Lunch Partner" })).toContainText("1 exclusive");
-  });
-
-  test("the claimed Main Stage package is left off the prospectus", async ({ page }) => {
-    await page.goto("/sponsor");
-    const packages = page.locator("#at-a-glance");
-    await expect(packages).not.toContainText("Main Stage Sponsor");
-    await expect(packages).not.toContainText("Claimed by");
-    await page.goto("/sponsor/print");
-    const printRows = page.locator("table:not(.layout) tr");
-    // Case-sensitive, so it skips the schedule row "Main Stage sponsor's 15 minutes"
-    await expect(printRows.filter({ hasText: /Main Stage Sponsor/ })).toHaveCount(0);
-    await expect(printRows.filter({ hasText: "Claimed by" })).toHaveCount(0);
-  });
-
-  test("Featured shows remaining slots from the 2027 sponsor list", async ({ page }) => {
-    await page.goto("/sponsor");
-    const packages = page.locator("#at-a-glance");
-    await expect(packages.locator("article").filter({ hasText: "Featured" }).first()).toContainText("3 remaining");
-    await expect(packages.locator("tr").filter({ hasText: "Featured" }).first()).toContainText("3 remaining");
-    await expect(packages.getByText("3 remaining", { exact: false }).locator("visible=true")).toHaveCount(1);
-    await page.goto("/sponsor/print");
-    await expect(page.locator("table:not(.layout) tr").filter({ hasText: "Featured" }).first()).toContainText("3 remaining");
-  });
-
-  test("the schedule ends with the reception credit", async ({ page }) => {
-    const credit = "DevFest Reception presented by Stigian Consulting. Venue and time to be announced.";
-    await page.goto("/sponsor");
-    const day = page.locator("#the-day");
-    await expect(day.locator("tbody tr").last()).toContainText("After conference closing");
-    await expect(day.locator("tbody tr").last()).toContainText(credit);
-    await expect(day.locator("ol li").last()).toContainText(credit);
-    await page.goto("/sponsor/print");
-    await expect(page.locator("table.schedule tbody tr").last()).toContainText(credit);
-  });
-
-  test("the reservation form leaves out the claimed Main Stage, Reception and Scholarship offerings", async ({ page }) => {
-    await page.goto("/sponsor");
-    const options = await page.locator('#reserve select[name="fields_package"] option').allTextContents();
-    expect(options.some((o) => /Reception/i.test(o))).toBe(false);
-    expect(options.some((o) => /Scholarship/i.test(o))).toBe(false);
-    expect(options.some((o) => /Main Stage/i.test(o))).toBe(false);
-    expect(options).toContain("Featured Sponsor ($2,500)");
-    expect(options).toContain("Pop-up Series Partner ($1,500)");
-    expect(options).toContain("Lunch Partner ($2,000)");
-    expect(options).toContain("Presenting Sponsor ($10,000)");
-  });
-
-  test("why sponsor leads with Kevin's copy", async ({ page }) => {
-    await page.goto("/sponsor");
-    await expect(page.locator("#why-sponsor")).toContainText(
-      "Real tech companies back DevFest, and sponsoring shows your commitment to a strong, growing 757 tech community."
-    );
-  });
-
-  test("sponsor FAQ answers are plain paragraphs with Kevin's payment answer", async ({ page }) => {
-    for (const path of ["/sponsor", "/sponsor/print"]) {
-      await page.goto(path);
-      const faq = path === "/sponsor" ? page.locator("#sponsor-faq") : page.locator(".faq");
-      await expect(faq.locator("li li, details li, .box li")).toHaveCount(0);
-      await expect(faq).toContainText(
-        "All sponsors can pay by credit card, check or ACH. We will hold your sponsorship for 30 days unless we agree on a future payment date. Logos and promotion won't start until payment is received in full."
-      );
-      await expect(faq).not.toContainText("Community checkout is a flat $500");
-      await expect(faq).not.toContainText("In-kind support");
-    }
-  });
-
   test("the FAQ explains the Who's hiring board in one paragraph", async ({ page }) => {
     await page.goto("/sponsor");
     const entry = page.locator("#sponsor-faq details").filter({ hasText: "What is the Who's hiring board?" });
     await expect(entry.locator("p")).toHaveCount(1);
     await expect(entry).toContainText("Featured, Main Stage and Presenting include a listing. Partnerships, including the Reception Partner, don't.");
     await expect(entry).toContainText("every role must include an expected salary range");
-  });
-
-  test("Kristina Krasnolobova's photo has her name as alt text everywhere", async ({ page }) => {
-    for (const path of ["/", "/sponsor", "/sponsor/print"]) {
-      await page.goto(path);
-      const photos = page.locator('img[src*="kristina-krasnolobova"]');
-      await expect(photos, path).toHaveCount(1);
-      await expect(photos, path).toHaveAttribute("alt", "Kristina Krasnolobova");
-    }
-  });
-
-  test("council pass: consistent payment, scholarship, ribbons, report and Pop-up wording", async ({ page }) => {
-    for (const path of ["/sponsor", "/sponsor/print"]) {
-      await page.goto(path);
-      const body = page.locator("body");
-      await expect(body, path).not.toContainText("bank transfer");
-      await expect(body, path).not.toContainText("Main Stage Stage");
-      await expect(body, path).not.toContainText("hiring-board");
-      await expect(body, path).toContainText("Pay online by credit card or ACH.");
-      await expect(body, path).toContainText("students, veterans and people between jobs");
-      await expect(body, path).toContainText("What is a Pop-up Meetup?");
-      await expect(body, path).toContainText("We build each Pop-up Meetup around a topic");
-      await expect(body, path).not.toContainText("How do I host a Pop-up Meetup?");
-    }
-    await page.goto("/sponsor");
-    const faq = page.locator("#sponsor-faq");
-    await expect(faq).toContainText("Ribbons are optional.");
-    await expect(faq).toContainText("as totals only");
-    await expect(faq).toContainText("scholar counts, funded and attended");
-    await expect(faq).toContainText("What is a Pop-up Meetup?");
-    await expect(page.getByText("Small team?")).toHaveCount(1);
-    const prices = await page.locator("#partnerships tr").filter({ hasText: "$1,000" }).locator("th").allTextContents();
-    expect(prices.map((t) => t.trim())).toEqual(["Coffee Partner", "Lanyard Partner"]);
   });
 
   test("print sheet writes the URL under each QR code", async ({ page }) => {
@@ -357,20 +332,46 @@ test.describe("Sponsor Page", () => {
     await form.locator('[name="fields_company"]').fill("Example");
     await form.locator('[name="fields_package"]').selectOption({ index: 1 });
     await form.locator("[data-honeypot]").fill("spam", { force: true });
-    await page.getByRole("button", { name: "Inquire about Sponsorship" }).click();
+    await page.getByRole("button", { name: "Reserve your sponsorship" }).click();
     await expect(page).toHaveURL(/\/sponsor\/thank-you\/?$/);
     expect(bentoPosted).toBe(false);
-  });
-
-  test("schedule shows sponsor time without horizontal scrolling", async ({ page }) => {
-    await page.goto("/sponsor#the-day");
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow).toBeLessThanOrEqual(0);
-    await expect(page.locator("#the-day :text(\"Sponsor time\"):visible").first()).toBeVisible();
   });
 
   test("sponsor thank-you page loads", async ({ page }) => {
     await page.goto("/sponsor/thank-you");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
+});
+
+test.describe("Sponsor page on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("tables stay tables without sideways scrolling", async ({ page }) => {
+    await page.goto("/sponsor");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    for (const table of await page.getByTestId("glance-table").all()) {
+      await expect(table).toHaveCSS("display", "table");
+      const [box, parent] = await table.evaluate((t) => [t.scrollWidth, t.parentElement!.clientWidth]);
+      expect(box).toBeLessThanOrEqual(parent);
+    }
+  });
+
+  test("six employers before and more, swipe rows, one-column FAQ, full-width buttons", async ({ page }) => {
+    await page.goto("/sponsor");
+    await expect(page.getByTestId("employers").locator("li:not([data-employers-toggle-item]):visible")).toHaveCount(6);
+    for (const region of ["Package cards", "Partnership cards", "DevFest 2026 photos"]) {
+      const row = page.getByRole("region", { name: region });
+      expect(await row.evaluate((el) => el.scrollWidth - el.clientWidth), region).toBeGreaterThan(0);
+    }
+    const faq = page.getByTestId("sponsor-faq").locator("details");
+    const [a, b] = await Promise.all([0, 1].map(async (i) => (await faq.nth(i).boundingBox())!));
+    expect(b.y).toBeGreaterThan(a.y + a.height - 1);
+    const reasons = page.getByTestId("reasons").locator("> div");
+    const [r1, r2] = await Promise.all([0, 1].map(async (i) => (await reasons.nth(i).boundingBox())!));
+    expect(r2.y).toBeGreaterThan(r1.y + r1.height - 1);
+    const width = page.viewportSize()!.width;
+    for (const button of [page.locator("header").first().getByRole("link", { name: "Reserve your sponsorship" }), page.locator("header").first().getByRole("link", { name: "Download PDF" }), page.locator("#reserve").getByRole("button", { name: "Reserve your sponsorship" })]) {
+      expect((await button.boundingBox())!.width).toBeGreaterThan(width - 2 * 56);
+    }
   });
 });

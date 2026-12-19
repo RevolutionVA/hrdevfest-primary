@@ -219,9 +219,9 @@ test.describe("Homepage", () => {
     await expect(page.getByRole("heading", { name: "Sponsor DevFest 2027" })).toHaveCount(0);
   });
 
-  test("Become a sponsor box has an outlined prospectus button, a reach line and the 2026 link", async ({ page }) => {
+  test("Reserve your sponsorship box has an outlined prospectus button, a reach line and the 2026 link", async ({ page }) => {
     const band = page.getByTestId("become-a-sponsor");
-    await expect(band.getByRole("heading", { name: "Become a sponsor" })).toBeVisible();
+    await expect(band.getByRole("heading", { name: "Reserve your sponsorship" })).toBeVisible();
     const button = band.getByRole("link", { name: "View the prospectus" });
     await expect(button).toHaveAttribute("href", "/sponsor");
     await expect(button).toHaveClass(/btn-secondary/);

@@ -7,23 +7,24 @@ export interface ScheduleItem {
   what: string;
   sponsorTime?: boolean; // a moment sponsors are on, at a table, or being named
   reception?: boolean; // credited to the Reception Partner once claimed (see sponsorSchedule in sponsors2027.ts)
+  moment?: string; // the web page's shorter wording ("Your time with attendees"); the print sheet keeps `what`
 }
 
 export const schedule: ScheduleItem[] = [
   { time: "7:30", what: "Building opens, sponsor setup", sponsorTime: true },
   { time: "8:00", what: "Registration and networking at the sponsor tables", sponsorTime: true },
-  { time: "9:00", what: "Opening, with the Presenting sponsor's 15 minutes of Sponsor Stage Time", sponsorTime: true },
+  { time: "9:00", what: "Opening, with the Presenting sponsor's 15 minutes of Sponsor Stage Time", sponsorTime: true, moment: "Opening, with the Presenting sponsor's 15 minutes on stage" },
   { time: "9:30", what: "Talk" },
   { time: "10:15", what: "Talk" },
-  { time: "11:00", what: "Networking break at the sponsor tables", sponsorTime: true },
+  { time: "11:00", what: "Networking break at the sponsor tables", sponsorTime: true, moment: "Networking break at the sponsor tables (30 min)" },
   { time: "11:30", what: "Talk" },
-  { time: "12:15", what: "Lunch in the Studio", sponsorTime: true },
-  { time: "1:30", what: "Main Stage sponsor's 15 minutes of Sponsor Stage Time", sponsorTime: true },
+  { time: "12:15", what: "Lunch in the Studio", sponsorTime: true, moment: "Lunch in the Studio (75 min)" },
+  { time: "1:30", what: "Main Stage sponsor's 15 minutes of Sponsor Stage Time", sponsorTime: true, moment: "Main Stage sponsor's 15 minutes on stage" },
   { time: "1:45", what: "Talk" },
-  { time: "2:30", what: "Networking break at the sponsor tables", sponsorTime: true },
+  { time: "2:30", what: "Networking break at the sponsor tables", sponsorTime: true, moment: "Networking break at the sponsor tables (30 min)" },
   { time: "3:00", what: "Talk" },
   { time: "3:45", what: "Talk" },
-  { time: "4:30", what: "Closing, then networking and sponsor teardown (building closes at 6:00)", sponsorTime: true },
+  { time: "4:30", what: "Closing, then networking and sponsor teardown (building closes at 6:00)", sponsorTime: true, moment: "Closing, then networking and teardown. Building closes at 6:00 PM." },
   { time: "After conference closing", what: "Official DevFest Reception. Venue and time to be announced.", sponsorTime: true, reception: true },
 ];
 
@@ -36,16 +37,21 @@ export const COMMUNITY_CALLOUT_BULLETS = [
 ];
 
 export interface GlanceRow {
+  id: string; // tier slug, as in sponsors2027.ts
+  short: string; // name in the overview tables and buttons ("Presenting")
   package: string;
   price: string;
   available: string;
   tickets: string;
   benefits: string[];
+  cardBenefits?: string[]; // the web card's list, when it differs from the print sheet's benefits
   checkoutHref?: string;
 }
 
 export const glance: GlanceRow[] = [
   {
+    id: "presenting",
+    short: "Presenting",
     package: "Presenting Sponsor",
     price: "$10,000",
     available: "1",
@@ -62,6 +68,8 @@ export const glance: GlanceRow[] = [
     ],
   },
   {
+    id: "main-stage",
+    short: "Main Stage",
     package: "Main Stage Sponsor",
     price: "$5,000",
     available: "1",
@@ -77,6 +85,8 @@ export const glance: GlanceRow[] = [
     ],
   },
   {
+    id: "featured",
+    short: "Featured",
     package: "Featured Sponsor",
     price: "$2,500",
     available: "5",
@@ -90,6 +100,8 @@ export const glance: GlanceRow[] = [
     ],
   },
   {
+    id: "community",
+    short: "Community",
     package: "Community Sponsor",
     price: "$500",
     available: "Unlimited",
@@ -98,13 +110,16 @@ export const glance: GlanceRow[] = [
       "Logo on the website and event slides",
       "Group thank-you",
     ],
+    cardBenefits: ["Everything in “Every package includes”", "Pay online by credit card or ACH"],
     checkoutHref: COMMUNITY_CHECKOUT_HREF,
   },
 ];
 
 export interface Partnership {
   id: string;
+  short: string; // name in the overview tables ("Lunch")
   name: string;
+  summary: string; // one line for the web card
   price: string;
   available: string;
   tickets: string;
@@ -116,6 +131,8 @@ export interface Partnership {
 export const partnerships: Partnership[] = [
   {
     id: "reception-partner",
+    short: "Reception",
+    summary: "Reception naming, signage and a welcome of up to 2 minutes at the reception.",
     name: "Post-Event Reception Partner",
     price: "$5,000",
     available: "1 exclusive",
@@ -131,6 +148,8 @@ export const partnerships: Partnership[] = [
   },
   {
     id: "lunch-partner",
+    short: "Lunch",
+    summary: "Lunch area branding and a thank-you before lunch.",
     name: "Lunch Partner",
     price: "$2,000",
     available: "1 exclusive",
@@ -142,6 +161,8 @@ export const partnerships: Partnership[] = [
   },
   {
     id: "scholarship-partner",
+    short: "Scholarship",
+    summary: "Funds 20 tickets for students, veterans and people between jobs.",
     name: "Scholarship Partner",
     price: "$1,000",
     available: "1 exclusive",
@@ -153,6 +174,8 @@ export const partnerships: Partnership[] = [
   },
   {
     id: "popup-series-partner",
+    short: "Pop-up Series",
+    summary: "“Pop-up Meetup presented by [Company]” naming on all 4 Pop-up Meetups.",
     name: "Pop-up Series Partner",
     price: "$1,500",
     available: "1 exclusive",
@@ -166,6 +189,8 @@ export const partnerships: Partnership[] = [
   },
   {
     id: "coffee-partner",
+    short: "Coffee",
+    summary: "Coffee station branding and a thank-you during opening remarks.",
     name: "Coffee Partner",
     price: "$1,000",
     available: "1 exclusive",
@@ -177,6 +202,8 @@ export const partnerships: Partnership[] = [
   },
   {
     id: "lanyard-partner",
+    short: "Lanyard",
+    summary: "Your logo on attendee lanyards, with DevFest branding.",
     name: "Lanyard Partner",
     price: "$1,000",
     available: "1 exclusive",
@@ -192,18 +219,24 @@ export interface FaqItem {
   title: string;
   paragraphs: string[];
   open?: boolean;
+  printOnly?: boolean; // left off the web page
+  webLead?: string[]; // web-only paragraphs before `paragraphs`
 }
 
 export const faqItems: FaqItem[] = [
   {
     title: "Commit now. Pay in 2027 if needed.",
     open: true,
+    printOnly: true,
     paragraphs: [
       "All sponsors can pay by credit card, check or ACH. We will hold your sponsorship for 30 days unless we agree on a future payment date. Logos and promotion won't start until payment is received in full.",
     ],
   },
   {
     title: "Payment",
+    webLead: [
+      "All sponsors can pay by credit card, check or ACH. We hold your sponsorship for 30 days unless we agree on a future payment date. Logos and promotion won't start until payment is received in full.",
+    ],
     paragraphs: [
       "When you pay for Community online, checkout asks for your company name, contact emails and a logo link. No logo link yet? We follow up.",
       "Paying an invoice by credit card adds 3%. Paying by check or ACH has no fee. We accept purchase orders and can send a quote.",
@@ -298,6 +331,24 @@ export const devfest2026Employers = [
   'Virginia Community College System',
 ];
 
+// Shown first on the web page, in this order; the rest follow alphabetically (the print sheet keeps the list above)
+export const devfest2026EmployersFirst = [
+  'HII (Newport News Shipbuilding)',
+  'STIHL',
+  'Cognizant',
+  'City of Virginia Beach',
+  'City of Chesapeake',
+  'Old Dominion University',
+  'Norfolk State University',
+  'LifeNet Health',
+  'ECPI University',
+  'Tidewater Community College',
+  'Issuetrak',
+  'Marathon Consulting',
+];
+
+export const devfest2026Attendees = "250+";
+
 export const email = "team@revolutionva.org";
 
 // "Why sponsor DevFest": Kevin's copy, verbatim
@@ -339,4 +390,17 @@ export const partnershipIncludes = {
     ],
   },
 };
+// Web "Good to know" under the partnership cards
+export const partnershipGoodToKnow = [
+  "Partnership tickets come on top of any package tickets.",
+  "Standalone partnerships don't include a table.",
+  "Only the Pop-up Series Partner names the Pop-up Meetups.",
+];
+
+// The two overview tables, by tier slug. Sold offerings stay listed, dimmed and marked Sold.
+export const overviewTables = [
+  { title: "Sponsorship packages", ids: ["presenting", "main-stage", "featured", "reception-partner", "scholarship-partner", "community"] },
+  { title: "Event and community partnerships", ids: ["lunch-partner", "popup-series-partner", "coffee-partner", "lanyard-partner"] },
+];
+
 export const scheduleNote = "Sponsor time means sponsors are speaking, at their tables, or hosting a room. Schedule subject to change.";
