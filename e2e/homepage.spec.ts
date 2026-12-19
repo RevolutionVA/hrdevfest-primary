@@ -315,8 +315,9 @@ test.describe("Homepage", () => {
   test("announces Kevin Curry with a short intro and the full bio in a modal", async ({ page }) => {
     const speakers = page.locator("#speakers");
     await expect(speakers.getByRole("heading", { name: "Speakers", exact: true })).toBeVisible();
-    await expect(speakers.getByText("Our first announced speaker for 2027.")).toBeVisible();
-    const card = speakers.getByTestId("speaker-card");
+    await expect(speakers.getByText("Our first announced speakers for 2027.")).toBeVisible();
+    await expect(speakers.getByTestId("speaker-card").getByRole("heading", { level: 3 })).toHaveText(["Kevin Curry", "Kathryn Grayson Nanz"]);
+    const card = speakers.getByTestId("speaker-card").filter({ hasText: "Kevin Curry" });
     await expect(card.getByRole("heading", { name: "Kevin Curry" })).toBeVisible();
     await expect(card.getByText("Staff Technical Program Manager, Intangible").first()).toBeVisible();
     await expect(card.locator('img[alt="Kevin Curry"]')).toBeVisible();
@@ -339,6 +340,18 @@ test.describe("Homepage", () => {
     await expect(page.locator('a[href="/2027"]')).toHaveCount(0);
   });
 
+  test("announces Kathryn Grayson Nanz with her photo and full bio", async ({ page }) => {
+    const card = page.locator("#speakers").getByTestId("speaker-card").filter({ hasText: "Kathryn Grayson Nanz" });
+    await expect(card.getByText("Developer educator and front-end engineer").first()).toBeVisible();
+    await expect(card.locator('img[alt="Kathryn Grayson Nanz"]')).toBeVisible();
+    await expect(card).toContainText("Session details coming soon.");
+    await card.getByRole("button", { name: "Read Kathryn's full bio" }).click();
+    const dialog = page.getByRole("dialog", { name: "Kathryn Grayson Nanz" });
+    await expect(dialog).toContainText("Master's in Software Systems Design and Engineering");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  });
+
   test("one panel replaces the Coming soon cards", async ({ page }) => {
     const speakers = page.locator("#speakers");
     await expect(speakers.getByRole("heading", { name: "Coming soon" })).toHaveCount(0);
@@ -349,11 +362,12 @@ test.describe("Homepage", () => {
     await expect(more.getByRole("link", { name: "Nominate a speaker" })).toHaveAttribute("target", "_blank");
   });
 
-  test("Kevin Curry's card fits on one phone screen with the bio in its modal", async ({ page, isMobile }) => {
+  test("each speaker card fits on one phone screen with the bio in its modal", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phone layout only");
-    const box = await page.getByTestId("speaker-card").boundingBox();
     const viewport = page.viewportSize();
-    expect(box!.height).toBeLessThanOrEqual(viewport!.height);
+    for (const card of await page.getByTestId("speaker-card").all()) {
+      expect((await card.boundingBox())!.height).toBeLessThanOrEqual(viewport!.height);
+    }
   });
 
   test("nav and footer link to the speakers section", async ({ page }) => {

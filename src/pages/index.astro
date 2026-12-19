@@ -14,6 +14,7 @@ import michaelBuckbeeImage from "../assets/testimonials/michael-buckbee.jpg";
 import travisWebbImage from "../assets/testimonials/travis-webb.png";
 import kristinaKrasnolobovaImage from "../assets/testimonials/kristina-krasnolobova.webp";
 import kevinCurryImage from "../assets/speakers/kevin-curry.jpg";
+import kathrynGraysonNanzImage from "../assets/speakers/kathryn-grayson-nanz.jpg";
 
 const testimonialImages: Record<string, ImageMetadata> = {
   "paul-chin-jr.jpeg": paulChinJrImage,
@@ -34,6 +35,7 @@ const eventData = event2027.data;
 
 const speakerImages: Record<string, ImageMetadata> = {
   "kevin-curry.jpg": kevinCurryImage,
+  "kathryn-grayson-nanz.jpg": kathrynGraysonNanzImage,
 };
 
 // 2027 has six speaker slots. Until all six are announced, one line points to the updates signup.
@@ -88,7 +90,7 @@ const leadClass = "m-0 max-w-[720px] text-lg leading-normal bp-muted";
     <section id="speakers" class={sectionClass}>
       <div class="flex flex-col gap-2.5">
         <h2 class={h2Class}>Speakers</h2>
-        <p class={leadClass}>Our first announced speaker for 2027.</p>
+        <p class={leadClass}>{eventData.speakers.length === 1 ? "Our first announced speaker for 2027." : "Our first announced speakers for 2027."}</p>
       </div>
       <div class="flex flex-wrap items-stretch gap-5">
         {eventData.speakers.map((speaker) => {
