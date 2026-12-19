@@ -1,0 +1,275 @@
+---
+import { Image } from "astro:assets";
+import PastYearsNav from "./PastYearsNav.astro";
+import emblem from "../assets/logo-emblem-white.png";
+import neptune from "../assets/landmark-neptune.webp";
+import bridgeTunnel from "../assets/landmark-cbbt.webp";
+import battleship from "../assets/landmark-battleship.webp";
+import { SPEAKER_NOMINATION_URL, TICKETS_URL } from "../data/links";
+import { OFFER_INCLUDES, offerOn } from "../data/ticketPhases";
+
+/*
+  Homepage nav, hero and proof band (the Neptune design).
+  Columns stack under 1010px. The nav drops Testimonials under 1200px and About under 1010px so it stays one row.
+  Under 860px the nav is the emblem and Tickets on one row,
+  then Speakers, Venue, FAQ and Sponsor. Under 560px the ticket and updates buttons go full width.
+*/
+
+interface ProofPhoto {
+  image: ImageMetadata;
+  alt: string;
+  year: string;
+  credit: string;
+}
+
+// TODO(Kevin): add the proof band's event photo and credit. Until then a marked placeholder shows.
+// Example: import photo from "../assets/2026-photos/<file>.jpg";
+//          const proofPhoto = { image: photo, alt: "<what the photo shows>", year: "2026", credit: "<photographer>" } as ProofPhoto | null;
+const proofPhoto = null as ProofPhoto | null;
+
+// Captions for the landmark art, in the order it plays
+const artFigures = [
+  { id: "neptune", lines: ["Fig. 01", "King Neptune", "Virginia Beach Oceanfront"] },
+  { id: "bridge-tunnel", lines: ["Fig. 02", "Chesapeake Bay Bridge-Tunnel", "Virginia Beach to the Eastern Shore"] },
+  { id: "uss-wisconsin", lines: ["Fig. 03", "USS Wisconsin (BB-64)", "Nauticus, Norfolk"] },
+];
+
+// The build-day offer. A script below picks it again for the visitor's date.
+const offer = offerOn(new Date());
+---
+
+<section class="hero-section w-full">
+  <nav aria-label="Primary" class="flex flex-wrap items-center gap-x-5 min-[1200px]:gap-x-7 px-[clamp(16px,4vw,56px)] py-2 border-b border-[var(--bp-line)]">
+    <a href="/" class="mr-auto flex items-center gap-3 min-h-11 no-underline text-[var(--bp-ink)]">
+      <Image src={emblem} alt="" width={40} height={40} class="block w-10 h-10" loading="eager" />
+      <span class="flex flex-col gap-[3px]">
+        <span class="text-[17px] font-bold leading-[1.1]">Hampton Roads</span>
+        <span class="bp-mono uppercase text-[11px] tracking-[0.24em] leading-none bp-muted">DevFest 2027</span>
+      </span>
+    </a>
+    <div class="flex flex-wrap items-center gap-x-5 max-[1010px]:gap-x-4 min-[1200px]:gap-x-7 max-[860px]:order-3 max-[860px]:basis-full max-[860px]:justify-between max-[860px]:gap-x-2" data-testid="hero-nav-links">
+      <a href="#about" class="bp-nav-link min-w-11 text-center py-[13px] text-[15px] font-semibold leading-[18px] max-[1010px]:hidden">About</a>
+      <a href="#speakers" class="bp-nav-link min-w-11 text-center py-[13px] text-[15px] font-semibold leading-[18px]">Speakers</a>
+      <a href="#venue" class="bp-nav-link min-w-11 text-center py-[13px] text-[15px] font-semibold leading-[18px]">Venue</a>
+      <a href="#testimonials" class="bp-nav-link min-w-11 text-center py-[13px] text-[15px] font-semibold leading-[18px] max-[1200px]:hidden">Testimonials</a>
+      <div class="max-[860px]:hidden">
+        <PastYearsNav variant="desktop" summaryClass="bp-nav-link py-[13px] text-[15px] font-semibold leading-[18px]" />
+      </div>
+      <a href="#faq" class="bp-nav-link min-w-11 text-center py-[13px] text-[15px] font-semibold leading-[18px]">FAQ</a>
+      <a href="/sponsor" class="bp-nav-link min-w-11 text-center py-[13px] text-[15px] font-semibold leading-[18px]">Sponsor</a>
+    </div>
+    <a href={TICKETS_URL} class="btn-primary px-5 py-3 text-sm leading-[18px]">Tickets</a>
+  </nav>
+
+  <div class="grid grid-cols-1 min-[1010px]:grid-cols-[1.3fr_1fr]">
+    <div class="relative z-[1] min-w-0 flex flex-col items-start gap-[clamp(12px,1.4vw,20px)] px-[clamp(16px,4vw,56px)] pt-[clamp(20px,3vw,44px)] pb-[clamp(24px,3vw,40px)]">
+      <h1 class="m-0 flex flex-col items-start font-extrabold">
+        <span class="text-[clamp(40px,5vw,66px)] leading-none tracking-[-0.02em]">Built in the</span> <span class="hh-outline text-[clamp(104px,13vw,168px)] leading-[0.9] tracking-[-0.02em]">757</span>
+      </h1>
+      <p class="m-0 max-w-[600px] text-[clamp(17px,1.5vw,21px)] leading-normal bp-muted">Spend a day learning alongside the Hampton Roads developer community.</p>
+      <p class="m-0 flex flex-wrap gap-x-3.5 gap-y-0.5 text-[clamp(14px,1.25vw,18px)] leading-[1.4]">
+        <time datetime="2027-04-23" class="font-bold">Fri, April 23, 2027</time> <span class="bp-muted">Zeiders American Dream Theater, Virginia Beach</span>
+      </p>
+
+      <div class="self-stretch max-w-[640px] p-[clamp(14px,1.5vw,20px)] flex flex-col gap-3 bg-[var(--bp-paper-deep)] border border-[var(--bp-line-soft)]" data-offer-box data-phase={offer.phase} data-testid="offer-box">
+        <div class="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+          <div class="min-w-0 flex flex-col gap-1.5">
+            <p class="m-0 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+              <span class="bp-mono uppercase text-xs tracking-[0.16em] leading-4 bp-muted" data-offer="name">{offer.name}</span> <span class="bp-mono uppercase text-[11px] font-bold tracking-[0.12em] leading-4 px-2 py-[3px] text-white bg-[var(--bp-red)]" data-offer="tag">{offer.tag}</span>
+            </p>
+            <p class="m-0 text-[clamp(34px,3vw,42px)] font-extrabold leading-none" data-offer="price">{offer.price}</p>
+            <p class="m-0 text-[15px] leading-[1.4] bp-muted" data-offer="terms">{offer.terms}</p>
+          </div>
+          <a href={TICKETS_URL} class="btn-primary px-6 py-[18px] text-base leading-5 tracking-[0.06em] max-[560px]:w-full" data-offer="cta">{offer.cta}</a>
+        </div>
+        <p class="m-0 pt-3 border-t border-[var(--bp-line-faint)] text-sm leading-normal bp-muted">{OFFER_INCLUDES} <span data-offer="note">{offer.note}</span></p>
+      </div>
+
+      <div class="self-stretch flex flex-wrap items-center gap-x-5 gap-y-1.5">
+        <a href="#signup" class="btn-secondary px-5 py-[13px] text-sm leading-[18px] tracking-[0.06em] max-[560px]:w-full">Get event updates</a>
+        <a href={SPEAKER_NOMINATION_URL} target="_blank" rel="noopener noreferrer" class="bp-link px-1 py-3 text-[15px] font-semibold leading-5">Nominate a speaker</a>
+      </div>
+    </div>
+
+    <div class="min-w-0 flex flex-col pt-6 px-[clamp(16px,2vw,24px)]" data-art-rotator data-testid="hero-art">
+      <div class="relative z-[1] self-end mr-[clamp(0px,2vw,32px)]">
+        <div class="grid justify-items-end text-right bp-mono uppercase text-[11px] tracking-[0.18em] leading-[1.7] bp-muted">
+          {artFigures.map((fig, i) => (
+            <p class:list={["hh-fig [grid-area:1/1] m-0", { "is-active": i === 0 }]} data-art-fig={fig.id} aria-hidden={i === 0 ? undefined : "true"}>
+              {fig.lines.map((line, n) => (n === 0 ? line : <><br />{line}</>))}
+            </p>
+          ))}
+        </div>
+        <button type="button" class="hh-toggle absolute right-0 top-full -mr-2 inline-flex items-center justify-end gap-2 min-h-11 min-w-11 px-2 bp-mono uppercase text-[11px] tracking-[0.18em] leading-none bp-muted bg-transparent border-0 cursor-pointer" aria-label="Pause landmark art" data-art-toggle hidden>
+          <span class="flex" data-art-icon="pause"><svg class="w-2.5 h-2.5" viewBox="0 0 10 10" aria-hidden="true"><path fill="currentColor" d="M1 0h3v10H1zM6 0h3v10H6z" /></svg></span>
+          <span class="flex" data-art-icon="play" hidden><svg class="w-2.5 h-2.5" viewBox="0 0 10 10" aria-hidden="true"><path fill="currentColor" d="M1 0l9 5-9 5z" /></svg></span>
+          <span data-art-toggle-label>Pause</span>
+        </button>
+      </div>
+      <div class="flex-1 grid grid-cols-[minmax(0,1fr)] -mt-6">
+        <div class="hh-art is-active [grid-area:1/1] min-w-0 flex flex-col items-center justify-end" data-art-slide="neptune">
+          <Image
+            src={neptune}
+            alt=""
+            widths={[240, 480, 660]}
+            sizes="(min-width: 1353px) 460px, (min-width: 706px) 34vw, 240px"
+            class="block w-[clamp(240px,34vw,460px)] max-w-full h-auto opacity-[0.92] pointer-events-none select-none"
+          />
+        </div>
+        <div class="hh-art [grid-area:1/1] min-w-0 flex flex-col items-end justify-end" data-art-slide="bridge-tunnel">
+          <Image
+            src={bridgeTunnel}
+            alt=""
+            widths={[480, 800, 1040]}
+            sizes="(min-width: 1010px) 66vw, 100vw"
+            class="block w-full min-[1010px]:w-[150%] max-w-none h-auto mb-[clamp(16px,3vw,44px)] opacity-[0.92] pointer-events-none select-none min-[1010px]:[mask-image:linear-gradient(90deg,transparent,#000_26%)]"
+          />
+        </div>
+        <div class="hh-art [grid-area:1/1] min-w-0 flex flex-col items-end justify-end" data-art-slide="uss-wisconsin">
+          <Image
+            src={battleship}
+            alt=""
+            widths={[480, 900, 1428]}
+            sizes="(min-width: 1010px) 54vw, 100vw"
+            class="block w-full min-[1010px]:w-[124%] max-w-none h-auto mb-[clamp(16px,3vw,44px)] opacity-[0.92] pointer-events-none select-none"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Proof band -->
+<div class="flex flex-wrap items-center gap-x-[clamp(20px,3vw,44px)] gap-y-5 px-[clamp(16px,4vw,56px)] py-[clamp(16px,2.2vw,28px)] bg-[var(--bp-paper-deep)] border-t border-[var(--bp-line)]" data-testid="proof-band">
+  <figure class="m-0 flex-[1_1_260px] max-w-[320px] min-w-0 flex flex-col gap-2">
+    {proofPhoto ? (
+      <Image src={proofPhoto.image} alt={proofPhoto.alt} widths={[320, 640]} sizes="320px" class="bp-photo block w-full aspect-video object-cover" />
+    ) : (
+      <div class="w-full aspect-video px-3 flex items-center justify-center text-center text-sm bp-muted bg-[var(--bp-row-alt)] border border-dashed border-white/50" data-placeholder="event-photo">Event photo placeholder</div>
+    )}
+    <figcaption class="bp-mono uppercase text-[11px] tracking-[0.14em] leading-normal bp-muted">
+      {proofPhoto ? `DevFest ${proofPhoto.year} · Photo: ${proofPhoto.credit}` : "DevFest [year] · Photo: [credit]"}
+    </figcaption>
+  </figure>
+  <figure class="m-0 flex-[1_1_300px] min-w-0 flex flex-col gap-2.5">
+    <p class="m-0 bp-mono uppercase text-[11px] tracking-[0.2em] leading-[1.4] bp-muted">From a past attendee</p>
+    <blockquote class="m-0 max-w-[760px] text-[clamp(18px,1.7vw,24px)] font-semibold leading-[1.4]">
+      <p class="m-0">“Hampton Roads DevFest is the center of the tech universe for this area.”</p>
+    </blockquote>
+    <figcaption class="bp-mono uppercase flex flex-wrap gap-x-3.5 text-xs tracking-[0.12em] leading-normal bp-muted">
+      <span class="text-[var(--bp-ink)]">Travis Webb</span> <span>Director of Applied AI, Vista</span>
+    </figcaption>
+  </figure>
+</div>
+
+<style>
+  /* Outlined 757: stroke only, transparent fill. Solid ink where text stroke or custom colors aren't available. */
+  .hh-outline {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--bp-ink);
+  }
+  @supports not (-webkit-text-stroke: 1px #fff) {
+    .hh-outline {
+      color: var(--bp-ink);
+    }
+  }
+  @media (forced-colors: active) {
+    .hh-outline {
+      color: CanvasText;
+      -webkit-text-stroke: 0;
+    }
+  }
+
+  /* Landmark art dissolve. The script moves .is-active. */
+  .hh-art,
+  .hh-fig {
+    transition: opacity 1.5s ease-in-out;
+  }
+  .hh-art:not(.is-active),
+  .hh-fig:not(.is-active) {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hh-art,
+    .hh-fig {
+      transition: none;
+    }
+  }
+  .hh-toggle:hover {
+    color: var(--bp-ink);
+  }
+</style>
+
+<script>
+  import { offerOn } from "../data/ticketPhases";
+
+  // The site is built ahead of time, so pick the sale phase again for today's date
+  const box = document.querySelector<HTMLElement>("[data-offer-box]");
+  if (box) {
+    const offer = offerOn(new Date());
+    box.dataset.phase = offer.phase;
+    box.querySelectorAll<HTMLElement>("[data-offer]").forEach((el) => {
+      const value = offer[el.dataset.offer as keyof typeof offer];
+      if (el.textContent !== value) el.textContent = value;
+    });
+  }
+
+  // Landmark art: hold each drawing, then dissolve to the next. Pause stops it on the current one.
+  const HOLD_MS = 6000;
+  const rotator = document.querySelector<HTMLElement>("[data-art-rotator]");
+  const slides = [...(rotator?.querySelectorAll<HTMLElement>("[data-art-slide]") ?? [])];
+  const figs = [...(rotator?.querySelectorAll<HTMLElement>("[data-art-fig]") ?? [])];
+  const toggle = rotator?.querySelector<HTMLButtonElement>("[data-art-toggle]");
+  if (rotator && toggle && slides.length > 1) {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let current = 0;
+    let paused = false;
+    let timer: number | undefined;
+
+    const show = (index: number) => {
+      current = index;
+      slides.forEach((slide, i) => slide.classList.toggle("is-active", i === index));
+      figs.forEach((fig, i) => {
+        fig.classList.toggle("is-active", i === index);
+        if (i === index) fig.removeAttribute("aria-hidden");
+        else fig.setAttribute("aria-hidden", "true");
+      });
+      rotator.dataset.artActive = slides[index].dataset.artSlide;
+    };
+
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (paused || reducedMotion.matches || document.hidden) return;
+      timer = window.setTimeout(advance, HOLD_MS);
+    };
+
+    // Wait for the next drawing to load (it may be lazy and off screen) so it never pops in half drawn
+    const advance = () => {
+      const next = (current + 1) % slides.length;
+      const img = slides[next].querySelector("img");
+      if (!img || (img.complete && img.naturalWidth > 0)) show(next);
+      schedule();
+    };
+
+    const setPaused = (value: boolean) => {
+      paused = value;
+      toggle.setAttribute("aria-label", value ? "Play landmark art" : "Pause landmark art");
+      toggle.querySelector("[data-art-toggle-label]")!.textContent = value ? "Play" : "Pause";
+      toggle.querySelector<HTMLElement>("[data-art-icon=pause]")!.hidden = value;
+      toggle.querySelector<HTMLElement>("[data-art-icon=play]")!.hidden = !value;
+      schedule();
+    };
+
+    const applyMotionPreference = () => {
+      toggle.hidden = reducedMotion.matches;
+      if (reducedMotion.matches) show(0);
+      schedule();
+    };
+
+    rotator.dataset.artActive = slides[0].dataset.artSlide;
+    toggle.addEventListener("click", () => setPaused(!paused));
+    reducedMotion.addEventListener("change", applyMotionPreference);
+    document.addEventListener("visibilitychange", schedule);
+    applyMotionPreference();
+  }
+</script>

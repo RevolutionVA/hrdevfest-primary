@@ -165,7 +165,7 @@ One blue paper, one near-white ink, one red accent, plus white plates for full-c
 
 ### Hierarchy
 
-- **Display** (700, 32px mobile → 48px desktop, ~1.25): The hero tagline "Built in the 757." The logo carries the event name.
+- **Display** (800, 40px → 66px, tight): The homepage headline "Built in the," with "757" on its own line at 104px → 168px, outlined in ink with a transparent fill. It's solid ink where text stroke isn't supported and in forced colors.
 - **Headline** (700, 24px → 32px, 32px/40px line): Section headings, usually preceded by a sheet ref.
 - **Title** (700, 20px → 24px, ~1.35): Sub-sections, tier and card names, callout titles.
 - **Body** (400, 16px, 1.65): Running text. Tables drop to 1.5.
@@ -182,8 +182,9 @@ One blue paper, one near-white ink, one red accent, plus white plates for full-c
 - Content runs in `max-w-7xl` with 16px gutters on mobile and 32px from md. Reading sections narrow to `max-w-4xl`.
 - Sections are separated by full-width 1px `line` rules, not by background bands.
 - The drafting grid (24px / 120px) is fixed to the body and visible in the gaps between solid panels.
-- The hero reserves bottom padding for the landmark line-art row from md up. On mobile the art sits under the CTA.
-- Breakpoints are Tailwind defaults (`sm` 640, `md` 768, `lg` 1024) plus a 90rem hero adjustment.
+- The homepage hero (`src/components/HomeHero.astro`) is two columns from 1010px: text and the offer box on the left, landmark art on the right, bottom-aligned. Under 1010px the art stacks below the text. Under 560px the ticket and updates buttons go full width. A darker proof band with an event photo and a past attendee's quote closes the hero.
+- The offer box reads from one source, `src/data/ticketPhases.ts`, keyed by sale phase and picked by today's date in Eastern time. The page is built ahead of time, so a script picks the phase again in the visitor's browser.
+- Breakpoints are Tailwind defaults (`sm` 640, `md` 768, `lg` 1024) plus the homepage's 560, 860, 1010 and 1200 steps.
 
 ## Elevation & Depth
 
@@ -222,7 +223,8 @@ Square corners (0 radius) on every box, button, input, table, and plate. The cal
 
 ### Navigation
 
-- Bold sans ink links with a 4px-offset underline on hover. On mobile a fixed square menu button (opaque paper, hard-line border) opens a full-screen paper overlay. Once the page scrolls, a full-width paper bar with a hard bottom line fades in behind the button, so text scrolls under the bar instead of running into the button. In-page links land below the bar.
+- Bold sans ink links with a 4px-offset underline on hover. The homepage nav is the emblem and "Hampton Roads / DevFest 2027" at left, links, then the red Tickets button. It has no menu button. It drops Testimonials under 1200px and About under 1010px so it stays one row. Under 860px it's two rows: the emblem and Tickets, then Speakers, Venue, FAQ and Sponsor.
+- On other pages, on mobile a fixed square menu button (opaque paper, hard-line border) opens a full-screen paper overlay. Once the page scrolls, a full-width paper bar with a hard bottom line fades in behind the button, so text scrolls under the bar instead of running into the button. In-page links land below the bar.
 
 ### Callout Mark (signature)
 
@@ -234,7 +236,9 @@ Square corners (0 radius) on every box, button, input, table, and plate. The cal
 
 ### Landmark Line Art (signature)
 
-- Norfolk and Hampton Roads skyline drawn in ink line work, the local proof that this is "Built in the 757."
+- Norfolk and Hampton Roads landmarks drawn in ink line work, the local proof that this is "Built in the 757."
+- In the homepage hero the art dissolves from King Neptune (Fig. 01) to the Chesapeake Bay Bridge-Tunnel (Fig. 02) to the USS Wisconsin (Fig. 03) and back. Each holds for 6 seconds and fades over 1.5 seconds, with a mono Fig. caption above it. The wide drawings bleed left behind the text column, and the bridge fades in from its left edge from 1010px up.
+- The dissolve has a Pause button under the caption. Without JavaScript, or with reduced motion, it stays on Neptune and the button is hidden. It waits for the next drawing to load before showing it.
 
 ## Do's and Don'ts
 

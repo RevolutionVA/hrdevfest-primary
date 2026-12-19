@@ -14,11 +14,10 @@ test.describe("Homepage", () => {
   test("hero section is visible with event details", async ({ page }) => {
     const hero = page.locator(".hero-section");
     await expect(hero).toBeVisible();
-    await expect(
-      hero.getByRole("heading", { level: 1, name: "Hampton Roads DevFest 2027" })
-    ).toBeVisible();
-    await expect(hero.getByText(/Apr 23, 2027/)).toBeVisible();
-    await expect(hero.getByText(/Zeiders American Dream Theater, Virginia Beach/)).toBeVisible();
+    await expect(hero.getByRole("heading", { level: 1, name: "Built in the 757" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(hero.locator('time[datetime="2027-04-23"]')).toHaveText("Fri, April 23, 2027");
+    await expect(hero.getByText("Zeiders American Dream Theater, Virginia Beach")).toBeVisible();
   });
 
   test("shows the confirmed 2027 venue", async ({ page }) => {
@@ -29,19 +28,22 @@ test.describe("Homepage", () => {
     ).toBeVisible();
   });
 
-  test("hero primary CTA is Get Tickets and points to the Humanitix popup URL", async ({ page }) => {
-    // Exclude the nav and mobile menu, which also have a red Tickets button
-    const cta = page.locator(".hero-section a.btn-primary:not(.mobile-menu-link):not(nav a)").first();
+  test("hero ticket button points to the Humanitix popup URL", async ({ page }) => {
+    const cta = page.getByTestId("offer-box").locator('[data-offer="cta"]');
     await expect(cta).toBeVisible();
-    await expect(cta).toHaveText("Get Tickets");
+    await expect(cta).toHaveClass(/btn-primary/);
     await expect(cta).toHaveAttribute("href", HUMANITIX_URL);
     await expect(cta).not.toHaveAttribute("target", "_blank");
   });
 
-  test("hero keeps Nominate a speaker as secondary and a quiet link to the updates form", async ({ page }) => {
+  test("hero has an outlined Get event updates button and a Nominate a speaker text link", async ({ page }) => {
     const hero = page.locator(".hero-section");
-    await expect(hero.getByRole("link", { name: "Nominate a speaker" })).toHaveClass(/btn-secondary/);
-    await expect(hero.getByRole("link", { name: "Get event updates" })).toHaveAttribute("href", "#signup");
+    const updates = hero.getByRole("link", { name: "Get event updates" });
+    await expect(updates).toHaveAttribute("href", "#signup");
+    await expect(updates).toHaveClass(/btn-secondary/);
+    const nominate = hero.getByRole("link", { name: "Nominate a speaker" });
+    await expect(nominate).toHaveClass(/bp-link/);
+    await expect(nominate).toHaveAttribute("target", "_blank");
   });
 
   test("Humanitix popup script is in the document head", async ({ page }) => {
@@ -51,7 +53,7 @@ test.describe("Homepage", () => {
   });
 
   test("every Get Tickets link points to Humanitix", async ({ page }) => {
-    const links = page.getByRole("link", { name: "Get Tickets" });
+    const links = page.getByRole("link", { name: /^Get (Early Bird )?tickets$/i });
     expect(await links.count()).toBeGreaterThanOrEqual(2);
     for (const link of await links.all()) {
       await expect(link).toHaveAttribute("href", HUMANITIX_URL);
@@ -112,18 +114,13 @@ test.describe("Homepage", () => {
     await expect(section).not.toContainText(/discount code|automatically|promo code/i);
   });
 
-  test("nav and footer link to tickets", async ({ page, isMobile }) => {
-    if (isMobile) {
-      await page.locator("#mobile-menu-btn").click();
-      const item = page.locator("#mobile-menu").getByRole("link", { name: "Tickets", exact: true });
-      await expect(item).toHaveAttribute("href", HUMANITIX_URL);
-      await expect(item).not.toHaveAttribute("target", "_blank");
-    } else {
-      const item = page.locator("nav").getByRole("link", { name: "Tickets", exact: true });
-      await expect(item).toHaveAttribute("href", HUMANITIX_URL);
-      await expect(item).not.toHaveAttribute("target", "_blank");
-      await expect(page.locator("nav").getByRole("link", { name: "Sign Up" })).toHaveCount(0);
-    }
+  test("nav and footer link to tickets", async ({ page }) => {
+    // The homepage nav keeps its Tickets button at every width
+    const item = page.locator("nav").getByRole("link", { name: "Tickets", exact: true });
+    await expect(item).toBeVisible();
+    await expect(item).toHaveAttribute("href", HUMANITIX_URL);
+    await expect(item).not.toHaveAttribute("target", "_blank");
+    await expect(page.locator("nav").getByRole("link", { name: "Sign Up" })).toHaveCount(0);
     await expect(page.locator("footer").getByRole("link", { name: "Tickets", exact: true })).toHaveAttribute(
       "href",
       HUMANITIX_URL
@@ -347,13 +344,10 @@ test.describe("Homepage", () => {
     expect(box!.height).toBeLessThanOrEqual(viewport!.height);
   });
 
-  test("nav and footer link to the speakers section", async ({ page, isMobile }) => {
-    if (isMobile) {
-      await page.locator("#mobile-menu-btn").click();
-      await expect(page.locator("#mobile-menu").getByRole("link", { name: "Speakers", exact: true })).toHaveAttribute("href", "#speakers");
-    } else {
-      await expect(page.locator("nav").getByRole("link", { name: "Speakers", exact: true })).toHaveAttribute("href", "#speakers");
-    }
+  test("nav and footer link to the speakers section", async ({ page }) => {
+    const item = page.locator("nav").getByRole("link", { name: "Speakers", exact: true });
+    await expect(item).toBeVisible();
+    await expect(item).toHaveAttribute("href", "#speakers");
     await expect(page.locator("footer").getByRole("link", { name: "Speakers", exact: true })).toHaveAttribute("href", "#speakers");
   });
 });

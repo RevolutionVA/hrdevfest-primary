@@ -58,9 +58,10 @@
     background-color: var(--bp-paper);
   }
 
-  /* On phones, in-page links land below the bar behind the menu button (.bp-menu-bar) */
+  /* On phones, in-page links land below the bar behind the menu button (.bp-menu-bar).
+     Only pages with that bar need it. */
   @media (max-width: 767.98px) {
-    html {
+    html:has(#menu-bar-backdrop) {
       scroll-padding-top: 74px;
     }
   }

@@ -6,22 +6,20 @@ import GoogleAnalytics from "../components/GoogleAnalytics.astro";
 import BentoTracking from "../components/BentoTracking.astro";
 import HumanitixPopup from "../components/HumanitixPopup.astro";
 import CanonicalLink from "../components/CanonicalLink.astro";
-import PastYearsNav from "../components/PastYearsNav.astro";
 import TitleBlock from "../components/TitleBlock.astro";
-import LandmarkLineArt from "../components/LandmarkLineArt.astro";
 import FooterBridge from "../components/FooterBridge.astro";
+import HomeHero from "../components/HomeHero.astro";
 import NorfolkLineArt from "../components/NorfolkLineArt.astro";
 import logoWhite from "../assets/logo-white.png";
 import { testimonials } from "../data/testimonials";
 import { faqItems } from "../data/faq";
-import { SPEAKER_NOMINATION_URL, TICKETS_URL } from "../data/links";
+import { TICKETS_URL } from "../data/links";
 import { sponsor2027TierLabels, sponsor2027TierOrder, sponsorCredit, sponsorsInTier, type Sponsor2027Tier } from "../data/sponsors2027";
 import paulChinJrImage from "../assets/testimonials/paul-chin-jr.jpeg";
 import michaelBuckbeeImage from "../assets/testimonials/michael-buckbee.jpg";
 import travisWebbImage from "../assets/testimonials/travis-webb.png";
 import kristinaKrasnolobovaImage from "../assets/testimonials/kristina-krasnolobova.webp";
 import kevinCurryImage from "../assets/speakers/kevin-curry.jpg";
-import MenuBarBackdrop from "../components/MenuBarBackdrop.astro";
 
 const testimonialImages: Record<string, any> = {
   "paul-chin-jr.jpeg": paulChinJrImage,
@@ -135,87 +133,9 @@ const sponsorGroups2027 = sponsor2027TierOrder
     <HumanitixPopup />
   </head>
   <body class="min-h-screen">
-    <!-- Mobile hamburger button - outside the frame so it stays fixed -->
-    <button id="mobile-menu-btn" class="md:hidden p-2 fixed top-4 right-4 z-[60] bp-menu-btn" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-menu">
-      <!-- Hamburger icon -->
-      <svg id="hamburger-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="square" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"></path>
-      </svg>
-      <!-- X icon (hidden by default) -->
-      <svg id="close-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="square" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path>
-      </svg>
-    </button>
-    <MenuBarBackdrop />
-
     <div class="bp-frame">
 
-    <!-- Hero Section with Nav -->
-    <section class="hero-section w-full relative">
-      <!-- Navigation -->
-      <nav class="w-full px-4 md:px-8 py-4 border-b border-[var(--bp-line)] relative z-20">
-        <div class="max-w-7xl mx-auto flex justify-end">
-          <!-- Desktop/Tablet nav links -->
-          <div class="hidden md:flex items-center gap-6 lg:gap-10">
-            <a href="#about" class="bp-nav-link text-base font-bold leading-relaxed">About</a>
-            <a href="#speakers" class="bp-nav-link text-base font-bold leading-relaxed">Speakers</a>
-            <a href="#venue" class="bp-nav-link text-base font-bold leading-relaxed">Venue</a>
-            <a href="#testimonials" class="bp-nav-link text-base font-bold leading-relaxed">Testimonials</a>
-            <PastYearsNav variant="desktop" />
-            <a href="#faq" class="bp-nav-link text-base font-bold leading-relaxed">FAQ</a>
-            <a href="/sponsor" class="bp-nav-link text-base font-bold leading-relaxed">Sponsor</a>
-            <a href={TICKETS_URL} class="btn-primary px-4 py-1.5 text-sm">Tickets</a>
-          </div>
-        </div>
-      </nav>
-
-      <!-- Mobile Menu Overlay -->
-      <div id="mobile-menu" class="fixed inset-0 z-50 bg-[var(--bp-paper)] hidden md:hidden">
-        <div class="flex flex-col h-full">
-          <!-- Spacer for hamburger button area -->
-          <div class="h-[60px]"></div>
-          <!-- Menu links -->
-          <div class="flex flex-col gap-8 px-8 pt-4">
-            <a href="#about" class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">About</a>
-            <a href="#speakers" class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">Speakers</a>
-            <a href="#venue" class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">Venue</a>
-            <a href="#testimonials" class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">Testimonials</a>
-            <PastYearsNav variant="mobile" />
-            <a href="#faq" class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">FAQ</a>
-            <a href="/sponsor" class="mobile-menu-link bp-nav-link text-base font-bold leading-relaxed">Sponsor</a>
-            <a href={TICKETS_URL} class="mobile-menu-link btn-primary w-full px-6 py-3 text-base">Tickets</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hero Content (bottom padding leaves room for the line art row) -->
-      <div class="relative z-10 w-full px-4 md:px-8 pt-16 pb-8 md:pb-[400px] min-[90rem]:pt-8 min-[90rem]:pb-[250px]">
-        <div class="max-w-7xl mx-auto">
-          <!-- Logo, headline, and the event date and place -->
-          <div class="w-fit mx-auto px-6 py-8 md:px-12 bp-surface flex flex-col items-center gap-6 md:gap-5 text-center">
-            <h1>
-              <Image src={logoWhite} alt="Hampton Roads DevFest 2027" class="w-[200px] md:w-[300px] h-auto" width={300} height={225} loading="eager" fetchpriority="high" />
-            </h1>
-            <div class="flex flex-col items-center gap-2">
-              <p class="text-[32px] md:text-[48px] font-bold leading-tight">Built in the 757</p>
-              <p class="bp-muted text-base md:text-lg">A one-day, single-track developer conference in Virginia Beach.</p>
-            </div>
-            <p class="text-[18px] md:text-[22px] font-semibold leading-[1.3]">
-              <span class="block sm:inline">Apr 23, 2027<span class="hidden sm:inline"> · </span></span>
-              <span class="block sm:inline">Zeiders American Dream Theater, Virginia Beach</span>
-            </p>
-            <div class="mt-2 flex flex-col items-center gap-3">
-              <a href={TICKETS_URL} class="px-8 py-3 btn-primary text-base">Get Tickets</a>
-              <a href={SPEAKER_NOMINATION_URL} target="_blank" rel="noopener noreferrer" class="px-6 py-2 btn-secondary text-sm">Nominate a speaker</a>
-              <a href="#signup" class="bp-link text-sm">Get event updates</a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Landmark line art: under the button on mobile, a skyline row in the hero's bottom padding from md -->
-      <LandmarkLineArt />
-    </section>
+    <HomeHero />
 
     <!-- Tickets -->
     <section id="tickets" class="w-full py-12 md:py-16 px-4 md:px-8 border-t border-[var(--bp-line)] scroll-mt-4">
@@ -615,53 +535,6 @@ const sponsorGroups2027 = sponsor2027TierOrder
     </footer>
 
     </div>
-
-    <!-- Mobile Menu JavaScript -->
-    <script>
-      document.addEventListener('DOMContentLoaded', function() {
-        const menuBtn = document.getElementById('mobile-menu-btn');
-        const mobileMenu = document.getElementById('mobile-menu');
-        const hamburgerIcon = document.getElementById('hamburger-icon');
-        const closeIcon = document.getElementById('close-icon');
-        const menuLinks = document.querySelectorAll('.mobile-menu-link');
-        let isOpen = false;
-
-        function toggleMenu() {
-          isOpen = !isOpen;
-          if (isOpen) {
-            mobileMenu?.classList.remove('hidden');
-            menuBtn?.setAttribute('aria-expanded', 'true');
-            hamburgerIcon?.classList.add('hidden');
-            closeIcon?.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-          } else {
-            mobileMenu?.classList.add('hidden');
-            menuBtn?.setAttribute('aria-expanded', 'false');
-            hamburgerIcon?.classList.remove('hidden');
-            closeIcon?.classList.add('hidden');
-            document.body.style.overflow = '';
-          }
-        }
-
-        // Toggle menu on button click
-        menuBtn?.addEventListener('click', toggleMenu);
-
-        // Close menu when clicking a link
-        menuLinks.forEach(link => {
-          link.addEventListener('click', () => {
-            if (isOpen) toggleMenu();
-          });
-        });
-
-        // Close menu on Escape and return focus to the button
-        document.addEventListener('keydown', (event) => {
-          if (event.key === 'Escape' && isOpen) {
-            toggleMenu();
-            menuBtn?.focus();
-          }
-        });
-      });
-    </script>
 
     <!-- FAQ Accordion JavaScript -->
     <script>

@@ -19,8 +19,8 @@ const pagesWithDesktopNav = [
   "/thank-you",
 ];
 
-// thank-you has no hamburger menu
-const pagesWithMobileMenu = pagesWithDesktopNav.filter((p) => p !== "/thank-you");
+// thank-you has no hamburger menu, and the homepage's phone nav is a row of links instead
+const pagesWithMobileMenu = pagesWithDesktopNav.filter((p) => p !== "/thank-you" && p !== "/");
 
 test.describe("Past years nav menu", () => {
   test.describe("desktop viewport", () => {
@@ -42,6 +42,7 @@ test.describe("Past years nav menu", () => {
           const link = nav.getByRole("link", { name: year, exact: true });
           await expect(link).toBeVisible();
           await expect(link).toHaveAttribute("href", `/${year}`);
+          expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
         }
       });
     }
@@ -94,7 +95,7 @@ test.describe("Past years nav menu", () => {
     }
 
     test("tapping a year closes the menu and navigates", async ({ page }) => {
-      await page.goto("/");
+      await page.goto("/faq");
       await page.locator("#mobile-menu-btn").click();
       await page
         .locator("#mobile-menu")
