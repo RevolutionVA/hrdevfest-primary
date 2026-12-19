@@ -1,5 +1,7 @@
 import { test, expect, HUMANITIX_URL, HUMANITIX_POPUP_SCRIPT_URL } from "./test";
 
+const VOLUNTEER_SIGNUP_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd_2vuaURnVNWqcAyj3Fvm3nINWTnKu6EmE3k9tOIbZ30n2ZA/viewform";
+
 test.describe("Site Navigation", () => {
   test("speakers route redirects to 2026 page", async ({ page }) => {
     await page.goto("/speakers");
@@ -73,7 +75,7 @@ test.describe("Site Navigation", () => {
     await expect(page.getByText("Be first to know")).toHaveCount(0);
   });
 
-  for (const path of ["/faq", "/code-of-conduct", "/thank-you", "/sponsor", "/2026", "/events"]) {
+  for (const path of ["/faq", "/code-of-conduct", "/thank-you", "/sponsor", "/volunteer", "/2026", "/events"]) {
     test(`${path} has Tickets in the nav and footer, pointing to Humanitix`, async ({ page }) => {
       await page.goto(path);
       const humanitix = HUMANITIX_URL;
@@ -96,6 +98,50 @@ test.describe("Site Navigation", () => {
       await expect(page.locator("footer").getByRole("link", { name: "Tickets", exact: true })).toHaveAttribute("href", humanitix);
     });
   }
+
+  test("volunteer page loads with the not-a-guaranteed-spot wording", async ({ page }) => {
+    await page.goto("/volunteer");
+    await expect(page).toHaveTitle("Volunteer | Hampton Roads DevFest 2027");
+    await expect(page.getByRole("heading", { level: 1, name: "Volunteer" })).toBeVisible();
+    await expect(page.getByText("Friday, April 23, 2027 at Zeiders American Dream Theater in Virginia Beach")).toBeVisible();
+    await expect(page.getByText("Signing up doesn't guarantee a volunteer spot.")).toBeVisible();
+    await expect(page.getByText(/We won't pick volunteers until after March 1, 2027\./)).toBeVisible();
+    await expect(page.getByRole("link", { name: "team@revolutionva.org" })).toHaveAttribute("href", "mailto:team@revolutionva.org");
+  });
+
+  test("volunteer signup button opens the form in a new tab", async ({ page }) => {
+    await page.goto("/volunteer");
+    const signup = page.getByRole("link", { name: "Sign up to volunteer" });
+    await expect(signup).toBeVisible();
+    await expect(signup).toHaveAttribute("href", VOLUNTEER_SIGNUP_URL);
+    await expect(signup).toHaveAttribute("target", "_blank");
+    await expect(signup).toHaveAttribute("rel", "noopener noreferrer");
+    await expect(signup).toHaveClass(/btn-primary/);
+  });
+
+  for (const path of ["/", "/faq", "/code-of-conduct", "/thank-you", "/sponsor", "/volunteer", "/2026", "/2024", "/2018"]) {
+    test(`${path} has Volunteer in the nav and footer`, async ({ page }) => {
+      await page.goto(path);
+      // Text locator on purpose: the desktop nav or the mobile menu is hidden depending on viewport
+      const navLinks = page.locator("nav a").filter({ hasText: /^Volunteer$/ });
+      await expect(navLinks).toHaveCount(1);
+      await expect(navLinks).toHaveAttribute("href", "/volunteer");
+      // Volunteer sits right before the Tickets CTA, which stays last (/sponsor has a second nav for its sections)
+      const mainNav = page.locator("nav").filter({ has: page.locator('a[href="/volunteer"]') });
+      const navTexts = (await mainNav.locator("a").allTextContents()).map((t) => t.trim());
+      expect(navTexts.at(-1)).toBe("Tickets");
+      expect(navTexts.at(-2)).toBe("Volunteer");
+      if (await page.locator("#mobile-menu").count()) {
+        await expect(page.locator("#mobile-menu a").filter({ hasText: /^Volunteer$/ })).toHaveAttribute("href", "/volunteer");
+      }
+      await expect(page.locator("footer").getByRole("link", { name: "Volunteer", exact: true })).toHaveAttribute("href", "/volunteer");
+    });
+  }
+
+  test("volunteer nav link is marked as the current page on /volunteer", async ({ page }) => {
+    await page.goto("/volunteer");
+    await expect(page.locator("nav a").filter({ hasText: /^Volunteer$/ })).toHaveAttribute("aria-current", "page");
+  });
 
   test("2024 archive page loads via redirect", async ({ page }) => {
     await page.goto("/years/2024");
