@@ -84,7 +84,7 @@ test.describe("Homepage", () => {
       phase: "General Admission",
       now: "2027-02-01T12:00:00-05:00",
       cards: [
-        { id: "general-admission", tag: "On sale now", price: "$50", cta: "Get tickets" },
+        { id: "general-admission", tag: "On sale now", price: "$50", cta: "Get General Admission" },
         { id: "vip", tag: "On sale now", price: "$100", cta: "Get VIP" },
         { id: "last-minute", tag: "From Apr 17", price: "$100", cta: "" },
       ],
@@ -123,6 +123,29 @@ test.describe("Homepage", () => {
     });
   }
 
+  test("from January 1 General Admission has a buy link to Humanitix and Early Bird has none", async ({ page }) => {
+    await page.clock.setFixedTime(at("2027-01-01T00:05:00-05:00"));
+    await page.goto("/");
+    const list = page.locator("#tickets [data-ticket-phase]:visible");
+    await expect(list).toHaveCount(1);
+    const ga = list.getByTestId("ticket-general-admission");
+    await expect(ga).toContainText("On sale now");
+    await expect(ga).toContainText("$50");
+    const buy = ga.getByRole("link", { name: "Get General Admission", exact: true });
+    await expect(buy).toBeVisible();
+    await expect(buy).toHaveAttribute("href", HUMANITIX_URL);
+    await expect(buy).toHaveClass(/btn-primary/);
+    await expect(list.getByTestId("ticket-early-bird")).toHaveCount(0);
+    await expect(list.getByRole("link", { name: /early bird/i })).toHaveCount(0);
+    await expect(list).not.toContainText(/early bird/i);
+
+    const hero = page.getByTestId("offer-box");
+    await expect(hero.locator('[data-offer="name"]')).toHaveText("General Admission");
+    await expect(hero.locator('[data-offer="price"]')).toHaveText("$50");
+    await expect(hero).not.toContainText(/early bird|days left|last day|from Jan 1/i);
+    await expect(hero.locator('[data-offer="cta"]')).toHaveAttribute("href", HUMANITIX_URL);
+  });
+
   test("Early Bird ticket cards show concession counts and leave out caps, Last Minute and dashes", async ({ page }) => {
     await page.clock.setFixedTime(at("2026-12-19T12:00:00-05:00"));
     await page.goto("/");
@@ -144,7 +167,7 @@ test.describe("Homepage", () => {
   test("tickets section shows the group discount", async ({ page }) => {
     const section = page.locator("#tickets");
     await expect(section).toContainText("Groups of 5 or more get 25% off General Admission ($37.50 a ticket)");
-    await expect(section).toContainText("January 1");
+    await expect(section).not.toContainText("January 1");
     await expect(section).not.toContainText(/discount code|automatically|promo code/i);
   });
 
