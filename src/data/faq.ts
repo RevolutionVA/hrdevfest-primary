@@ -32,11 +32,60 @@ export const ticketFaqItems: FaqItem[] = [
   },
 ];
 
-// Eligibility and how to apply come with the scholarship form. Note: the Humanitix event page still says
-// "free tickets for students and veterans", applied for at hrdevfest.org.
+// Scholarship applications go by email, the same way the 757tech "Join the Crew" application works.
+// Line breaks are CRLF so mail clients show each question on its own line.
+const scholarshipBodyLines = [
+  "Hi, I'd like to apply for a DevFest 2027 scholarship.",
+  "",
+  "Name:",
+  "",
+  "Email:",
+  "",
+  "Which fits you: student, veteran or transitioning military, or between jobs:",
+  "",
+  "School and program, branch of service, or most recent role:",
+  "",
+  "What you hope to get out of DevFest (a few sentences):",
+  "",
+  "LinkedIn (optional):",
+  "",
+  "Scholarship terms:",
+  "1. If you're awarded a seat, claim your ticket within 7 days or it goes to the next person on the waitlist.",
+  "2. Reconfirm by April 9, 2027, or we release the seat.",
+  "3. If you can't come, tell us by April 16, 2027. Scholars who don't show without telling us aren't eligible in 2028.",
+  "4. Scholars attend the Scholar Meetup at lunch and fill out a short survey after the event.",
+  "",
+  "I agree to the scholarship terms:",
+  "",
+];
+
+export const SCHOLARSHIP_MAILTO =
+  "mailto:team@revolutionva.org?subject=" +
+  encodeURIComponent("DevFest 2027 scholarship application") +
+  "&body=" +
+  encodeURIComponent(scholarshipBodyLines.join("\r\n"));
+
+export const SCHOLARSHIP_APPLY_LABEL = "Apply for a scholarship";
+
+const scholarshipApplyLink = `<a href="${SCHOLARSHIP_MAILTO}" class="bp-link">${SCHOLARSHIP_APPLY_LABEL}</a>`;
+
+export const scholarshipTerms: string[] = [
+  "If you're awarded a seat, claim your ticket within 7 days or it goes to the next person on the waitlist.",
+  "Reconfirm by April 9, 2027, or we release the seat.",
+  "If you can't come, tell us by April 16, 2027. Scholars who don't show without telling us aren't eligible in 2028.",
+  "Scholars attend the Scholar Meetup at lunch and fill out a short survey after the event.",
+];
+
+// Note: the Humanitix event page still says "free tickets for students and veterans", applied for at hrdevfest.org.
+// The answer contains HTML, so render it with set:html.
 export const scholarshipFaq: FaqItem = {
   question: "Are scholarships available?",
-  answer: "Yes. TECHEAD is our 2027 Scholarship Partner. The scholarship form is coming soon.",
+  answer:
+    "Yes. TECHEAD, our 2027 Scholarship Partner, funds 20 free seats for students, veterans and people between jobs. " +
+    "Apply by email by April 2, 2027, and we'll review applications as they come in. " +
+    scholarshipTerms.join(" ") +
+    " " +
+    scholarshipApplyLink,
 };
 
 export const refundFaq: FaqItem = {
