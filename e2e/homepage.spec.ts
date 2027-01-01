@@ -339,7 +339,7 @@ test.describe("Homepage", () => {
     const speakers = page.locator("#speakers");
     await expect(speakers.getByRole("heading", { name: "Speakers", exact: true })).toBeVisible();
     await expect(speakers.getByText("Our first announced speakers for 2027.")).toBeVisible();
-    await expect(speakers.getByTestId("speaker-card").getByRole("heading", { level: 3 })).toHaveText(["Kevin Curry", "Kathryn Grayson Nanz"]);
+    await expect(speakers.getByTestId("speaker-card").getByRole("heading", { level: 3 })).toHaveText(["Kevin Curry", "Kathryn Grayson Nanz", "Marina Gilliland"]);
     const card = speakers.getByTestId("speaker-card").filter({ hasText: "Kevin Curry" });
     await expect(card.getByRole("heading", { name: "Kevin Curry" })).toBeVisible();
     await expect(card.getByText("Staff Technical Program Manager, Intangible").first()).toBeVisible();
@@ -371,6 +371,20 @@ test.describe("Homepage", () => {
     await card.getByRole("button", { name: "Read Kathryn's full bio" }).click();
     const dialog = page.getByRole("dialog", { name: "Kathryn Grayson Nanz" });
     await expect(dialog).toContainText("Master's in Software Systems Design and Engineering");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  });
+
+  test("announces Marina Gilliland with her photo and full bio", async ({ page }) => {
+    const card = page.locator("#speakers").getByTestId("speaker-card").filter({ hasText: "Marina Gilliland" });
+    await expect(card.getByText("Senior Customer Success Manager, Confluent").first()).toBeVisible();
+    await expect(card.locator('img[alt="Marina Gilliland"]')).toBeVisible();
+    await expect(card).toContainText("Session details coming soon.");
+    await card.getByRole("button", { name: "Read Marina's full bio" }).click();
+    const dialog = page.getByRole("dialog", { name: "Marina Gilliland" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("West Point");
+    await expect(dialog).toContainText("Lumina Studios");
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
   });

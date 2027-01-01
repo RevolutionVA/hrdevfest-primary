@@ -31,7 +31,7 @@ The only developer conference in Hampton Roads. Every speaker is local. It is ru
 - Privacy commitments to sponsors: badges are never scanned, attendee lists are never shared, and only opt-in employer names are reported.
 - Ticket prices on the site: Early Bird $35 through December 31, 2026 (ended), General Admission $50 from January 1, 2027 to April 16, VIP $100, Last Minute $100 from April 17. The hero, ticket cards and closing ticket box pick the sale phase from the visitor's date in Eastern time (`src/data/ticketPhases.ts`), so the switch from Early Bird to General Admission happens on its own.
 - Never publish ticket caps, quantities, or attendance numbers on the site.
-- Undecided: the rest of the 2027 speaker lineup, talk titles, and the post-event reception venue and timing. Kevin Curry is the first announced 2027 speaker.
+- Undecided: the rest of the 2027 speaker lineup, talk titles, and the post-event reception venue and timing. Announced 2027 speakers so far: Kevin Curry (first), Kathryn Grayson Nanz and Marina Gilliland.
 
 ## Brand Commitments
 
