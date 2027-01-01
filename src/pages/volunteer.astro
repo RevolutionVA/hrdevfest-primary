@@ -1,0 +1,67 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { VOLUNTEER_SIGNUP_URL } from "../data/links";
+---
+
+<SiteLayout title="Volunteer | Hampton Roads DevFest 2027" description="Volunteer at Hampton Roads DevFest 2027 on Friday, April 23, 2027 at Zeiders American Dream Theater in Virginia Beach.">
+
+    <!-- Header Section -->
+    <section class="w-full">
+      <div class="flex flex-col items-center py-8 px-8 lg:py-10">
+        <div class="max-w-4xl mx-auto flex flex-col gap-2 text-center">
+          <h1 class="text-[24px] lg:text-[32px] font-bold leading-8 lg:leading-10">
+            Volunteer
+          </h1>
+        </div>
+      </div>
+    </section>
+
+    <!-- Volunteer Content -->
+    <section class="w-full pb-8 px-4 md:px-8 md:pb-10 lg:pb-20">
+      <div class="max-w-3xl mx-auto">
+        <div class="bp-box p-8 md:p-12">
+          <div class="bp-prose flex flex-col gap-4 text-base leading-relaxed">
+            <p>
+              We're looking for volunteers to help put on Hampton Roads DevFest 2027 on Friday, April 23, 2027 at Zeiders American Dream Theater in Virginia Beach.
+            </p>
+            <p>
+              Volunteers help the day run smoothly. That includes greeting people, helping with check-in, pointing attendees to sessions, and stepping in where we need a hand. It's a good way to meet the local tech community and see the event from the inside.
+            </p>
+            <p>
+              Teens under 18 can volunteer with a parent or guardian's OK.
+            </p>
+          </div>
+
+          <div class="mt-8 p-6 bp-box text-center flex flex-col items-center gap-5" data-testid="volunteer-signup">
+            <p class="text-base md:text-lg font-bold leading-relaxed">
+              Signing up doesn't guarantee a volunteer spot. We won't pick volunteers until after March 1, 2027. We'll follow up after that about spots and shifts.
+            </p>
+            <a href={VOLUNTEER_SIGNUP_URL} target="_blank" rel="noopener noreferrer" class="px-8 py-3 btn-primary text-base">Sign up to volunteer</a>
+          </div>
+
+          <p class="mt-8 text-base leading-relaxed bp-prose">
+            Questions? Email us at <a href="mailto:team@revolutionva.org">team@revolutionva.org</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mailing List Signup -->
+    <section class="w-full py-12 px-4 md:px-8">
+      <div class="max-w-xl mx-auto p-8 bp-box text-center">
+        <h2 class="text-xl font-bold mb-2">Get speaker and event updates</h2>
+        <p class="bp-muted mb-6">We'll email you when we announce speakers and share event news.</p>
+        <form action="https://track.bentonow.com/forms/57d9b8196b2b704a30da5ac245bf2cfe/$subscribeHRDevFest?hardened=true" method="POST" enctype="multipart/form-data" class="max-w-md mx-auto">
+          <input type="hidden" name="redirect" value="https://hrdevfest.org/thank-you">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <input type="text" name="fields_first_name" aria-label="First name" placeholder="First name (optional)" autocomplete="given-name" class="bp-input px-4 py-3 text-base" />
+            <input type="text" name="fields_last_name" aria-label="Last name" placeholder="Last name (optional)" autocomplete="family-name" class="bp-input px-4 py-3 text-base" />
+          </div>
+          <input type="email" name="email" aria-label="Email address" placeholder="Email" required autocomplete="email" class="bp-input mb-4 px-4 py-3 text-base" />
+          <button type="submit" class="px-8 py-3 btn-primary text-base">Join the list</button>
+          <p class="text-xs bp-muted mt-4">By signing up, you agree to our <a href="https://revolutionva.org/privacy" target="_blank" rel="noopener" class="bp-link">Privacy Policy</a>.</p>
+        </form>
+      </div>
+    </section>
+
+</SiteLayout>

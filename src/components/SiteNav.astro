@@ -3,6 +3,7 @@ import { Image } from "astro:assets";
 import PastYearsNav from "./PastYearsNav.astro";
 import emblem from "../assets/logo-emblem-white.png";
 import { TICKETS_URL } from "../data/links";
+import { normalizePath } from "../data/titleBlock";
 
 /*
   The one site nav, on every page. On the homepage the section links jump within the page;
@@ -15,10 +16,11 @@ interface Props {
 }
 const { home = false } = Astro.props;
 const at = (hash: string) => (home ? hash : `/${hash}`);
-const linkClass = "bp-nav-link min-w-11 text-center py-[13px] text-[15px] font-semibold leading-[18px]";
+const path = normalizePath(Astro.url.pathname);
+const linkClass = "bp-nav-link min-w-11 text-center py-[13px] text-[15px] font-semibold leading-[18px] max-[860px]:text-[13px] max-[359px]:text-[12px]";
 ---
 
-<nav aria-label="Primary" class="flex flex-wrap items-center gap-x-5 min-[1200px]:gap-x-7 px-[clamp(16px,4vw,56px)] py-2 border-b border-[var(--bp-line)]">
+<nav aria-label="Primary" class="flex flex-wrap items-center gap-x-5 min-[860px]:max-[1259px]:gap-x-1 min-[860px]:max-[1259px]:px-4 min-[1200px]:gap-x-7 px-[clamp(16px,4vw,56px)] py-2 border-b border-[var(--bp-line)]">
   <a href="/" class="mr-auto flex items-center gap-3 min-h-11 no-underline text-[var(--bp-ink)]">
     <Image src={emblem} alt="" width={40} height={40} class="block w-10 h-10" loading="eager" />
     <span class="flex flex-col gap-[3px]">
@@ -26,7 +28,7 @@ const linkClass = "bp-nav-link min-w-11 text-center py-[13px] text-[15px] font-s
       <span class="bp-mono uppercase text-[11px] tracking-[0.24em] leading-none bp-muted">DevFest 2027</span>
     </span>
   </a>
-  <div class="flex flex-wrap items-center gap-x-5 max-[1010px]:gap-x-4 min-[1200px]:gap-x-7 max-[860px]:order-3 max-[860px]:basis-full max-[860px]:justify-between max-[860px]:gap-x-2" data-testid="hero-nav-links">
+  <div class="flex flex-wrap items-center gap-x-5 max-[1010px]:gap-x-4 min-[860px]:max-[1259px]:gap-x-0.5 min-[1200px]:gap-x-7 max-[860px]:order-3 max-[860px]:basis-full max-[860px]:justify-between max-[860px]:gap-x-2 max-[420px]:gap-x-1 max-[359px]:gap-x-0" data-testid="hero-nav-links">
     <a href={at("#speakers")} class={linkClass}>Speakers</a>
     <a href={at("#venue")} class={linkClass}>Venue</a>
     <a href={at("#testimonials")} class={`${linkClass} max-[1200px]:hidden`}>Testimonials</a>
@@ -35,6 +37,7 @@ const linkClass = "bp-nav-link min-w-11 text-center py-[13px] text-[15px] font-s
     </div>
     <a href={home ? "#faq" : "/faq"} class={linkClass}>FAQ</a>
     <a href="/sponsor" class={linkClass}>Sponsor</a>
+    <a href="/volunteer" class={`${linkClass} aria-[current=page]:underline`} aria-current={path === "/volunteer" ? "page" : undefined}>Volunteer</a>
   </div>
   <a href={TICKETS_URL} class="btn-primary px-5 py-3 text-sm leading-[18px]">Tickets</a>
 </nav>

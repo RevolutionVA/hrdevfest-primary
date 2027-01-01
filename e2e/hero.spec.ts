@@ -62,7 +62,7 @@ test.describe("Homepage hero layout", () => {
   const visibleNavLinks = (page: Page) =>
     page.getByTestId("hero-nav-links").locator("a:visible, summary:visible").allTextContents().then((t) => t.map((s) => s.trim()));
 
-  test("on a phone the nav is the emblem and Tickets, then Speakers, Venue, FAQ and Sponsor", async ({ page }) => {
+  test("on a phone the nav is the emblem and Tickets, then Speakers, Venue, FAQ, Sponsor and Volunteer", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 664 });
     await page.goto("/");
     const nav = page.locator("nav[aria-label=Primary]");
@@ -71,13 +71,13 @@ test.describe("Homepage hero layout", () => {
     const links = (await page.getByTestId("hero-nav-links").boundingBox())!;
     expect(Math.abs(brand.y + brand.height / 2 - (tickets.y + tickets.height / 2))).toBeLessThan(4);
     expect(links.y).toBeGreaterThanOrEqual(tickets.y + tickets.height - 1);
-    expect(await visibleNavLinks(page)).toEqual(["Speakers", "Venue", "FAQ", "Sponsor"]);
+    expect(await visibleNavLinks(page)).toEqual(["Speakers", "Venue", "FAQ", "Sponsor", "Volunteer"]);
   });
 
   for (const { width, links } of [
-    { width: 900, links: ["Speakers", "Venue", "Past years", "FAQ", "Sponsor"] },
-    { width: 1100, links: ["Speakers", "Venue", "Past years", "FAQ", "Sponsor"] },
-    { width: 1280, links: ["Speakers", "Venue", "Testimonials", "Past years", "FAQ", "Sponsor"] },
+    { width: 900, links: ["Speakers", "Venue", "Past years", "FAQ", "Sponsor", "Volunteer"] },
+    { width: 1100, links: ["Speakers", "Venue", "Past years", "FAQ", "Sponsor", "Volunteer"] },
+    { width: 1280, links: ["Speakers", "Venue", "Testimonials", "Past years", "FAQ", "Sponsor", "Volunteer"] },
   ]) {
     test(`at ${width}px the nav is one row`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
