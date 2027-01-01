@@ -70,7 +70,18 @@ test.describe("Site Navigation", () => {
   test("FAQ page names TECHEAD for scholarships and keeps Send a friend separate", async ({ page }) => {
     await page.goto("/faq");
     const scholarship = page.locator("dt", { hasText: "Are scholarships available?" }).locator("xpath=following-sibling::dd[1]");
-    await expect(scholarship).toContainText("TECHEAD is our 2027 Scholarship Partner. The scholarship form is coming soon.");
+    await expect(scholarship).toContainText("TECHEAD, our 2027 Scholarship Partner, funds 20 free seats for students, veterans and people between jobs.");
+    await expect(scholarship).toContainText("April 2, 2027");
+    await expect(scholarship).toContainText("April 9, 2027");
+    await expect(scholarship).toContainText("April 16, 2027");
+    await expect(scholarship).not.toContainText("coming soon");
+    const apply = scholarship.getByRole("link", { name: "Apply for a scholarship" });
+    await expect(apply).toHaveAttribute(
+      "href",
+      "https://docs.google.com/forms/d/e/1FAIpQLScWh2opmMf3m5TcppIesg2FqhRsOLJ2ztdv6Z9AmTJaj8E7ew/viewform",
+    );
+    await expect(apply).toHaveAttribute("target", "_blank");
+    await expect(apply).toHaveAttribute("rel", /noopener/);
     await expect(scholarship).not.toContainText("Send a friend");
     const sendAFriend = page.locator("dt", { hasText: "What are Send a friend seats?" }).locator("xpath=following-sibling::dd[1]");
     await expect(sendAFriend).toContainText("separate from scholarships");

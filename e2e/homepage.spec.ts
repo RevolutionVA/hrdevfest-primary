@@ -194,8 +194,18 @@ test.describe("Homepage", () => {
       "Can I get a refund?",
     ]);
     await expect(items.first()).toHaveAttribute("open", "");
-    await expect(items.first()).toContainText("TECHEAD is our 2027 Scholarship Partner.");
-    await expect(items.first()).toContainText("The scholarship form is coming soon.");
+    await expect(items.first()).toContainText("TECHEAD, our 2027 Scholarship Partner, funds 20 free seats");
+    await expect(items.first()).toContainText("April 2, 2027");
+    await expect(items.first()).toContainText("April 9, 2027");
+    await expect(items.first()).toContainText("April 16, 2027");
+    await expect(items.first()).not.toContainText("coming soon");
+    const apply = items.first().getByRole("link", { name: "Apply for a scholarship" });
+    await expect(apply).toHaveAttribute(
+      "href",
+      "https://docs.google.com/forms/d/e/1FAIpQLScWh2opmMf3m5TcppIesg2FqhRsOLJ2ztdv6Z9AmTJaj8E7ew/viewform",
+    );
+    await expect(apply).toHaveAttribute("target", "_blank");
+    await expect(apply).toHaveAttribute("rel", /noopener/);
     await items.nth(1).locator("summary").click();
     await expect(items.nth(1)).toContainText("post-event reception presented by Stigian Consulting");
     await expect(faq.getByRole("link", { name: "More FAQ" })).toHaveAttribute("href", "/faq");
