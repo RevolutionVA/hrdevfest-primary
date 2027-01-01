@@ -76,12 +76,12 @@ test.describe("Site Navigation", () => {
     await expect(scholarship).toContainText("April 16, 2027");
     await expect(scholarship).not.toContainText("coming soon");
     const apply = scholarship.getByRole("link", { name: "Apply for a scholarship" });
-    const href = await apply.getAttribute("href");
-    expect(href).toMatch(/^mailto:team@revolutionva\.org\?/);
-    const params = new URLSearchParams(href!.split("?")[1]);
-    expect(params.get("subject")).toBe("DevFest 2027 scholarship application");
-    expect(params.get("body")).toContain("I agree to the scholarship terms:");
-    expect(href).toContain("%0D%0A");
+    await expect(apply).toHaveAttribute(
+      "href",
+      "https://docs.google.com/forms/d/e/1FAIpQLScWh2opmMf3m5TcppIesg2FqhRsOLJ2ztdv6Z9AmTJaj8E7ew/viewform",
+    );
+    await expect(apply).toHaveAttribute("target", "_blank");
+    await expect(apply).toHaveAttribute("rel", /noopener/);
     await expect(scholarship).not.toContainText("Send a friend");
     const sendAFriend = page.locator("dt", { hasText: "What are Send a friend seats?" }).locator("xpath=following-sibling::dd[1]");
     await expect(sendAFriend).toContainText("separate from scholarships");

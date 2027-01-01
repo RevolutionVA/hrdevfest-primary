@@ -5,7 +5,7 @@ import { getEntry } from "astro:content";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import HomeHero from "../components/HomeHero.astro";
 import { PROOF_QUOTE_NAME, testimonials } from "../data/testimonials";
-import { faqItems, SCHOLARSHIP_MAILTO, SCHOLARSHIP_APPLY_LABEL, scholarshipTerms } from "../data/faq";
+import { faqItems, SCHOLARSHIP_FORM_URL, SCHOLARSHIP_APPLY_LABEL, scholarshipTerms } from "../data/faq";
 import { SPEAKER_NOMINATION_URL, TICKETS_URL } from "../data/links";
 import { GROUP_DISCOUNT, REFUND_POLICY, offerOn, ticketCardsByPhase, ticketPhases } from "../data/ticketPhases";
 import { sponsor2027TierLabels, sponsor2027TierOrder, sponsorCredit, sponsorsInTier, type Sponsor2027Tier } from "../data/sponsors2027";
@@ -194,12 +194,12 @@ const leadClass = "m-0 max-w-[720px] text-lg leading-normal bp-muted";
         <div class="flex-[1_1_420px] min-w-0 flex flex-col gap-2">
           <h3 class="m-0 text-[22px] font-bold leading-tight">Scholarships</h3>
           <p class="m-0 text-base leading-normal bp-muted">TECHEAD, our 2027 Scholarship Partner, funds 20 free seats for students, veterans and people between jobs. A scholarship is a free full-day ticket with all sessions, lunch, two concession tickets and the post-event reception, plus an invite to the Scholar Meetup at lunch (12:45 in the Studio), where scholars meet the sponsor that funded their seat.</p>
-          <p class="m-0 text-base leading-normal bp-muted">Apply by email by April 2, 2027. We review applications as they come in.</p>
+          <p class="m-0 text-base leading-normal bp-muted">Apply by April 2, 2027. We review applications as they come in.</p>
           <ul class="m-0 pl-5 list-disc text-[15px] leading-normal bp-muted flex flex-col gap-1">
             {scholarshipTerms.map((term) => <li>{term}</li>)}
           </ul>
         </div>
-        <a href={SCHOLARSHIP_MAILTO} class="btn-secondary px-5 py-[13px] text-sm leading-[18px] max-[560px]:w-full">{SCHOLARSHIP_APPLY_LABEL}</a>
+        <a href={SCHOLARSHIP_FORM_URL} target="_blank" rel="noopener" class="btn-secondary px-5 py-[13px] text-sm leading-[18px] max-[560px]:w-full">{SCHOLARSHIP_APPLY_LABEL}</a>
       </div>
     </section>
 

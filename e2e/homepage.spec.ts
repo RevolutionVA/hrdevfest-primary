@@ -199,10 +199,13 @@ test.describe("Homepage", () => {
     await expect(items.first()).toContainText("April 9, 2027");
     await expect(items.first()).toContainText("April 16, 2027");
     await expect(items.first()).not.toContainText("coming soon");
-    await expect(items.first().getByRole("link", { name: "Apply for a scholarship" })).toHaveAttribute(
+    const apply = items.first().getByRole("link", { name: "Apply for a scholarship" });
+    await expect(apply).toHaveAttribute(
       "href",
-      /^mailto:team@revolutionva\.org\?subject=DevFest%202027%20scholarship%20application&body=/,
+      "https://docs.google.com/forms/d/e/1FAIpQLScWh2opmMf3m5TcppIesg2FqhRsOLJ2ztdv6Z9AmTJaj8E7ew/viewform",
     );
+    await expect(apply).toHaveAttribute("target", "_blank");
+    await expect(apply).toHaveAttribute("rel", /noopener/);
     await items.nth(1).locator("summary").click();
     await expect(items.nth(1)).toContainText("post-event reception presented by Stigian Consulting");
     await expect(faq.getByRole("link", { name: "More FAQ" })).toHaveAttribute("href", "/faq");
