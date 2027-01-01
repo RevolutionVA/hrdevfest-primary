@@ -142,11 +142,11 @@ const notYet = (tier: TicketTierId, tag: string): TicketCard => ({ ...tiers[tier
 
 export const ticketCardsByPhase: Record<TicketPhaseId, TicketCard[]> = {
   "early-bird": [onSale("early-bird", "On sale through Dec 31", "Get Early Bird"), notYet("general-admission", "On sale Jan 1"), onSale("vip", "On sale now", "Get VIP")],
-  "general-admission": [onSale("general-admission", "On sale now", "Get tickets"), onSale("vip", "On sale now", "Get VIP"), notYet("last-minute", "From Apr 17")],
+  "general-admission": [onSale("general-admission", "On sale now", "Get General Admission"), onSale("vip", "On sale now", "Get VIP"), notYet("last-minute", "From Apr 17")],
   "last-minute": [onSale("last-minute", "On sale now", "Get tickets"), onSale("vip", "On sale now", "Get VIP")],
 };
 
-export const GROUP_DISCOUNT = "Bringing your team? Groups of 5 or more get 25% off General Admission ($37.50 a ticket), starting January 1.";
+export const GROUP_DISCOUNT = "Bringing your team? Groups of 5 or more get 25% off General Admission ($37.50 a ticket).";
 
 // The one refund sentence, used everywhere refunds come up
 export const REFUND_POLICY = "Ticket refunds are available through March 24, 2027. Humanitix adds a booking fee at checkout, and that fee is nonrefundable.";
